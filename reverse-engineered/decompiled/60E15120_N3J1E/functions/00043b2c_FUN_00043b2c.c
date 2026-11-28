@@ -1,3 +1,6 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * catalyst_monitor_latch_calc [medium]: Computes latch cb3a from 0xffffb0ca / 0xffffb07c (rear-O2 front-end flags) and a 313-count (u16 @0x7bc7e) dwell; called from 0x390fc section 3 before 0x43c08.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
@@ -7,7 +10,7 @@
 /* Unique exact-byte match to related 60E0FC00 function at 00043360 (122 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-uint FUN_00043b2c(void)
+uint candidate_catalyst_monitor_latch_calc(void)
 
 {
   byte snapshot_DAT_ffffb07c;

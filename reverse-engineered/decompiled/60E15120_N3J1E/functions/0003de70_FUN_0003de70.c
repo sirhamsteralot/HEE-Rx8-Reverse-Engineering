@@ -7,9 +7,9 @@ uint FUN_0003de70(void)
   uint uVar2;
   
   ref_readValue_16bit_ADDRESS_VAL(&DAT_ffff8704,0);
-  if (DAT_ffffc63c == 1) {
+  if (checksum_error_flag_ffffc63c == 1) {
     uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-    DAT_ffffc63c = 0;
+    checksum_error_flag_ffffc63c = 0;
     ref_updateMemoryAtAddress_16bit_ADDR_VAL(&DAT_ffff8704,0);
     FUN_00060318();
     jump_to_candidate_shutdown_e2_flag_clear();
@@ -48,7 +48,7 @@ uint FUN_0003de70(void)
     uVar2 = ref_setSR(uVar1);
     return uVar2;
   }
-  return (uint)DAT_ffffc63c;
+  return (uint)checksum_error_flag_ffffc63c;
 }
 
 

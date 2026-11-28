@@ -7,7 +7,7 @@ void dtc_fault_service_batch(void)
 
 {
   FUN_00019d24();
-  FUN_0003957c();
+  evap_monitor_eval_batch();
   FUN_00021bc6();
   FUN_00021434();
   knock_rough_correction_update();
@@ -15,11 +15,11 @@ void dtc_fault_service_batch(void)
   FUN_00028966();
   ref_setOBDCANTXVars();
   ref_someOBDFunctionCaller();
-  FUN_0005a020();
-  FUN_0005a0a2();
+  readiness_supported_byte_update();
+  readiness_mask_byte_update();
   FUN_0005912c();
   ref_faultSomething0x1();
-  FUN_0005a188();
+  dtc_distance_mil_accumulator();
   FUN_0005a274();
   FUN_0005a2f4();
   FUN_000559dc();

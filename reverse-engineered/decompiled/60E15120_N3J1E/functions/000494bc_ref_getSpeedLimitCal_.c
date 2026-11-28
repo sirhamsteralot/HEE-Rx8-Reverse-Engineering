@@ -11,27 +11,27 @@ void ref_getSpeedLimitCal_(void)
   
   cVar1 = FUN_00049584();
   uVar2 = 0x80;
-  DAT_ffffcd0c = uVar2;
+  monitor_support_status_ffffcd0c = uVar2;
   if (cVar1 != '\n') {
     if (cVar1 == '\x01') {
-      DAT_ffffcd0c = 0x40;
+      monitor_support_status_ffffcd0c = 0x40;
     }
     else if (cVar1 == '\x02') {
-      DAT_ffffcd0c = 0x20;
+      monitor_support_status_ffffcd0c = 0x20;
     }
     else if (cVar1 == '\x06') {
-      DAT_ffffcd0c = 0x10;
+      monitor_support_status_ffffcd0c = 0x10;
     }
     else if (cVar1 == -0xf) {
-      DAT_ffffcd0c = 8;
+      monitor_support_status_ffffcd0c = 8;
     }
     else if (cVar1 == -0x10) {
-      DAT_ffffcd0c = 4;
+      monitor_support_status_ffffcd0c = 4;
     }
     else {
-      DAT_ffffcd0c = 0;
+      monitor_support_status_ffffcd0c = 0;
       if (cVar1 == '\x05') {
-        DAT_ffffcd0c = 2;
+        monitor_support_status_ffffcd0c = 2;
       }
     }
   }

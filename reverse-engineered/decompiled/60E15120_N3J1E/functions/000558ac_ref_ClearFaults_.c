@@ -19,7 +19,7 @@ uint uds_service_14_clear_diagnostic_information(short param_1,uint param_2)
       ref_udsServiceResponse(0x14,&local_10,2);
       DAT_ffffd1c6 = CONCAT11(local_10,uStack_f);
       if (DAT_ffffd1c6 == -0x100) {
-        FUN_00055992(0x14);
+        dtc_clear_begin(0x14);
         param_2 = FUN_00061b02(&PTR_ref_LongFunc_0000ff00);
         uVar1 = 0;
       }

@@ -15,8 +15,8 @@ void FUN_0002508c(void)
   
   uStack_14 = rx8_mul_s32_shift16_saturate(0,ref_mainInit__);
   ref_setSR_PARAM(&local_18,0xe0);
-  DAT_ffff9f3c = uStack_14;
-  DAT_ffff9f38 = 25000;
+  pwm_ch4_duty_ffff9f3c = uStack_14;
+  pwm_ch4_period_ffff9f38 = 25000;
   DAT_ffff9f42 = 0;
   DAT_ffff9f40 = 0;
   DAT_ffff9f41 = 1;
