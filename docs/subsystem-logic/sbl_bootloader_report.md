@@ -558,7 +558,7 @@ Functions (ROM addresses are reference-ROM addresses; index names from
 | `0x00003ad8` | `FUN_00003ad8` | calls `os_init` `0x3e10` |
 | `0x00005a3f4` | `FUN_0005a3f4` | app-side CVN checksum engine (post-boot, from task[0]) |
 | `0x00005a714` | `FUN_0005a714` | CVN finalize -> `0xffff9104` |
-| `0x0000567a` | `FUN_0000567a` | IVT `0x204` handler consuming `0xffff9f38` |
+| `0x0000567a` | `atu_ch4_pwm_isr` | IVT `0x204` handler consuming `0xffff9f38` (ch4 PWM ISR) |
 
 RAM (only addresses with accepted aliases are listed):
 
