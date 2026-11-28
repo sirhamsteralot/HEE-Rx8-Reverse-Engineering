@@ -19,7 +19,7 @@ uint FUN_0004e622(void)
   uVar1 = (uint)DAT_ffffcfb5;
   if ((((uVar1 & 0x80) == 0) && (uVar1 = (uint)bVar2, uVar1 == 1)) &&
      (uVar1 = (uint)DAT_ffffcf96, uVar1 == 1)) {
-    uVar1 = ref_updateMemoryAtAddress_float_VAL_ADDR(DAT_ffffcf90,&DAT_ffff867c);
+    uVar1 = ref_updateMemoryAtAddress_float_VAL_ADDR(DAT_ffffcf90,&fuel_level_e2ram_cell_ffff867c);
   }
   DAT_ffffcf96 = bVar2;
   return uVar1;

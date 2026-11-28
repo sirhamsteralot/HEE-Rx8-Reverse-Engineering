@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * ftp_pressure_filter [medium]: When sealed (0xffffcfbe == 1) && 10 samples done: 0xffffcfe0 = first_order_filter(0xffffcfdc, 0xffffcfe0, 0.03125/0.07422); the filtered tank pressure; called from 0x38e12.
+ */
 /* ROM address: 0x0004f510; body bytes: 80; decompiled */
 
-uint FUN_0004f510(void)
+uint candidate_ftp_pressure_filter(void)
 
 {
   uint uVar1;

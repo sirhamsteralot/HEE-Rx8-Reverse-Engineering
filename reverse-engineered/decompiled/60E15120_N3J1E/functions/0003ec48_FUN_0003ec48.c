@@ -7,15 +7,15 @@ void FUN_0003ec48(void)
 
 {
   if ((DAT_ffffb334 < 10000.0) || (DAT_ffffd1c5 == '\x01')) {
-    DAT_ffffc6c4 = DAT_ffffad20;
-    DAT_ffffc6c0 = DAT_ffffad20;
+    DAT_ffffc6c4 = rear_o2_voltage_scaled_ffffad20;
+    DAT_ffffc6c0 = rear_o2_voltage_scaled_ffffad20;
   }
   else {
-    if (DAT_ffffc6c4 < DAT_ffffad20) {
-      DAT_ffffc6c4 = DAT_ffffad20;
+    if (DAT_ffffc6c4 < rear_o2_voltage_scaled_ffffad20) {
+      DAT_ffffc6c4 = rear_o2_voltage_scaled_ffffad20;
     }
-    if (DAT_ffffad20 <= DAT_ffffc6c0) {
-      DAT_ffffc6c0 = DAT_ffffad20;
+    if (rear_o2_voltage_scaled_ffffad20 <= DAT_ffffc6c0) {
+      DAT_ffffc6c0 = rear_o2_voltage_scaled_ffffad20;
     }
   }
   return;

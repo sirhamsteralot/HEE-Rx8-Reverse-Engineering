@@ -1,9 +1,12 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * ftp_pressure_latch_min [medium]: Same gate: 0xffffcfe4 = latched sample of 0xffffcfe0, 0xffffcfe8 = running minimum; called from 0x38e12.
+ */
 /* ROM address: 0x0004f59a; body bytes: 122; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0004d15a (122 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0004f59a(void)
+void candidate_ftp_pressure_latch_min(void)
 
 {
   if ((DAT_ffffcfbe == 1) && (DAT_ffffcff9 == '\n')) {

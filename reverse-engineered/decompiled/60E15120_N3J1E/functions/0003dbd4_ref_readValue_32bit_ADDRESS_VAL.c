@@ -14,7 +14,7 @@ undefined4 ref_readValue_32bit_ADDRESS_VAL(short *param_1,undefined4 param_2)
     param_2 = *(undefined4 *)param_1;
   }
   else {
-    FUN_0003de68();
+    checksum_cell_change_dispatch();
   }
   ref_setSR(uVar1);
   return param_2;

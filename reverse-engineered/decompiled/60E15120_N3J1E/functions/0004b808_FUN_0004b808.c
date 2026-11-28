@@ -12,7 +12,7 @@ undefined1 * FUN_0004b808(void)
   if (((DAT_ffffce52 == '\0') &&
       (puVar1 = (undefined1 *)(uint)DAT_ffffc4c0, puVar1 == (undefined1 *)0x1)) &&
      (DAT_ffffce51 == '\0')) {
-    puVar1 = (undefined1 *)(int)DAT_ffffcd0c;
+    puVar1 = (undefined1 *)(int)monitor_support_status_ffffcd0c;
     if (((uint)puVar1 & 0x80) == 0) {
       DAT_ffffce44 = DAT_ffffc4c2;
     }

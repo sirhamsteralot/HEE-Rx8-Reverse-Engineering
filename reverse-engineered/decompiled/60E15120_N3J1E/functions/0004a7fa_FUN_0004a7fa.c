@@ -1,9 +1,12 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_fault_aggregate [medium]: Aggregates cd83 = cd7d|cd7f, cd84 = cd7c|cd7e; called from 0x390fc section 1 before 0x4a84e.
+ */
 /* ROM address: 0x0004a7fa; body bytes: 84; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000497b6 (84 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0004a7fa(void)
+void candidate_post_cat_trim_fault_aggregate(void)
 
 {
   if (DAT_ffffd1c5 == '\0') {
