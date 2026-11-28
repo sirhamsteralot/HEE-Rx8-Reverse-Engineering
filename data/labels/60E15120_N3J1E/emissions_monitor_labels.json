@@ -147,22 +147,22 @@
     "0005104a": {
       "alias": "evap_p0456_evaluate",
       "confidence": "high",
-      "evidence": "P0456 (0.02-inch leak, id 0x32 -> slot 0x31): thresholds 2d(0x6b5c0)/2d(0x6b4d0)/raw 2d(0x6b520)/raw 2d(0x6b52c) on fuel level; sets shadow 0xffff86c0/0xffff86c2 and pending/confirmed 0xffffd0a9/0xffffd0aa; jsr dtc_set_fault with mov #0x32,r4 at 0x51270/0x5129a; called from 0x3957c."
+      "evidence": "P0456 (0.02-inch leak, id 0x32 -> slot 0x31): thresholds 2d(0x6b5c0)/2d(0x6b4d0)/raw 2d(0x6b520)/raw 2d(0x6b52c) on fuel level; sets shadow 0xffff86c0/0xffff86c2 and pending/confirmed 0xffffd0a9/0xffffd0aa; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51270/0x5129a (jsr at 0x5126e/0x51298); called from 0x3957c."
     },
     "00050250": {
       "alias": "evap_p0455_evaluate",
       "confidence": "high",
-      "evidence": "P0455 (large leak, id 0x31 -> slot 0x30): shadow bytes 0xffff86a0/0xffff86a2 -> pending 0xffffd042 / confirmed 0xffffd043; jsr dtc_set_fault with mov #0x31,r4 at 0x502bc/0x502e8/0x50a84; called from 0x3957c."
+      "evidence": "P0455 (large leak, id 0x31 -> slot 0x30): shadow bytes 0xffff86a0/0xffff86a2 -> pending 0xffffd042 / confirmed 0xffffd043; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x502bc/0x502e8/0x50a84; called from 0x3957c."
     },
     "000504e0": {
       "alias": "evap_p0442_evaluate",
       "confidence": "high",
-      "evidence": "P0442 (small leak, id 0x2e -> slot 0x2d): shadow 0xffff86a4/0xffff86a6 -> pending 0xffffd045 / confirmed 0xffffd046; jsr dtc_set_fault with mov #0x2e,r4 at 0x50536/0x5057a/0x50974; called from 0x3957c."
+      "evidence": "P0442 (small leak, id 0x2e -> slot 0x2d): shadow 0xffff86a4/0xffff86a6 -> pending 0xffffd045 / confirmed 0xffffd046; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x50536/0x5057a/0x50974; called from 0x3957c."
     },
     "000522bc": {
       "alias": "evap_p0446_vent_evaluate",
       "confidence": "high",
-      "evidence": "P0446 (vent control, id 0x30 -> slot 0x2f): compares pressure drop 0xffffcfe4 - 0xffffcfe8 against 0.0019/0.002 thresholds -> shadow 0xffff86d2/0xffff86d4 -> pending/confirmed 0xffffd115/0xffffd116; jsr dtc_set_fault with mov #0x30,r4 at 0x52460; called from 0x3957c."
+      "evidence": "P0446 (vent control, id 0x30 -> slot 0x2f): compares pressure drop 0xffffcfe4 - 0xffffcfe8 against 0.0019/0.002 thresholds -> shadow 0xffff86d2/0xffff86d4 -> pending/confirmed 0xffffd115/0xffffd116; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slot 0x52460; called from 0x3957c."
     },
     "0005243a": {
       "alias": "evap_p0446_vent_check",
@@ -172,7 +172,7 @@
     "000518c4": {
       "alias": "evap_p0441_pending",
       "confidence": "high",
-      "evidence": "P0441 (incorrect purge flow, id 0x2d -> slot 0x2c): when purge phase flag 0xffffd0f2 == 1 && counter 0xffffcfaa == 0x88 && flow deviation |d0ec - d0e8| < 10.0098 and P0441 not stored -> 0xffffd0f4 = 1 (pending), 0xffffd0fa = 1; jsr dtc_set_fault with mov #0x2d,r4 at 0x51814/0x51968; called from 0x3957c."
+      "evidence": "P0441 (incorrect purge flow, id 0x2d -> slot 0x2c): when purge phase flag 0xffffd0f2 == 1 && counter 0xffffcfaa == 0x88 && flow deviation |d0ec - d0e8| < 10.0098 and P0441 not stored -> 0xffffd0f4 = 1 (pending), 0xffffd0fa = 1; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51814/0x51968 (jsr at 0x51812/0x51966); called from 0x3957c."
     },
     "000517ce": {
       "alias": "evap_p0441_confirmed",
@@ -187,7 +187,7 @@
     "0004e802": {
       "alias": "ftp_adc_to_volts",
       "confidence": "high",
-      "evidence": "Fuel tank pressure ADC scale: 0xffffcfa4 = 0xffff9ef6 >> 6 (10-bit, AN9 raw from the 0x6884 sweep ADDR9H -> 0xffff9ee4+18), 0xffffcfa0 = cfa4 * 0.00390625 (f32 pool 0x3ba00000 = 1/256, movs at 0x4e81a/0x4e81c); called from 0x38e12."
+      "evidence": "Fuel tank pressure ADC scale: 0xffffcfa4 = 0xffff9ef6 >> 6 (10-bit, AN9 raw from the 0x6884 sweep ADDR9H -> 0xffff9ee4+18), 0xffffcfa0 = cfa4 * 0.0048828125 (f32 0x3ba00000 @pool 0x4e894 = 5/1024 per count; the >>6 is three shlr2 at 0x4e810-0x4e814); called from 0x38e12."
     },
     "0004f444": {
       "alias": "ftp_battery_comp_integrator",
@@ -207,7 +207,7 @@
     "0004e692": {
       "alias": "fuel_level_window_flags",
       "confidence": "high",
-      "evidence": "EVAP enable window: 0xffffcf94 = fuel level >= 15 %, 0xffffcf95 = level >= 85 % (hysteresis 14.608 / 84.608 on 0xffffcf90, filtered from u8@0xffffc000 * 0.390625 by 0x4e60a/0x4e622); called from 0x38e12."
+      "evidence": "EVAP enable window: 0xffffcf94 = fuel level >= 15 %, 0xffffcf95 = level >= 85 % (hysteresis 14.608 / 84.608 on 0xffffcf90, filtered from u8@0xffffc000 * 0.390625 by 0x4e60a/0x4e622); called from 0x3957c."
     },
     "00038e12": {
       "alias": "evap_pressure_frontend_batch",
@@ -217,7 +217,7 @@
     "0003b1b2": {
       "alias": "purge_circuit_dtc_set",
       "confidence": "high",
-      "evidence": "P0443 (purge valve circuit, id 0x2f -> slot 0x2e): reads flags 0xffffc581/0xffffc582 and calls dtc_set_fault_x0 0x5fd38 with mov #0x2f,r4 in delay slots 0x3b160/0x3b198/0x3b1c4/0x3b1d8 (r5 = 1|2); called from 0x38e12."
+      "evidence": "P0443 (purge valve circuit, id 0x2f -> slot 0x2e): reads flags 0xffffc581/0xffffc582, queries ref_getFaultStatus__ 0x66a00 with mov #0x2f,r4 in the delay slots 0x3b160/0x3b198 and calls dtc_set_fault_x0 0x5fd38 with mov #0x2f,r4 in the delay slots 0x3b1c4/0x3b1d8 (r5 = 1|2); called from 0x38e12."
     },
     "0003b02c": {
       "alias": "purge_feedback_debounce",
@@ -227,7 +227,7 @@
     "00021d8a": {
       "alias": "purge_enable_calc",
       "confidence": "medium",
-      "evidence": "Purge enable 0xffffb2f6 = 1 iff warm-up met (0xffffb318: engine-on-time >= 45 s && coolant >= 65 C), closed loop 0xffffae1f, not EVAP-test-in-progress (0xffffd040/0xffffd0a8), not (rpm >= 4500 && load < 10), not cranking at speed; ramp counter 0xffffb328; called from ref_evapRelated 0x21b8a."
+      "evidence": "Purge enable 0xffffb2f6 = 1 iff warm-up flag 0xffffb318 (set by 0x21cde from coolant >= 65.0 C @pool 0x21d3c and the engine-on-time timer 0xffffb32c), closed loop 0xffffae1f, not EVAP-test-in-progress (0xffffd040/0xffffd0a8), not (rpm >= 4500 && load < 10), not cranking at speed; ramp counter 0xffffb328; called from ref_evapRelated 0x21b8a."
     },
     "00021c14": {
       "alias": "purge_flow_target_calc",
@@ -342,7 +342,7 @@
       "alias": "adc_an9_raw",
       "type": "u16",
       "reader": "0004e802",
-      "evidence": "AN9 raw ADC result: 0x6884 sweep copies ADDR9H -> 0xffff9ee4+18 = 0xffff9ef6; consumed by 0x4e802 as the fuel-tank-pressure input (>>6, *1/256). Wiring of AN9 is not documented in pcm_connections.tsv - inferred from dataflow."
+      "evidence": "AN9 raw ADC result: 0x6884 sweep copies ADDR9H -> 0xffff9ee4+18 = 0xffff9ef6; consumed by 0x4e802 as the fuel-tank-pressure input (>>6, *0.0048828125 = 5/1024). Wiring of AN9 is not documented in pcm_connections.tsv - inferred from dataflow."
     },
     "ffff867c": {
       "alias": "fuel_level_e2ram_cell",

@@ -3,6 +3,7 @@
 | Date | What changed | Version |
 |------|--------------|---------|
 | 2026-11-28 | Initial report | 1 |
+| 2026-11-28 | Corrected the AN9 scale constant (5/1024), the checksummed-cell primitive (single 16-bit write; IMASK 0x10 sits in the reader), the EVAP set-fault call sites and the PA11 feedback location | 2 |
 
 **Applicable ROMs** — the behavior described here is **assumed identical across
 all ROM bins until proven otherwise**; a row documents any per-ROM difference
@@ -60,7 +61,7 @@ Key terms in plain language:
 
 ```mermaid
 flowchart LR
-    FTP["Fuel tank pressure sensor<br/>ADC AN9 -> ADDR9H -> RAM 0xffff9ef6<br/>(wiring not in pcm_connections.tsv: inferred)"] -->|"0x4e802: >>6, x1/256"| PRES["filtered tank pressure<br/>0xffffcfe0 (0x4f510)"]
+    FTP["Fuel tank pressure sensor<br/>ADC AN9 -> ADDR9H -> RAM 0xffff9ef6<br/>(wiring not in pcm_connections.tsv: inferred)"] -->|"0x4e802: >>6, x5/1024"| PRES["filtered tank pressure<br/>0xffffcfe0 (0x4f510)"]
     RO2["Rear O2 sensor (sensor 2)<br/>scaled 0xffffad20 (0x1ae40)"] --> CAT["catalyst monitor 0x43e64"]
     FO2["Front O2 -> AFR word<br/>0xffffaa6c"] --> CAT
     CAT -->|"P0420 / P2096 / P2097"| DTC["dtc_set_fault_x0 0x5fd38"]
@@ -68,7 +69,7 @@ flowchart LR
     EVAP -->|"P0441/P0442/P0446/P0455/P0456<br/>P2401-P2407"| DTC
     DTC --> MIL["MIL flag 0xffffd286 (0x5a130)<br/>readiness cells 0xffff8fc0-8fde"]
     PURGE["Purge solenoid valve<br/>harness terminal 2P (R/Y)<br/>ATU-II ch4 PWM: GR4B 0xfffff4c4<br/>-> TIO4B/PA9 pkg pin 136 (board hop)"] -->|"duty 0xffff9f3c <- 0xffffb2f0 %"| PWMI["0x25120 -> ch4 struct 0xffff9f38<br/>ISR 0x567a"]
-    FB["PA11/TIO4D output feedback<br/>PADR_W 0xfffff726 bit 0x800"] --> P443["P0443 circuit check 0x3b02c/0x3b1b2"]
+    FB["PA11 output feedback<br/>PADR 0xfffff726 bit 0x800<br/>read by 0x3ae50/0x3ae70"] --> P443["P0443 circuit check 0x3b02c -> 0x3b1b2"]
 ```
 
 The purge solenoid terminal 2P is a documented harness connection
@@ -85,9 +86,9 @@ dataflow only — no wiring document covers it (see §4.6).
 flowchart TD
     T11["task[11] entry 0x6584 -> slow_task_batch_main 0x117ac<br/>(slow batch)"] --> B1["slow_monitor_eval_batch 0x390fc<br/>SR-masked, 4 sections:<br/>catalyst 0x43e64 + post-cat trim 0x4a84e,<br/>O2 monitor, other evaluators"]
     T11 --> PUR["ref_evapRelated 0x21b8a<br/>purge actuator: 0x21d8a enable,<br/>0x21c14 target, 0x25120 PWM duty"]
-    T13["task[13] entry 0x65b2 -> dtc_fault_service_batch 0x118d0"] --> B2["evap_monitor_eval_batch 0x3957c<br/>SR-masked leak test 0x4fb54..0x541f0<br/>+ evap_dtc_dispatch 0x541f0"]
+    T13["task[13] entry 0x65b2 -> dtc_fault_service_batch 0x118d0"] --> B2["evap_monitor_eval_batch 0x3957c<br/>SR-masked leak test 0x4fb54..0x541f0<br/>+ fuel window 0x4e692 + evap_dtc_dispatch 0x541f0"]
     T13 --> RDY["readiness/MIL updaters:<br/>0x5a020 -> 0xffffd288, 0x5a0a2 -> 0xffffd289,<br/>ref_faultSomething0x1 0x5a130 -> 0xffffd286,<br/>dtc_distance_mil_accumulator 0x5a188"]
-    T8["task[8] entry 0x648e -> 0x114d0 -> evap_pressure_frontend_batch 0x38e12"] --> B3["tank-pressure front-end<br/>0x4e802, 0x4f444, 0x4f510, 0x4f59a,<br/>fuel level 0x4e692 + purge circuit 0x3b1b2 (P0443)"]
+    T8["task[8] entry 0x648e -> 0x114d0 -> evap_pressure_frontend_batch 0x38e12"] --> B3["tank-pressure front-end<br/>0x4e802, 0x4f444, 0x4f510, 0x4f59a,<br/>PA11 sense 0x3ae50/0x3ae70 + purge circuit 0x3b1b2 (P0443)"]
     B1 --> SET["dtc_set_fault_x0 0x5fd38 -> 0x5fe20<br/>id -> slot (0x7df42) -> code (0x7e560)<br/>mode 1 active / 2 heal / 4 confirm"]
     B2 --> SET
     B3 --> SET
@@ -105,10 +106,12 @@ code via `0x7e560`, then `0x5fe20` checks the global eval-enable `0xffffd688`
 [`dtc_control_report.md`](../investigations/60E15120_N3J1E/dtc_control_report.md)).
 
 Readiness is a set of **checksummed cells**: each is a 2-byte RAM pair
-`{value, ~value}`, written atomically by `ref_updateMemoryAtAddress_8bit_ADDR_VAL`
-(`0x3dc70`, SR IMASK 0x10) and read by `ref_readValue_8bit_ADDRESS_VAL`
-(`0x3db54`), which on checksum mismatch calls `checksum_cell_change_dispatch`
-(`0x3de68`) and sets the error flag `0xffffc63c`. Five cells carry the
+`{value, ~value}` stored by one 16-bit write in
+`ref_updateMemoryAtAddress_8bit_ADDR_VAL` (`0x3dc70`) and read by
+`ref_readValue_8bit_ADDRESS_VAL` (`0x3db54`), which masks interrupts
+(IMASK 0x10 through `0x3920`) while it validates the pair, restores SR through
+`0x3934`, and on a checksum mismatch calls `checksum_cell_change_dispatch`
+(`0x3de68`), which sets the error flag `0xffffc63c`. Five cells carry the
 per-monitor completion bits: `0xffff8fc4` (bit0), `0xffff8fd0` (bit2),
 `0xffff8fc0` (bit3), `0xffff8fc8` (bit5), `0xffff8fde` (bit6); `0xffff8fd8` is
 the MIL cell. Mode 01 PID 0x01 (`0x54dd2`, reached via the PID jump table at
@@ -173,13 +176,15 @@ Runs in `evap_monitor_eval_batch` `0x3957c`, inside `dtc_fault_service_batch`
 `0x38e12` (task[8] → `0x114d0`).
 
 1. **Pressure input** — ADC AN9 raw `0xffff9ef6` (sweep `0x6884` →
-   ADDR9H copy) scaled by `ftp_adc_to_volts` `0x4e802` (>>6, ×1/256),
+   ADDR9H copy) scaled by `ftp_adc_to_volts` `0x4e802` (>>6, ×5/1024 = f32
+   `0x3ba00000` at pool `0x4e894`),
    battery-compensated and integrated by `0x4f444` (table `0x6b3f0`), filtered
    to `0xffffcfe0` by `ftp_pressure_filter` `0x4f510`; `ftp_pressure_latch_min`
    `0x4f59a` latches `0xffffcfe4` and keeps the running minimum `0xffffcfe8`
    while the tank is sealed.
-2. **Fuel-level window** — `fuel_level_window_flags` `0x4e692`: the test only
-   runs with fuel level between 15 % and 85 % (cell `0xffff867c`).
+2. **Fuel-level window** — `fuel_level_window_flags` `0x4e692` (called from
+   `0x3957c`, not from the front-end batch): the test only runs with fuel level
+   between 15 % and 85 % (cell `0xffff867c`).
 3. **Test sequencing** — `evap_test_start` `0x4fb54` sets `0xffffd040`
    (test running) when the enable conditions hold and resets the per-test
    state on the 0→1 edge; `evap_pressure_band_timestamps` `0x50c8c` records
@@ -202,27 +207,37 @@ Runs in `evap_monitor_eval_batch` `0x3957c`, inside `dtc_fault_service_batch`
    `0xffffd115`/`0xffffd116` P0446, `0xffffd0a9`/`0xffffd0aa` P0456,
    `0xffffd0f4`/`0xffffd0f5` P0441).
 5. **Dispatch** — `evap_dtc_dispatch` `0x541f0` reads the flag pairs and calls
-   `dtc_set_fault_x0(id, 1|2)` with the ids in the jsr delay slots
-   (`0x2d` at `0x51814`/`0x51968`, `0x2e` at `0x50536`/`0x5057a`/`0x50974`,
-   `0x30` at `0x52460`, `0x31` at `0x502bc`/`0x502e8`/`0x50a84`, `0x32` at
-   `0x51270`/`0x5129a`).
+   `dtc_set_fault_x0(id, 1|2)`, mode in r5 and the id in the jsr delay slot:
+   `0x2d` at `0x5421a`/`0x5422c`, `0x2e` at `0x54242`/`0x54254`, `0x30` at
+   `0x5426a`/`0x5427c`, `0x31` at `0x54292`/`0x542a4`, `0x32` at
+   `0x542ba`/`0x542cc`, and the P2404/P2405–P2407 ids `0x77`–`0x7a` immediately
+   after. The evaluators themselves only *query* the DTC state through
+   `ref_getFaultStatus__` `0x66a00`, id in the delay slot (`0x2d` at
+   `0x51814`/`0x51968`, `0x2e` at `0x50536`/`0x5057a`, `0x30` at `0x52460`,
+   `0x31` at `0x502bc`/`0x502e8`, `0x32` at `0x51270`/`0x5129a`).
 
 ### 2.6 Purge-valve actuator and P0443 circuit monitor
 
 The purge valve is driven from the slow batch `0x117ac` → `ref_evapRelated`
-`0x21b8a`: `candidate_purge_enable_calc` `0x21d8a` sets the enable `0xffffb2f6` (warm-up
-≥ 45 s and coolant ≥ 65 °C, closed loop, no EVAP test running, no high-rpm-low-load
-inhibit); `candidate_purge_flow_target_calc` `0x21c14` computes the target from 3D table
+`0x21b8a`: `candidate_purge_enable_calc` `0x21d8a` sets the enable `0xffffb2f6` from
+the warm-up flag `0xffffb318` (set by `0x21cde`: coolant ≥ 65.0 °C, f32 `0x42820000`
+at pool `0x21d3c`, plus the engine-on-time timer `0xffffb32c`), closed loop
+`0xffffae1f`, no EVAP test running (`0xffffd040`/`0xffffd0a8`), no
+rpm ≥ 4500 with load < 10 inhibit; `candidate_purge_flow_target_calc` `0x21c14` computes the target from 3D table
 `0x6a1fc` (plus MRP `0x6a1b0` / load×rpm `0x6a1e0` flow model); the commanded
 duty lands in `0xffffb2f0` % (also Mode 22 PID 0x002e), and
 `purge_pwm_duty_write` `0x25120` converts it to the ch4 PWM duty
 `0xffff9f3c` = clamp(b2f0,0,100)/100×65536 × period — serviced by
 `atu_ch4_pwm_isr` `0x567a`, which writes compare GR4B `0xfffff4c4` (TIO4B/PA9,
 harness terminal 2P). The **P0443** circuit monitor (task[8], `0x38e12`) compares
-the commanded duty against the output feedback read from PADR_W `0xfffff726`
-bit 0x800 (PA11/TIO4D) in `purge_feedback_debounce` `0x3b02c` (counters
-`0xffffc57c`–`0xffffc580` > 250), and `purge_circuit_dtc_set` `0x3b1b2` raises
-**P0443** (id `0x2f`, delay slots `0x3b160`–`0x3b1d8`).
+the commanded duty against the PA11 output feedback: `0x3ae50`/`0x3ae70` read
+PADR `0xfffff726` bit 0x800 (word pool `0x3af5e`/`0x3af60`) into
+`0xffffd18c`/`0xffffd18d` and `0xffffc583`, `0x3aeae`/`0x3af10` advance the
+disagreement counters `0xffffc57c`–`0xffffc580`, `purge_feedback_debounce`
+`0x3b02c` turns counters > 250 (bytes `0x7abe0`/`0x7abe1`) into flags
+`0xffffc584`–`0xffffc589`, and `purge_circuit_dtc_set` `0x3b1b2` raises
+**P0443** (id `0x2f`, set-fault delay slots `0x3b1c4`/`0x3b1d8` after the
+`ref_getFaultStatus__` queries in `0x3b160`/`0x3b198`).
 
 ### 2.7 Readiness completion for these monitors
 
@@ -256,7 +271,7 @@ byteD = (cell(0xffff8fc4)==0 ? 0x01:0) | (cell(0xffff8fd0)==0 ? 0x04:0) |
         (cell(0xffff8fde)==0 ? 0x40:0);  byteD &= byteC;              // 0x552ac
 
 // checksummed cell primitive
-write_cell(p, v):  SR mask 0x10;  p[0]=v; p[1]=~v;  restore SR;      // 0x3dc70
+write_cell(p, v):  u16[p] = (v << 8) | (~v & 0xff);                 // 0x3dc70, one store
 read_cell(p, dflt): mask 0x10; r = (p[0]==~p[1]) ? p[0] : (0x3de68(), dflt); restore;  // 0x3db54
 
 // clear (Mode 04 0x660d0 / UDS 0x14 0x558ac)
@@ -275,7 +290,7 @@ if (0xffffcac9) {                                 // 0x43e64
 }
 
 // EVAP leak test (evap_monitor_eval_batch 0x3957c, task[13]; front-end 0x38e12, task[8])
-cfa0 = (RAM[0xffff9ef6] >> 6) * 0.00390625;       // 0x4e802
+cfa0 = (RAM[0xffff9ef6] >> 6) * 0.0048828125;     // 0x4e802, f32 0x3ba00000 = 5/1024
 cfe0 = filter(cfdc, 0.03125/0.07422);            // 0x4f510
 if (0xffffd040 && elapsed >= lookup_2d(0xffff867c, tbl 0x6b4b0))
     RAM[0xffff8684] = cfe0 - cfe8;                // 0x50018 total drop
@@ -332,14 +347,18 @@ if (candidate_purge_enable_calc()) {              // 0x21d8a -> 0xffffb2f6
 | 0x000518c4 | `evap_p0441_pending` | P0441 pending |
 | 0x000517ce | `evap_p0441_confirmed` | P0441 confirmed |
 | 0x00052476 | `evap_ftp_plausibility` | FTP sensor plausibility (P2401/P2402) |
-| 0x00038e12 | `evap_pressure_frontend_batch` | SR-masked batch: `0x4e802`, `0x4f444`, `0x4f510`, `0x4f59a`, `0x4e692`, `0x3b1b2` |
+| 0x00038e12 | `evap_pressure_frontend_batch` | SR-masked batch: `0x4e802`, `0x4f444`, `0x4f510`, `0x4f59a`, `0x4e7aa`, `0x4e828`, `0x3ae50`/`0x3ae70`, `0x3b1b2` |
+| 0x0003ae50 | `FUN_0003ae50` | PA11 sense: PADR `0xfffff726` bit 0x800 → `0xffffd18c` |
+| 0x0003ae70 | `FUN_0003ae70` | PA11 sense + commanded-duty disagreement → `0xffffc583` |
+| 0x0003aeae | `FUN_0003aeae` | disagreement debounce counters `0xffffc57c`–`0xffffc580` |
+| 0x0003af10 | `FUN_0003af10` | disagreement debounce counters (second stage) |
 | 0x0004e802 | `ftp_adc_to_volts` | AN9 raw `0xffff9ef6` → volts |
 | 0x0004f444 | `ftp_battery_comp_integrator` | battery-comp integration (tbl `0x6b3f0`) |
 | 0x0004f510 | `ftp_pressure_filter` | filtered pressure `0xffffcfe0` |
 | 0x0004f59a | `ftp_pressure_latch_min` | latch `0xffffcfe4` / min `0xffffcfe8` |
 | 0x0004e692 | `fuel_level_window_flags` | 15–85 % window `0xffffcf94`/`0xffffcf95` |
 | 0x0003b1b2 | `purge_circuit_dtc_set` | P0443 setter (id `0x2f`) |
-| 0x0003b02c | `purge_feedback_debounce` | duty-vs-PADR feedback debounce |
+| 0x0003b02c | `purge_feedback_debounce` | debounce counters > 250 → flags `0xffffc584`–`0xffffc589` |
 | 0x00021b8a | `ref_evapRelated` | purge actuator batch |
 | 0x00021d8a | `candidate_purge_enable_calc` | enable `0xffffb2f6` |
 | 0x00021c14 | `candidate_purge_flow_target_calc` | target `0xffffb31c` (tbl `0x6a1fc`) |
@@ -358,6 +377,7 @@ if (candidate_purge_enable_calc()) {              // 0x21d8a -> 0xffffb2f6
 | 0x0003dc70 | `ref_updateMemoryAtAddress_8bit_ADDR_VAL` | atomic checksummed cell write |
 | 0x0005fd38 | `dtc_set_fault_x0` | set-fault thunk → `0x5fe20` |
 | 0x0005a130 | `ref_faultSomething0x1` | MIL flag `0xffffd286` |
+| 0x00066a00 | `ref_getFaultStatus__` | DTC status query: id → mask table `0x7e934` & `0xffffd930` |
 | 0x0005a188 | `dtc_distance_mil_accumulator` | distance-while-MIL-on `0xffff90f4` |
 | 0x00006581c | `obd_mode01_current_data` | Mode 01 handler |
 | 0x000660d0 | `obd_mode04_clear_dtc` | Mode 04 handler |
@@ -461,7 +481,7 @@ re-checked by
 
 - ROM SHA-256 `a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1`
   asserted unchanged by the verifier and the label generator.
-- `verify_emissions_monitor_chain.py --write`: **142/142 checks pass** —
+- `verify_emissions_monitor_chain.py --write`: **172/172 checks pass** —
   task-table entries, id→slot→code words for all nine DTCs, every
   `mov #imm,r4` delay slot at the set-fault sites, the PID 01 table/pools,
   the cell-primitive pools, the PWM pools, all cited constants and all table
@@ -483,8 +503,12 @@ re-checked by
 
 - **AN9 = fuel tank pressure is inferred from dataflow only** — no wiring
   document covers AN9 or an FTP terminal (`0xffff9ef6` ← ADDR9H via `0x6884`;
-  consumer `0x4e802`). The pressure units are normalized (~0–0.03) with
-  thresholds 0.00035/0.0007/0.0019/0.002/0.001/0.03207 in those units.
+  consumer `0x4e802`). The ADC path is `>>6` then ×5/1024 (f32 `0x3ba00000` at
+  pool `0x4e894`), i.e. a 10-bit count scaled to 0–5; the leak-test thresholds
+  (`0.00035` at `0x7d984`, `0.0019`/`0.002` at `0x7db68`/`0x7db7c`, `0.001`/
+  `0.03207` at `0x7db70`/`0x7db6c`) are compared against the filtered signal in
+  that same domain. The physical pressure unit of that domain is not
+  established.
 - The **vent valve** has no located GPIO; P0446 is diagnosed purely from the
   sealed-tank pressure response (`0x522bc`/`0x5243a`). If a separate vent
   driver exists it is elsewhere (PD7/PE0 relay pair at `0x3a116`/`0x3a13e`
