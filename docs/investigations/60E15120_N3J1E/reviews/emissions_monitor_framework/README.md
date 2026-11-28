@@ -22,17 +22,19 @@ and the label record
   `catalyst_efficiency_evaluate` `0x43e64` (P0420, id `0x2c`, jsr delay slots
   `0x4434c`/`0x4439e`) and post-cat trim `0x4a1fa`…`0x4a84e` (P2096/P2097, ids
   `0x59`/`0x5a`, delay slots `0x4a864`/`0x4a8b4`/`0x4a8c6`/`0x4a8dc`).
-- EVAP monitor: front-end `0x4e802` (AN9 `0xffff9ef6`) / `0x4f444` / `0x4f510` /
-  `0x4f59a` / `0x4e692` (15–85 % fuel window); leak test `0x4fb54`, `0x50c8c`,
+- EVAP monitor: front-end `0x4e802` (AN9 `0xffff9ef6`, `>>6` then ×5/1024) /
+  `0x4f444` / `0x4f510` / `0x4f59a`; fuel window `0x4e692` (15–85 %, called from
+  `0x3957c`); leak test `0x4fb54`, `0x50c8c`,
   `0x50d98`, `0x50018`, `0x50b58`, `0x5104a` (P0456), `0x50250` (P0455),
   `0x504e0` (P0442), `0x522bc`/`0x5243a` (P0446), `0x518c4`/`0x517ce` (P0441),
   `0x52476` (P2401/P2402); dispatcher `0x541f0` with delay-slot ids `0x2d`–`0x32`;
-  purge circuit `0x3b02c`/`0x3b1b2` (P0443, PADR_W bit 0x800); purge actuator
+  purge circuit: PADR_W bit 0x800 (PA11) read by `0x3ae50`/`0x3ae70`, debounce
+  `0x3b02c`, setter `0x3b1b2` (P0443); purge actuator
   `0x21b8a` → `0x21d8a`/`0x21c14` → `0xffffb2f0` → `0x25120` → `0xffff9f3c` →
   `atu_ch4_pwm_isr` `0x567a` → GR4B `0xfffff4c4`.
 - Raw-bin re-verification of every cited pool word, instruction word, constant,
   table descriptor and peripheral symbol:
-  [`rawbin_reverify_log.txt`](rawbin_reverify_log.txt) — 142/142 PASS, produced
+  [`rawbin_reverify_log.txt`](rawbin_reverify_log.txt) — 172/172 PASS, produced
   by
   [`utilities/scripts/rx8-pcm-pipeline/verify_emissions_monitor_chain.py`](../../../../../utilities/scripts/rx8-pcm-pipeline/verify_emissions_monitor_chain.py)
   (ROM SHA-256 `a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1`).

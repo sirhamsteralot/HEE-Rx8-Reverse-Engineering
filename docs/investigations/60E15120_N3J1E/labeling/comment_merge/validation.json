@@ -15,9 +15,9 @@
     "duplicate_lines_dropped": 6,
     "cross_ecu_lines_dropped": 78,
     "math_units_lines_dropped": 33,
-    "headers_reordered": 19742,
+    "headers_reordered": 21622,
     "empty_blocks_removed": 63,
-    "function_files_changed": 5280
+    "function_files_changed": 5790
   },
   "monoliths_changed_total": [
     "firmware_decompiled.c",
