@@ -19,7 +19,7 @@ uint FUN_00052090(void)
   undefined4 uVar7;
   
   snapshot_DAT_ffffd10c = DAT_ffffd10c;
-  uVar7 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar7 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd124 = rx8_lookup_2d_raw_u8(uVar7,&tbl_table_2d_371_check_datatype_0006b54c);
   bVar4 = ref_getKnownBooleanValue__();
   cVar2 = DAT_ffffd03d;

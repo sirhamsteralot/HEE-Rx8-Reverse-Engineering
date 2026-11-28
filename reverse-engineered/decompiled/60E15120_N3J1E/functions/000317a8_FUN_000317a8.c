@@ -17,7 +17,7 @@ uint FUN_000317a8(void)
     fVar3 = intake_air_temperature_ffffaddc;
     fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(coolant_temperature_ffff9f70,&DAT_ffff8060);
     DAT_ffffbf74 = fVar2 - snapshot_inferred_coolant_temperature_ffffa98c;
-    if (((((DAT_ffffc4c2 < 0x169) || (((int)DAT_ffffcd0c & 0x80U) != 0)) &&
+    if (((((DAT_ffffc4c2 < 0x169) || (((int)monitor_support_status_ffffcd0c & 0x80U) != 0)) &&
          ((20.0 < DAT_ffffbf74 ||
           (fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(inferred_coolant_temperature_catalyst_temp_model_ffffa998,&DAT_ffff8710),
           350.0 < fVar2)))) && ((DAT_ffffbf74 <= 20.0 && (35.0 < fuel_correction_sum_ffffc644_ffffc644)))) ||

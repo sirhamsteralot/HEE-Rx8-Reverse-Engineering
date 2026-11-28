@@ -1,13 +1,16 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_rich_latch [medium]: Mirror of 0x4a3fc on the rich side with +0.034 (f32 @0x7ca64) setting 0xffffcd7e; called from 0x390fc section 1.
+ */
 /* ROM address: 0x0004a5aa; body bytes: 360; decompiled */
 
-undefined1 * FUN_0004a5aa(void)
+undefined1 * candidate_post_cat_trim_rich_latch(void)
 
 {
   undefined1 *puVar1;
   
   if (DAT_ffffd1c5 == '\0') {
     if (DAT_ffffcd9c == '\x01') {
-      if (DAT_ffffcd78 < 0.034) {
+      if (post_cat_trim_filtered_ffffcd78 < 0.034) {
         DAT_ffffcdb0 = rx8_add_u16_saturate((int)(short)DAT_ffffcdb0,1);
         if (0x9b < DAT_ffffcdb2) {
           DAT_ffffcd98 = DAT_ffffcd90;

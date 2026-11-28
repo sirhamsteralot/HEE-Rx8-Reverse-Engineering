@@ -1,6 +1,10 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * atu_ch4_pwm_isr [high]: ATU-II ch4 software-PWM ISR (IVT 0x204): services struct 0xffff9f38 (period/counter/duty/phase), writes compare GR4B 0xfffff4c4 (pool @0x57fc), reads TCNT4 0xfffff4c0, pokes TIOR4A 0xfffff4cb (0x5718-0x5744). Output TIO4B = PA9 (pkg pin 136); harness terminal 2P (purge solenoid) is the documented connection, chip-pin hop board-level.
+ * RAM 0xffff9f38 pwm_ch4_period (u16): ATU-II ch4 software-PWM channel struct: period u16 @0xffff9f38 (init 0x61a8 = 25000 by boot 0x2508c), duty u16 @+4 = 0xffff9f3c, serviced by ISR 0x567a writing GR4B 0xfffff4c4.
+ */
 /* ROM address: 0x0000567a; body bytes: 234; decompiled */
 
-void FUN_0000567a(void)
+void atu_ch4_pwm_isr(void)
 
 {
   short sVar1;
@@ -12,17 +16,17 @@ void FUN_0000567a(void)
   
   ATUII_TSR3_W = 0x7fbf;
   if (DAT_ffff9f41 == '\x01') {
-    if (DAT_ffff9f3c < 0x7e) {
+    if (pwm_ch4_duty_ffff9f3c < 0x7e) {
       DAT_ffff9f3a = 0;
-      DAT_ffff9f3e = DAT_ffff9f38;
+      DAT_ffff9f3e = pwm_ch4_period_ffff9f38;
     }
-    else if ((ushort)(DAT_ffff9f38 - DAT_ffff9f3c) < 0x7e) {
-      DAT_ffff9f3a = DAT_ffff9f38;
+    else if ((ushort)(pwm_ch4_period_ffff9f38 - pwm_ch4_duty_ffff9f3c) < 0x7e) {
+      DAT_ffff9f3a = pwm_ch4_period_ffff9f38;
       DAT_ffff9f3e = 0;
     }
     else {
-      DAT_ffff9f3a = DAT_ffff9f3c;
-      DAT_ffff9f3e = DAT_ffff9f38 - DAT_ffff9f3c;
+      DAT_ffff9f3a = pwm_ch4_duty_ffff9f3c;
+      DAT_ffff9f3e = pwm_ch4_period_ffff9f38 - pwm_ch4_duty_ffff9f3c;
     }
   }
   sVar2 = ATUII_GR4B_W;

@@ -17,10 +17,10 @@ void FUN_0003ec88(void)
   cVar2 = DAT_ffffd1c5;
   cVar1 = DAT_ffffb07d;
   snapshot_mass_air_flow_ffffa9ec = mass_air_flow_ffffa9ec;
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
   snapshot_inferred_ltft_bank1_ffffb0d0_ffffb0d0 = inferred_ltft_bank1_ffffb0d0_ffffb0d0;
   snapshot_inferred_lambda_actual_ffffadec_ffffadec = inferred_lambda_actual_ffffadec_ffffadec;
-  if ((((0.4 <= DAT_ffffad20) || ((inferred_lambda_actual_ffffadec_ffffadec < 0.8 && (0x9b < DAT_ffffc6ce)))) ||
+  if ((((0.4 <= rear_o2_voltage_scaled_ffffad20) || ((inferred_lambda_actual_ffffadec_ffffadec < 0.8 && (0x9b < DAT_ffffc6ce)))) ||
       ((1.2 <= inferred_lambda_actual_ffffadec_ffffadec && (0x9b < DAT_ffffc6d0)))) ||
      (((inferred_ltft_bank1_ffffb0d0_ffffb0d0 < -0.5 || (0.5 <= inferred_ltft_bank1_ffffb0d0_ffffb0d0)) || (DAT_ffffd1c5 == '\x01')))) {
     DAT_ffffc6c8 = 0;

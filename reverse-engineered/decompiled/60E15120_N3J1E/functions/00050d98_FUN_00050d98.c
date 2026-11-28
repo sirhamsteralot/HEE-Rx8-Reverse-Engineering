@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_decay_rate_calc [medium]: Computes decay rates 0.35/dt into E2RAM floats 0xffff86a8/0xffff86b0 and percent ratio 0xffffd094 = rate1/rate2*100; called from 0x3957c.
+ */
 /* ROM address: 0x00050d98; body bytes: 388; decompiled */
 
-char FUN_00050d98(void)
+char candidate_evap_decay_rate_calc(void)
 
 {
   char cVar1;

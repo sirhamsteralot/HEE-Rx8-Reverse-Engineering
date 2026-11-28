@@ -1,13 +1,16 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_lean_latch [medium]: Lean-side latch: if 0xffffcd78 > -0.034 (f32 @0x7ca60) for > 469 counts (u16 @0x7ca42) clears 0xffffcd7c/0xffffcd7d, else two-stage latch (0xffffcd8c > 312 -> cd7d, then cdaa > 312 && 0xffffb2f6 == 0 -> cd7c); called from 0x390fc section 1.
+ */
 /* ROM address: 0x0004a3fc; body bytes: 360; decompiled */
 
-undefined1 * FUN_0004a3fc(void)
+undefined1 * candidate_post_cat_trim_lean_latch(void)
 
 {
   undefined1 *puVar1;
   
   if (DAT_ffffd1c5 == '\0') {
     if (DAT_ffffcd9c == '\x01') {
-      if (-0.034 < DAT_ffffcd78) {
+      if (-0.034 < post_cat_trim_filtered_ffffcd78) {
         DAT_ffffcdae = rx8_add_u16_saturate((int)(short)DAT_ffffcdae,1);
         if (0x9b < DAT_ffffcdb2) {
           DAT_ffffcd94 = DAT_ffffcd8c;

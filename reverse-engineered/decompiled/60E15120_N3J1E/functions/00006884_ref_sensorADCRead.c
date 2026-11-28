@@ -54,7 +54,7 @@ void adc_scan_sweep_all_channels(void)
   adc6_raw_apv_position_ffff9ef0 = ADDR6H_B;
   DAT_ffff9ef2 = ADDR7H_B;
   DAT_ffff9ef4 = ADDR8H_B;
-  DAT_ffff9ef6 = ADDR9H_B;
+  adc_an9_raw_ffff9ef6 = ADDR9H_B;
   knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
   DAT_ffff9efa = ADDR11H_B;
   DAT_ffff9efc = ADDR12H_B;
