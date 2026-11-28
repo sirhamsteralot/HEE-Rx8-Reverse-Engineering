@@ -41,7 +41,7 @@ undefined4 FUN_0001ce6c(void)
     DAT_ffffb069 = '\x01';
   }
   uVar6 = mass_air_flow_ffffa9ec;
-  fVar7 = DAT_ffffad20;
+  fVar7 = rear_o2_voltage_scaled_ffffad20;
   fVar8 = inferred_coolant_temperature_ffffa98c;
   if (cranking_active_ffffaa62_ffffaa62 == '\x01') {
     if (DAT_ffffb53a == '\x01') {

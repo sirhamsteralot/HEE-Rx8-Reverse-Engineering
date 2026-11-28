@@ -313,6 +313,18 @@
       "rom_refs": 74,
       "rom_claims": 0
     },
+    "subsystem-logic/emissions_monitor_framework_report.md": {
+      "map_rows": 107,
+      "fn_checked": 63,
+      "ram_checked": 31,
+      "data_rows": 13,
+      "io_rows": 0,
+      "grouped_rows": 5,
+      "unnamed_rows": 1,
+      "declared_unbacked": 0,
+      "rom_refs": 107,
+      "rom_claims": 0
+    },
     "subsystem-logic/fuel_pump_control_report.md": {
       "map_rows": 25,
       "fn_checked": 12,

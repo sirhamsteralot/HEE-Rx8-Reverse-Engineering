@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_monitor_eval_batch [high]: SR-masked EVAP monitor sequencing batch (0x3920 mask 0x10) called from dtc_fault_service_batch 0x118d0 (task[13] 0x65b2): hosts the tank-pressure leak test 0x4e398-0x541f0 (0x4fb54 test start, 0x50c8c band timestamps, 0x50d98 decay rates, 0x50018 total drop, 0x50b58 thresholds, 0x5104a/0x50250/0x504e0/0x522bc/0x5243a/0x518c4/0x517ce per-code evaluators, 0x52476 FTP plausibility) plus readiness publishers 0x537d4/0x53b34 and the DTC dispatcher 0x541f0.
+ */
 /* ROM address: 0x0003957c; body bytes: 1044; decompiled */
 
-void FUN_0003957c(void)
+void evap_monitor_eval_batch(void)
 
 {
   undefined4 uVar1;
@@ -18,7 +21,7 @@ void FUN_0003957c(void)
   FUN_0004e55c();
   FUN_0004e60a();
   FUN_0004e622();
-  FUN_0004e692();
+  fuel_level_window_flags();
   FUN_00053620();
   cranking_in_progress_calc();
   FUN_0004f28a();
@@ -31,22 +34,22 @@ void FUN_0003957c(void)
   FUN_000531ae();
   FUN_00052ff2();
   FUN_0004fcaa();
-  FUN_00050b58();
+  candidate_evap_purge_threshold_calc();
   FUN_00050c4c();
-  FUN_00050c8c();
-  FUN_00050d98();
+  candidate_evap_pressure_band_timestamps();
+  candidate_evap_decay_rate_calc();
   FUN_0004f22e();
   ref_setSR(uVar1);
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_00050f54();
-  FUN_0005104a();
+  evap_p0456_evaluate();
   FUN_0004fce0();
   ref_fuelLevelSomething();
-  FUN_00050018();
+  candidate_evap_pressure_drop_calc();
   FUN_000500b0();
-  FUN_00050250();
+  evap_p0455_evaluate();
   FUN_00050308();
-  FUN_000504e0();
+  evap_p0442_evaluate();
   FUN_000505c0();
   FUN_00050668();
   FUN_0005074c();
@@ -54,9 +57,9 @@ void FUN_0003957c(void)
   FUN_00051688();
   FUN_000516ba();
   FUN_00051744();
-  FUN_000517ce();
+  candidate_evap_p0441_confirmed();
   FUN_0005182e();
-  FUN_000518c4();
+  evap_p0441_pending();
   FUN_00051a08();
   FUN_00051b20();
   FUN_00051c28();
@@ -69,8 +72,8 @@ void FUN_0003957c(void)
   FUN_00051e5c();
   FUN_00051eae();
   FUN_00052090();
-  FUN_000522bc();
-  FUN_00052476();
+  evap_p0446_vent_evaluate();
+  candidate_evap_ftp_plausibility();
   FUN_0005272e();
   FUN_000527ae();
   ref_setSR(uVar1);
@@ -78,7 +81,7 @@ void FUN_0003957c(void)
   FUN_0004e398();
   FUN_000540d2();
   FUN_00054184();
-  FUN_000541f0();
+  evap_dtc_dispatch();
   FUN_00058790();
   FUN_000588ce();
   FUN_00058a16();

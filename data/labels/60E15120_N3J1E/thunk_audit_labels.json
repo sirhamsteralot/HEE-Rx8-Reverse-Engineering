@@ -542,7 +542,7 @@
     }
   ],
   "added_this_run": 0,
-  "replaced_this_run": 1,
+  "replaced_this_run": 0,
   "rom_sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
   "rom_unchanged": true,
   "ghidra_database_updated": false
