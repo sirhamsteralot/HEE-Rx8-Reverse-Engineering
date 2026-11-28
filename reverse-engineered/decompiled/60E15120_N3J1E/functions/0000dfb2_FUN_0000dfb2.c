@@ -10,7 +10,7 @@ uint FUN_0000dfb2(void)
   if ((uVar1 == 1) && (uVar1 = 1, engine_stopped_latch_ffffb578 != '\x01')) {
     if ((DAT_ffffc4b8 == '\0') &&
        (((DAT_ffffa408 == '\0' && (cVar2 = ref_getFaultStatus__(0x82), cVar2 == '\0')) &&
-        (uVar1 = (uint)DAT_ffffcd0c, (uVar1 & 0x80) == 0)))) {
+        (uVar1 = (uint)monitor_support_status_ffffcd0c, (uVar1 & 0x80) == 0)))) {
       DAT_ffffa404 = 1;
     }
     else {

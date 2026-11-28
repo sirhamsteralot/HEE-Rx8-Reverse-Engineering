@@ -12,8 +12,8 @@ uint FUN_000512c2(void)
   uVar1 = (uint)DAT_ffffcfb5;
   bVar2 = -(((uVar1 & 0x80) == 0) + -1);
   if ((DAT_ffffd0d5 == '\0') && (uVar1 = (uint)bVar2, uVar1 == 1)) {
-    DAT_ffffd0a9 = 0;
-    DAT_ffffd0aa = 0;
+    evap_p0456_pending_ffffd0a9 = 0;
+    evap_p0456_confirmed_ffffd0aa = 0;
   }
   DAT_ffffd0d5 = bVar2;
   return uVar1;

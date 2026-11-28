@@ -10,7 +10,7 @@ ushort FUN_0004f1f8(void)
   ushort uVar2;
   undefined4 uVar3;
   
-  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   uVar2 = rx8_lookup_2d_raw_u16(uVar3,&tbl_table_2d_366_check_datatype_0006b3bc);
   DAT_ffffcfcc = uVar2;
   bVar1 = DAT_ffffcfaa < uVar2;

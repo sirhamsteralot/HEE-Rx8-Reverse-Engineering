@@ -11,7 +11,7 @@ undefined4 FUN_000602fc(void)
   
   cVar2 = FUN_0006229c();
   if (cVar2 != '\0') {
-    uVar1 = FUN_0003de68();
+    uVar1 = checksum_cell_change_dispatch();
     return uVar1;
   }
   return 0;

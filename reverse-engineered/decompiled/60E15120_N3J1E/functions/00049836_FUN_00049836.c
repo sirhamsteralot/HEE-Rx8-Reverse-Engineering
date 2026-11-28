@@ -12,7 +12,7 @@ void FUN_00049836(void)
   else if (DAT_ffffae20 == '\x01') {
     DAT_ffffcd32 = rx8_add_u16_saturate((int)DAT_ffffcd32,1);
   }
-  else if (DAT_ffffad20 < 0.5) {
+  else if (rear_o2_voltage_scaled_ffffad20 < 0.5) {
     DAT_ffffcd32 = 0;
   }
   return;
