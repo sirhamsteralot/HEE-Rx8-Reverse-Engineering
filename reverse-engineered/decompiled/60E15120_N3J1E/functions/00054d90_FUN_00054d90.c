@@ -34,13 +34,13 @@ uint FUN_00054d90(char param_1,uint param_2)
                     /* WARNING: Could not find normalized switch variable to match jumptable */
   switch(bVar9) {
   case 0:
-    uVar7 = FUN_00055278();
+    uVar7 = pid01_byte0_mil_dtc_count();
     uVar7 = ref_updateRAM__(param_2,&stack0xfffffff0,uVar7);
-    uVar2 = FUN_000552a0();
+    uVar2 = pid01_byte1_readiness_supported();
     uVar7 = ref_updateRAM__(uVar7,&stack0xfffffff0,uVar2);
-    uVar2 = FUN_000552a6();
+    uVar2 = pid01_byte2_readiness_mask();
     uVar7 = ref_updateRAM__(uVar7,&stack0xfffffff0,uVar2);
-    uVar2 = FUN_000552ac();
+    uVar2 = pid01_byte3_readiness_incomplete();
     ref_updateRAM__(uVar7,&stack0xfffffff0,uVar2);
     return 0;
   case 1:
