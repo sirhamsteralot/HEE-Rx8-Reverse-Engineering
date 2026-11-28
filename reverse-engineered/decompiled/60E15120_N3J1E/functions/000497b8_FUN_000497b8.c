@@ -7,7 +7,7 @@ void FUN_000497b8(void)
 
 {
   DAT_ffffcd3f = DAT_ffffb0cd;
-  DAT_ffffcd38 = DAT_ffffad20;
+  DAT_ffffcd38 = rear_o2_voltage_scaled_ffffad20;
   return;
 }
 

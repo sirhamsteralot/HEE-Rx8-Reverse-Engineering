@@ -9,7 +9,7 @@ int FUN_00055976(int *param_1)
   int iVar1;
   
   if (*param_1 == 4) {
-    iVar1 = FUN_00055992(4);
+    iVar1 = dtc_clear_begin(4);
     return iVar1;
   }
   return *param_1;

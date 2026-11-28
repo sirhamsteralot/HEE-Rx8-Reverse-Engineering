@@ -6,7 +6,7 @@
 void FUN_0005a2e2(void)
 
 {
-  DAT_ffffd290 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd8,0);
+  DAT_ffffd290 = ref_readValue_8bit_ADDRESS_VAL(&mil_status_cell_ffff8fd8,0);
   return;
 }
 

@@ -6,8 +6,8 @@
 void FUN_00058b40(void)
 
 {
-  DAT_ffffd239 = DAT_ffffd0f4;
-  DAT_ffffd23a = DAT_ffffd0f5;
+  DAT_ffffd239 = evap_p0441_pending_ffffd0f4;
+  DAT_ffffd23a = evap_p0441_confirmed_ffffd0f5;
   return;
 }
 
