@@ -5,7 +5,7 @@
  * Descriptor 0x0006b5c0: Table 2D - 374 Check DataType (RX8Defs data pointer, axes and dimensions match).
  */
 /* [ADDITIONAL SOURCE REVIEW]
- * evap_p0456_evaluate [high]: P0456 (0.02-inch leak, id 0x32 -> slot 0x31): thresholds 2d(0x6b5c0)/2d(0x6b4d0)/raw 2d(0x6b520)/raw 2d(0x6b52c) on fuel level; sets shadow 0xffff86c0/0xffff86c2 and pending/confirmed 0xffffd0a9/0xffffd0aa; jsr dtc_set_fault with mov #0x32,r4 at 0x51270/0x5129a; called from 0x3957c.
+ * evap_p0456_evaluate [high]: P0456 (0.02-inch leak, id 0x32 -> slot 0x31): thresholds 2d(0x6b5c0)/2d(0x6b4d0)/raw 2d(0x6b520)/raw 2d(0x6b52c) on fuel level; sets shadow 0xffff86c0/0xffff86c2 and pending/confirmed 0xffffd0a9/0xffffd0aa; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51270/0x5129a (jsr at 0x5126e/0x51298); called from 0x3957c.
  */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.

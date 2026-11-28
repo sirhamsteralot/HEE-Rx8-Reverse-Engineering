@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * evap_p0446_vent_evaluate [high]: P0446 (vent control, id 0x30 -> slot 0x2f): compares pressure drop 0xffffcfe4 - 0xffffcfe8 against 0.0019/0.002 thresholds -> shadow 0xffff86d2/0xffff86d4 -> pending/confirmed 0xffffd115/0xffffd116; jsr dtc_set_fault with mov #0x30,r4 at 0x52460; called from 0x3957c.
+ * evap_p0446_vent_evaluate [high]: P0446 (vent control, id 0x30 -> slot 0x2f): compares pressure drop 0xffffcfe4 - 0xffffcfe8 against 0.0019/0.002 thresholds -> shadow 0xffff86d2/0xffff86d4 -> pending/confirmed 0xffffd115/0xffffd116; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slot 0x52460; called from 0x3957c.
  */
 /* ROM address: 0x000522bc; body bytes: 332; decompiled */
 

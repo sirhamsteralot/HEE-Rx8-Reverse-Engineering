@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * evap_p0455_evaluate [high]: P0455 (large leak, id 0x31 -> slot 0x30): shadow bytes 0xffff86a0/0xffff86a2 -> pending 0xffffd042 / confirmed 0xffffd043; jsr dtc_set_fault with mov #0x31,r4 at 0x502bc/0x502e8/0x50a84; called from 0x3957c.
+ * evap_p0455_evaluate [high]: P0455 (large leak, id 0x31 -> slot 0x30): shadow bytes 0xffff86a0/0xffff86a2 -> pending 0xffffd042 / confirmed 0xffffd043; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x502bc/0x502e8/0x50a84; called from 0x3957c.
  */
 /* ROM address: 0x00050250; body bytes: 146; decompiled */
 

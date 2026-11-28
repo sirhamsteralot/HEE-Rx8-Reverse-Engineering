@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * evap_p0442_evaluate [high]: P0442 (small leak, id 0x2e -> slot 0x2d): shadow 0xffff86a4/0xffff86a6 -> pending 0xffffd045 / confirmed 0xffffd046; jsr dtc_set_fault with mov #0x2e,r4 at 0x50536/0x5057a/0x50974; called from 0x3957c.
+ * evap_p0442_evaluate [high]: P0442 (small leak, id 0x2e -> slot 0x2d): shadow 0xffff86a4/0xffff86a6 -> pending 0xffffd045 / confirmed 0xffffd046; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x50536/0x5057a/0x50974; called from 0x3957c.
  */
 /* ROM address: 0x000504e0; body bytes: 194; decompiled */
 

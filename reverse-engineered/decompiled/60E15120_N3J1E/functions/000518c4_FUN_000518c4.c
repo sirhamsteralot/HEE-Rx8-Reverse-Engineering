@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * evap_p0441_pending [high]: P0441 (incorrect purge flow, id 0x2d -> slot 0x2c): when purge phase flag 0xffffd0f2 == 1 && counter 0xffffcfaa == 0x88 && flow deviation |d0ec - d0e8| < 10.0098 and P0441 not stored -> 0xffffd0f4 = 1 (pending), 0xffffd0fa = 1; jsr dtc_set_fault with mov #0x2d,r4 at 0x51814/0x51968; called from 0x3957c.
+ * evap_p0441_pending [high]: P0441 (incorrect purge flow, id 0x2d -> slot 0x2c): when purge phase flag 0xffffd0f2 == 1 && counter 0xffffcfaa == 0x88 && flow deviation |d0ec - d0e8| < 10.0098 and P0441 not stored -> 0xffffd0f4 = 1 (pending), 0xffffd0fa = 1; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51814/0x51968 (jsr at 0x51812/0x51966); called from 0x3957c.
  */
 /* ROM address: 0x000518c4; body bytes: 190; decompiled */
 
