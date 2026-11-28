@@ -29,7 +29,7 @@ Method, in order:
 4. Catalyst and EVAP monitor bodies were read in the decompiled export and at
    instruction level (filters, window counters, thresholds via descriptor
    decode, fcmp polarity, jsr delay-slot ids); all cited constants and
-   descriptors were re-read from the raw ROM into the verifier (142 checks).
+   descriptors were re-read from the raw ROM into the verifier (172 checks).
 5. Labels: new generator `review_emissions_monitor_labels.py` owns the
    `emissions_monitor` record; the two pre-existing `candidate_purge_*`
    labels were promoted via `review_candidate_promotions.py` after the record
@@ -43,3 +43,42 @@ doc); the vent-valve driver was not located (P0446 is pressure-response only);
 the exact owners of readiness flags `0xffffd190`/`0xffffd19c`/`0xffffd1a8` and
 of P0441's deviation floats were not individually traced; no emulator run
 covers this subsystem (static analysis only).
+
+## Re-verification from the raw bytes
+
+Every address, pool word, immediate, table descriptor and float cited by the
+report and the label record was decoded again from
+`Stock_ROMs/60E15120_N3J1E.bin` with a standalone SH-2E reader (register-aware
+resolution of pc-relative pools, `jsr`/`jmp` targets and store bases), without
+going through `firmware_disassembly.asm` or the decompiled export. Findings that
+differed from the first draft, each fixed in the report, the label record,
+the accepted TSVs and the export:
+
+- `0x4e802` scale: the pool at `0x4e894` holds `0x3ba00000` = 0.0048828125
+  (5/1024 per count after three `shlr2` at `0x4e810`-`0x4e814`), not 1/256.
+- Checksummed-cell primitive: `0x3dc70` is a single 16-bit `{value, ~value}`
+  store with no SR access; the IMASK 0x10 masking belongs to the reader
+  `0x3db54` (`0x3920` mask, `0x3934` restore).
+- EVAP evaluators call the DTC-status query `ref_getFaultStatus__` `0x66a00`
+  with the id in the delay slot; the set-fault calls sit in the dispatcher
+  `0x541f0` at `0x5421a`-`0x542cc` (ids `0x2d`, `0x2e`, `0x30`, `0x31`, `0x32`,
+  `0x77`).
+- `0x4e692` is called from `0x3957c`, not from the front-end batch `0x38e12`.
+- PA11 feedback: PADR `0xfffff726` bit 0x800 is read in `0x3ae50`/`0x3ae70`
+  (word pool `0x3af5e`/`0x3af60`), which write `0xffffd18c`/`0xffffd18d`/
+  `0xffffc583`; `0x3b02c` only debounces the counters `0xffffc57c`-`0xffffc580`
+  against 250 (bytes `0x7abe0`/`0x7abe1`).
+- Purge enable: no ROM constant backs the earlier "warm-up ≥ 45 s" wording;
+  `0x21cde` compares coolant against 65.0 (pool `0x21d3c`) and the engine-on
+  timer `0xffffb32c` supplies the warm-up state for `0xffffb318`.
+
+Confirmed unchanged by the re-check: the task-table entries and every batch
+chain, the nine id→slot→code words, the 26-call `0x118d0` batch, the readiness
+byte writers (`0x5a020` values 7/6/0, `0x5a0a2` values 0x6d/0x69/0x68/0), the
+MIL flag writer, the clear prologue `0x55992`, the PID 01 byte encoders with
+the byte-D bit map and the AND with byte C, the catalyst decision sites
+(`0x4434a`/`0x4439c` with id `0x2c`), the four post-cat trim set-fault sites
+(`0x4a864`/`0x4a8b4` id `0x59`, `0x4a8c6`/`0x4a8dc` id `0x5a`), the catalyst
+threshold/scale/window tables (`0x6b978`, `0x6b998`, `0x6b984`), the purge PWM
+formula (`0x25120` -> `0xffff9f3c`) and the ch4 ISR `0x567a` GR4B writes
+(`0x577c`).

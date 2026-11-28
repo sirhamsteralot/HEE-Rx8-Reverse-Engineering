@@ -17,13 +17,13 @@ already-reported O2 / misfire monitors:
     (ids 0x59/0x5a): 0x4a1fa -> 0x4a356 -> 0x4a3fc / 0x4a5aa -> 0x4a770 ->
     0x4a7fa -> 0x4a84e;
   * EVAP monitor: tank-pressure front-end batch 0x38e12 (task[8] 0x648e ->
-    0x114d0) with 0x4e802 / 0x4f444 / 0x4f510 / 0x4f59a / 0x4e692; leak-test
+    0x114d0) with 0x4e802 / 0x4f444 / 0x4f510 / 0x4f59a; leak-test
     sequencing batch 0x3957c (dtc_fault_service_batch 0x118d0 <- task[13]
     0x65b2) with 0x4fb54, 0x50c8c, 0x50d98, 0x50018, 0x50b58, 0x5104a (P0456),
     0x50250 (P0455), 0x504e0 (P0442), 0x522bc / 0x5243a (P0446), 0x518c4 /
     0x517ce (P0441), 0x52476 (P2401/P2402 FTP plausibility), dispatched by
-    0x541f0; purge circuit monitor P0443 (id 0x2f) 0x3b1b2 <- 0x38e12 with
-    feedback debounce 0x3b02c (PA11/TIO4D sense);
+    0x541f0; purge circuit monitor P0443 (id 0x2f) 0x3b1b2 <- 0x38e12 with the
+    PADR (PA11) sense in 0x3ae50/0x3ae70 and the debounce in 0x3b02c;
   * purge actuator: ref_evapRelated 0x21b8a (slow batch 0x117ac) ->
     0x21d8a (enable), 0x21c14 (flow target), duty 0xffffb2f0 ->
     0x25120 -> PWM struct 0xffff9f38/0xffff9f3c -> ATU-II ch4 ISR 0x567a
@@ -105,23 +105,23 @@ FUNCTIONS = [
     ("00050b58", "evap_purge_threshold_calc", "medium",
      "Thresholds from fuel level: 0xffffd0bc = 2d(0x6b4f8), 0xffffd0c0 = 2d(0x6b50c), 0xffffd0b8 = 2d(0xffffd014, 0x6b4e4); during purge (0xffffd0a8) writes 0xffff86b8 = d0b8*d0bc and 0xffffd09c = d0b8*d0c0; called from 0x3957c."),
     ("0005104a", "evap_p0456_evaluate", "high",
-     "P0456 (0.02-inch leak, id 0x32 -> slot 0x31): thresholds 2d(0x6b5c0)/2d(0x6b4d0)/raw 2d(0x6b520)/raw 2d(0x6b52c) on fuel level; sets shadow 0xffff86c0/0xffff86c2 and pending/confirmed 0xffffd0a9/0xffffd0aa; jsr dtc_set_fault with mov #0x32,r4 at 0x51270/0x5129a; called from 0x3957c."),
+     "P0456 (0.02-inch leak, id 0x32 -> slot 0x31): thresholds 2d(0x6b5c0)/2d(0x6b4d0)/raw 2d(0x6b520)/raw 2d(0x6b52c) on fuel level; sets shadow 0xffff86c0/0xffff86c2 and pending/confirmed 0xffffd0a9/0xffffd0aa; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51270/0x5129a (jsr at 0x5126e/0x51298); called from 0x3957c."),
     ("00050250", "evap_p0455_evaluate", "high",
-     "P0455 (large leak, id 0x31 -> slot 0x30): shadow bytes 0xffff86a0/0xffff86a2 -> pending 0xffffd042 / confirmed 0xffffd043; jsr dtc_set_fault with mov #0x31,r4 at 0x502bc/0x502e8/0x50a84; called from 0x3957c."),
+     "P0455 (large leak, id 0x31 -> slot 0x30): shadow bytes 0xffff86a0/0xffff86a2 -> pending 0xffffd042 / confirmed 0xffffd043; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x502bc/0x502e8/0x50a84; called from 0x3957c."),
     ("000504e0", "evap_p0442_evaluate", "high",
-     "P0442 (small leak, id 0x2e -> slot 0x2d): shadow 0xffff86a4/0xffff86a6 -> pending 0xffffd045 / confirmed 0xffffd046; jsr dtc_set_fault with mov #0x2e,r4 at 0x50536/0x5057a/0x50974; called from 0x3957c."),
+     "P0442 (small leak, id 0x2e -> slot 0x2d): shadow 0xffff86a4/0xffff86a6 -> pending 0xffffd045 / confirmed 0xffffd046; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x50536/0x5057a/0x50974; called from 0x3957c."),
     ("000522bc", "evap_p0446_vent_evaluate", "high",
-     "P0446 (vent control, id 0x30 -> slot 0x2f): compares pressure drop 0xffffcfe4 - 0xffffcfe8 against 0.0019/0.002 thresholds -> shadow 0xffff86d2/0xffff86d4 -> pending/confirmed 0xffffd115/0xffffd116; jsr dtc_set_fault with mov #0x30,r4 at 0x52460; called from 0x3957c."),
+     "P0446 (vent control, id 0x30 -> slot 0x2f): compares pressure drop 0xffffcfe4 - 0xffffcfe8 against 0.0019/0.002 thresholds -> shadow 0xffff86d2/0xffff86d4 -> pending/confirmed 0xffffd115/0xffffd116; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slot 0x52460; called from 0x3957c."),
     ("0005243a", "evap_p0446_vent_check", "medium",
      "Second P0446 check: 0xffffcf86 == 1 && cfe4 - cfe8 < 0.002 -> 0xffffd115 = 1; called from 0x3957c."),
     ("000518c4", "evap_p0441_pending", "high",
-     "P0441 (incorrect purge flow, id 0x2d -> slot 0x2c): when purge phase flag 0xffffd0f2 == 1 && counter 0xffffcfaa == 0x88 && flow deviation |d0ec - d0e8| < 10.0098 and P0441 not stored -> 0xffffd0f4 = 1 (pending), 0xffffd0fa = 1; jsr dtc_set_fault with mov #0x2d,r4 at 0x51814/0x51968; called from 0x3957c."),
+     "P0441 (incorrect purge flow, id 0x2d -> slot 0x2c): when purge phase flag 0xffffd0f2 == 1 && counter 0xffffcfaa == 0x88 && flow deviation |d0ec - d0e8| < 10.0098 and P0441 not stored -> 0xffffd0f4 = 1 (pending), 0xffffd0fa = 1; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51814/0x51968 (jsr at 0x51812/0x51966); called from 0x3957c."),
     ("000517ce", "evap_p0441_confirmed", "medium",
      "P0441 confirm: 0xffffd0f2 == 1 && 0xffffcfaa > 0x3e && 0xffffcfe0 <= 0xffffd0dc and no stored fault -> 0xffffd0f5 = 1 (confirmed), 0xffffd0fb = 1; called from 0x3957c."),
     ("00052476", "evap_ftp_plausibility", "medium",
      "Fuel-tank-pressure sensor plausibility during the sealed test: 0xffffcfe0 < 0.001 -> shadow 0xffff86d6, > 0.03207 -> 0xffff86d8, else 0xffff86da -> pending/confirmed flags 0xffffd10f/d110/d111 (ids 0x75/0x76 -> P2401/P2402); called from 0x3957c."),
     ("0004e802", "ftp_adc_to_volts", "high",
-     "Fuel tank pressure ADC scale: 0xffffcfa4 = 0xffff9ef6 >> 6 (10-bit, AN9 raw from the 0x6884 sweep ADDR9H -> 0xffff9ee4+18), 0xffffcfa0 = cfa4 * 0.00390625 (f32 pool 0x3ba00000 = 1/256, movs at 0x4e81a/0x4e81c); called from 0x38e12."),
+     "Fuel tank pressure ADC scale: 0xffffcfa4 = 0xffff9ef6 >> 6 (10-bit, AN9 raw from the 0x6884 sweep ADDR9H -> 0xffff9ee4+18), 0xffffcfa0 = cfa4 * 0.0048828125 (f32 0x3ba00000 @pool 0x4e894 = 5/1024 per count; the >>6 is three shlr2 at 0x4e810-0x4e814); called from 0x38e12."),
     ("0004f444", "ftp_battery_comp_integrator", "medium",
      "ref_interestingFunc1: integrates 0xffffcfd8 += cfa0 * cffc/33/4 where cffc = lookup_2d(battery 0xffffb590, tbl 0x6b3f0); after 10 samples (0xffffcff9) averages into 0xffffcfdc; called from 0x38e12."),
     ("0004f510", "ftp_pressure_filter", "medium",
@@ -129,15 +129,15 @@ FUNCTIONS = [
     ("0004f59a", "ftp_pressure_latch_min", "medium",
      "Same gate: 0xffffcfe4 = latched sample of 0xffffcfe0, 0xffffcfe8 = running minimum; called from 0x38e12."),
     ("0004e692", "fuel_level_window_flags", "high",
-     "EVAP enable window: 0xffffcf94 = fuel level >= 15 %, 0xffffcf95 = level >= 85 % (hysteresis 14.608 / 84.608 on 0xffffcf90, filtered from u8@0xffffc000 * 0.390625 by 0x4e60a/0x4e622); called from 0x38e12."),
+     "EVAP enable window: 0xffffcf94 = fuel level >= 15 %, 0xffffcf95 = level >= 85 % (hysteresis 14.608 / 84.608 on 0xffffcf90, filtered from u8@0xffffc000 * 0.390625 by 0x4e60a/0x4e622); called from 0x3957c."),
     ("00038e12", "evap_pressure_frontend_batch", "high",
      "210-byte SR-masked batch in task[8] (0x648e -> 0x114d0 -> jsr 0x38e12): hosts the tank-pressure front-end 0x4e802, 0x4f444, 0x4f510, 0x4f59a, 0x4f640, 0x52890, 0x4f730, 0x4f79e, 0x4e7aa, 0x4e828, 0x4ede2, ... and the purge-circuit monitor 0x3b1b2; also sensor-fault checks 0x4591a/tp_correlation_fault_check/0x45d90/0x45e96/0x45b3c/0x45c42."),
     ("0003b1b2", "purge_circuit_dtc_set", "high",
-     "P0443 (purge valve circuit, id 0x2f -> slot 0x2e): reads flags 0xffffc581/0xffffc582 and calls dtc_set_fault_x0 0x5fd38 with mov #0x2f,r4 in delay slots 0x3b160/0x3b198/0x3b1c4/0x3b1d8 (r5 = 1|2); called from 0x38e12."),
+     "P0443 (purge valve circuit, id 0x2f -> slot 0x2e): reads flags 0xffffc581/0xffffc582, queries ref_getFaultStatus__ 0x66a00 with mov #0x2f,r4 in the delay slots 0x3b160/0x3b198 and calls dtc_set_fault_x0 0x5fd38 with mov #0x2f,r4 in the delay slots 0x3b1c4/0x3b1d8 (r5 = 1|2); called from 0x38e12."),
     ("0003b02c", "purge_feedback_debounce", "medium",
      "Derives 0xffffc584-0xffffc589 from debounce counters 0xffffc57c-0xffffc580 (> 0xfa = 250); counters incremented in 0x3aeae/0x3af10 when commanded purge duty 0xffffb2f0 (bands 92.0/8.0, pools 0x3af80/0x3af84) disagrees with the output feedback read from PADR 0xfffff726 bit 0x800 (PA11/TIO4D) at 0x3ae52/0x3ae72 -> 0xffffd18c/d18d -> 0xffffc583; called from 0x38e12 chain."),
     ("00021d8a", "purge_enable_calc", "medium",
-     "Purge enable 0xffffb2f6 = 1 iff warm-up met (0xffffb318: engine-on-time >= 45 s && coolant >= 65 C), closed loop 0xffffae1f, not EVAP-test-in-progress (0xffffd040/0xffffd0a8), not (rpm >= 4500 && load < 10), not cranking at speed; ramp counter 0xffffb328; called from ref_evapRelated 0x21b8a."),
+     "Purge enable 0xffffb2f6 = 1 iff warm-up flag 0xffffb318 (set by 0x21cde from coolant >= 65.0 C @pool 0x21d3c and the engine-on-time timer 0xffffb32c), closed loop 0xffffae1f, not EVAP-test-in-progress (0xffffd040/0xffffd0a8), not (rpm >= 4500 && load < 10), not cranking at speed; ramp counter 0xffffb328; called from ref_evapRelated 0x21b8a."),
     ("00021c14", "purge_flow_target_calc", "medium",
      "Purge flow target 0xffffb31c from 3D tbl 0x6a1fc by (MRP 0xffffbe08, 0xffffb1dc) when enabled, else 0; then 0xffffb2f0 = FUN_0005c0f0(b31c) = commanded purge duty %; called from ref_evapRelated 0x21b8a."),
     ("00025120", "purge_pwm_duty_write", "high",
@@ -182,7 +182,7 @@ RAM = [
     ("ffffcac9", "catalyst_monitor_active", "u8", "00043e64",
      "Catalyst monitor-active gate: written by 0x43c08 at 0x43e1e/0x43e2a (cac9 = cac8 && cb58 >= 38); read by 0x43e64 at 0x43e7c (pool @0x43f3a)."),
     ("ffff9ef6", "adc_an9_raw", "u16", "0004e802",
-     "AN9 raw ADC result: 0x6884 sweep copies ADDR9H -> 0xffff9ee4+18 = 0xffff9ef6; consumed by 0x4e802 as the fuel-tank-pressure input (>>6, *1/256). Wiring of AN9 is not documented in pcm_connections.tsv - inferred from dataflow."),
+     "AN9 raw ADC result: 0x6884 sweep copies ADDR9H -> 0xffff9ee4+18 = 0xffff9ef6; consumed by 0x4e802 as the fuel-tank-pressure input (>>6, *0.0048828125 = 5/1024). Wiring of AN9 is not documented in pcm_connections.tsv - inferred from dataflow."),
     ("ffff867c", "fuel_level_e2ram_cell", "floatpair", "00050018",
      "E2RAM-backed checksummed float cell holding filtered fuel level %: written from 0xffffcf90 when (0xffffcfb5 & 0x80) == 0 by 0x4e60a/0x4e622; X axis of the leak thresholds (0x50018 tbl 0x6b4b0, 0x50b58, 0x5104a, ...)."),
     ("ffffad20", "rear_o2_voltage_scaled", "float", "00043e64",
@@ -239,7 +239,7 @@ def read_rows(path, fields):
 
 
 def write_rows(path, fields, rows):
-    """Rewrite preserving original lines byte-exactly; only appended rows are new."""
+    """Rewrite preserving untouched lines byte-exactly; rendered rows keep their EOL."""
     with path.open('w', newline='', encoding='utf-8', errors='surrogateescape') as f:
         f.write('\t'.join(fields) + '\n')
         for r in rows:
@@ -247,7 +247,25 @@ def write_rows(path, fields, rows):
             if raw is not None:
                 f.write(raw + '\n')
             else:
-                f.write('\t'.join(r.get(k, '') for k in fields) + '\n')
+                f.write('\t'.join(r.get(k, '') for k in fields) + r.get('_eol', '') + '\n')
+
+
+def refresh_owned(rows, fields, owned):
+    """Re-render the rows this generator owns when the table text changed."""
+    changed = 0
+    by_addr = {r['address']: r for r in rows}
+    for a, *rest in owned:
+        r = by_addr.get(a)
+        if r is None:
+            continue
+        want = [a, *rest]
+        if any(r.get(k, '') != v for k, v in zip(fields[1:], want[1:])):
+            raw = r.get('_raw', '')
+            r.update({k: v for k, v in zip(fields, want)})
+            r['_raw'] = None
+            r['_eol'] = '\r' if raw.endswith('\r') else ''
+            changed += 1
+    return changed
 
 
 def main():
@@ -271,8 +289,10 @@ def main():
             continue
         rows.append({'address': a, 'alias': alias, 'confidence': conf, 'evidence': ev, '_raw': None})
         added_fn += 1
-    if not conflicts and added_fn:
-        write_rows(p, ['address', 'alias', 'confidence', 'evidence'], rows)
+    fields_fn = ['address', 'alias', 'confidence', 'evidence']
+    refreshed_fn = refresh_owned(rows, fields_fn, FUNCTIONS)
+    if not conflicts and (added_fn or refreshed_fn):
+        write_rows(p, fields_fn, rows)
 
     p = b / 'source_review/accepted_ram_aliases.tsv'
     rows = read_rows(p, ['address', 'alias', 'type', 'reader', 'evidence'])
@@ -284,8 +304,10 @@ def main():
             continue
         rows.append({'address': a, 'alias': alias, 'type': typ, 'reader': reader, 'evidence': ev, '_raw': None})
         added_ram += 1
-    if not conflicts and added_ram:
-        write_rows(p, ['address', 'alias', 'type', 'reader', 'evidence'], rows)
+    fields_ram = ['address', 'alias', 'type', 'reader', 'evidence']
+    refreshed_ram = refresh_owned(rows, fields_ram, RAM)
+    if not conflicts and (added_ram or refreshed_ram):
+        write_rows(p, fields_ram, rows)
 
     if conflicts:
         for c in conflicts:
@@ -319,6 +341,8 @@ def main():
     print(json.dumps({
         'function_rows_added': added_fn,
         'ram_rows_added': added_ram,
+        'function_rows_refreshed': refreshed_fn,
+        'ram_rows_refreshed': refreshed_ram,
         'function_rows_total': val['function_annotations'],
         'ram_rows_total': val['ram_aliases'],
     }, indent=2))

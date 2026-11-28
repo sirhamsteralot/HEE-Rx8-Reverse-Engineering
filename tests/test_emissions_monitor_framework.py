@@ -109,7 +109,7 @@ def test_tsv_mirrors_json(record):
 
 
 # (address, expected word) — anchors re-read from the raw ROM; the full set of
-# 142 checks lives in verify_emissions_monitor_chain.py / rawbin_reverify_log.txt.
+# 172 checks lives in verify_emissions_monitor_chain.py / rawbin_reverify_log.txt.
 POOL_ANCHORS = [
     (0x66B8, 0x000117AC),   # task[11] -> slow_task_batch_main
     (0x66D8, 0x000118D0),   # task[13] -> dtc_fault_service_batch
