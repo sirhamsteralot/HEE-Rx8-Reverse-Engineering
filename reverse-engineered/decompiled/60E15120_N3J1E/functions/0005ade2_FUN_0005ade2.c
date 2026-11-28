@@ -21,7 +21,7 @@ uint FUN_0005ade2(uint param_1)
   else if ((((DAT_ffffd29e == '\0') &&
             (fVar4 = inferred_coolant_temperature_catalyst_temp_model_ffffa998, cVar1 = FUN_0005f9f0(0x11,0), cVar1 == '\0')) &&
            (cVar1 = FUN_0005f9f0(0x12,0), cVar1 == '\0')) && (DAT_ffffd198 == '\0')) {
-    if ((DAT_ffffd2a7 == '\0') && ((DAT_ffffd0a9 == '\x01' || (DAT_ffffd0aa == '\x01')))) {
+    if ((DAT_ffffd2a7 == '\0') && ((evap_p0456_pending_ffffd0a9 == '\x01' || (evap_p0456_confirmed_ffffd0aa == '\x01')))) {
       param_1 = param_1 + 1;
       DAT_ffffd2a7 = '\x01';
     }

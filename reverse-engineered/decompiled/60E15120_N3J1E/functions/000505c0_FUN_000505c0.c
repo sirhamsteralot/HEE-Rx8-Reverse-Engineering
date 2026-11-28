@@ -18,7 +18,7 @@ undefined1 * FUN_000505c0(void)
   bVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a4,0);
   bVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a6,0);
   uVar5 = 0;
-  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd074 = rx8_lookup_2d_raw_u16(uVar4,&tbl_table_2d_367_check_datatype_0006b4a4);
   if (DAT_ffffd1c5 == '\x01') {
     puVar1 = (undefined1 *)ref_updateMemoryAtAddress_float_VAL_ADDR(uVar5,&DAT_ffff868c);

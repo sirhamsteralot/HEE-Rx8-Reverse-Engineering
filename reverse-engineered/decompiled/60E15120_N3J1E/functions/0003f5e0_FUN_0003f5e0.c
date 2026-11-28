@@ -18,7 +18,7 @@ uint FUN_0003f5e0(void)
   float snapshot_inferred_trim_b074_ffffb074_ffffb074;
   
   uVar4 = 0;
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
   snapshot_inferred_trim_b074_ffffb074_ffffb074 = inferred_trim_b074_ffffb074_ffffb074;
   fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8720);
   fVar2 = fVar2 - 0.0003;

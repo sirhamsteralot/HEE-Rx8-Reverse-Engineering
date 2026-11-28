@@ -57,7 +57,7 @@ undefined4 FUN_0003e020(void)
   if ((DAT_ffffc63d == '\x01') || (bVar1)) {
     DAT_ffffc63d = '\0';
     uVar4 = 1;
-    DAT_ffffc63c = 0;
+    checksum_error_flag_ffffc63c = 0;
     ref_updateMemoryAtAddress_16bit_ADDR_VAL(&DAT_ffff8704,0);
   }
   return uVar4;

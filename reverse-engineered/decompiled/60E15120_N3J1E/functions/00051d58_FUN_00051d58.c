@@ -20,8 +20,8 @@ uint FUN_00051d58(undefined4 param_1,undefined4 param_2,undefined4 param_3,undef
     DAT_ffffd112 = 0;
     DAT_ffffd113 = 0;
     DAT_ffffd114 = 0;
-    DAT_ffffd115 = 0;
-    DAT_ffffd116 = 0;
+    evap_p0446_pending_ffffd115 = 0;
+    evap_p0446_confirmed_ffffd116 = 0;
     DAT_ffffd117 = 0;
     DAT_ffffd118 = 0;
     DAT_ffffd119 = 0;

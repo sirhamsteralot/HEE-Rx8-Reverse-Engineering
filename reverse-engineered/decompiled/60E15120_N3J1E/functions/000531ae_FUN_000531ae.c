@@ -11,7 +11,7 @@ uint FUN_000531ae(void)
   uint uVar1;
   undefined4 uVar3;
   
-  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd150 = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_252_0006b580);
   DAT_ffffd154 = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_253_0006b594);
   uVar2 = rx8_add_u16_saturate((int)DAT_ffffcfa8,1);

@@ -58,7 +58,7 @@ uint FUN_0005a3f4(void)
   bVar4 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff910c,0);
   ref_readValue_32bit_ADDRESS_VAL(&DAT_ffff9104,0);
   uVar2 = (uint)DAT_ffffd2dc;
-  if (((uVar2 == 1) && (uVar2 = (uint)bVar4, uVar2 == 1)) && (DAT_ffffc63c == '\0')) {
+  if (((uVar2 == 1) && (uVar2 = (uint)bVar4, uVar2 == 1)) && (checksum_error_flag_ffffc63c == '\0')) {
     DAT_ffffd2dc = 0;
     uVar2 = FUN_0006647c();
     return uVar2;

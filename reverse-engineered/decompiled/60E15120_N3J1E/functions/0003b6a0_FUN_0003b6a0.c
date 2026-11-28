@@ -16,7 +16,7 @@ uint FUN_0003b6a0(void)
   
   uVar4 = 0;
   snapshot_DAT_ffffcf90 = DAT_ffffcf90;
-  fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   if (fVar2 < 100.0) {
     if (fVar2 < 99.9) {
       DAT_ffffc5bf = '\0';

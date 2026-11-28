@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_pressure_band_timestamps [medium]: During the sealed phase (0xffffd0ab) records counter 0xffffcfaa timestamps when filtered pressure 0xffffcfe4 crosses bands cfe4-0.00035 / cfe4-0.0007 into 0xffffd08c/0xffffd090/0xffffd0a0/0xffffd0a6/0xffffd0a2/0xffffd0a4; called from 0x3957c.
+ */
 /* ROM address: 0x00050c8c; body bytes: 220; decompiled */
 
-undefined2 * FUN_00050c8c(void)
+undefined2 * candidate_evap_pressure_band_timestamps(void)
 
 {
   undefined2 *puVar1;
