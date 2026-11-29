@@ -14,7 +14,7 @@ char FUN_00053cf2(void)
   char cVar2;
   
   snapshot_DAT_ffffd1a0 = DAT_ffffd1a0;
-  cVar2 = FUN_000552ac();
+  cVar2 = pid01_byte3_readiness_incomplete();
   if (((cVar2 == '\0') || (snapshot_DAT_ffffd1a0 < 0x88)) || (0x87 < snapshot_DAT_ffffd1a0)) {
     cVar2 = '\0';
     DAT_ffffd1a4 = 0;

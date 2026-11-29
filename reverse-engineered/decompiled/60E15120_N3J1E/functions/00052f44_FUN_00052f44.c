@@ -12,7 +12,7 @@ char FUN_00052f44(void)
   float fVar7;
   
   fVar7 = DAT_ffffcf90;
-  fVar6 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  fVar6 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   fVar7 = fVar7 - fVar6;
   cVar5 = ref_getKnownBooleanValue__();
   if (DAT_ffffd1c5 == '\x01') {

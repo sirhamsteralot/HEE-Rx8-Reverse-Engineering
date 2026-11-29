@@ -7,8 +7,8 @@ void FUN_0001102a(void)
   FUN_0002e58c();
   FUN_00019632();
   FUN_00019640();
-  FUN_0005a020();
-  FUN_0005a0a2();
+  readiness_supported_byte_update();
+  readiness_mask_byte_update();
   FUN_00055cae();
   FUN_0005b9e0();
   FUN_0005df50();

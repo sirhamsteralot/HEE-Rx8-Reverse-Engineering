@@ -1,13 +1,16 @@
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006b984: Table 3D - 124 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * catalyst_monitor_enable_calc [high]: Catalyst monitor enable: computes cac8 = 1 only if P0420 not stored (getFaultStatus 0x66a00 with r4=0x2c, jsr at 0x43c7c), latch cb3a, closed-loop 0xffffb07d, coolant 0xffffa98c >= 70.0 (f32 @0x7bc90), cat temp 0xffffc648 in [400,1200) (f32 @0x7bc94/0x7bc98), |lambda err| < 0.0996 (f32 @0x7bc9c) for cb56 >= 31 (u16 @0x7bc80), speed >= 0, load/rpm window tbl 0x6b984 >= 128, steady state |dRPM| < 50, |dLoad| < 0.05, O2 monitor OK 0xffffc702, 0xffffcacc == 0, 0xffffd1c5 == 0; then cac9 = cac8 && cb58 >= 38 (u16 @0x7bc84) written to 0xffffcac9 at 0x43e1e/0x43e2a.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x00043c08; body bytes: 466; decompiled */
 
-uint FUN_00043c08(void)
+uint catalyst_monitor_enable_calc(void)
 
 {
   char cVar1;
@@ -36,7 +39,7 @@ uint FUN_00043c08(void)
        (((1200.0 <= snapshot_DAT_ffffcad0 || ((0.0996 <= fVar5 || (DAT_ffffcb56 < 0x1f)))) || (vehicle_speed_ffffbbb4 < 0.0)))
        ) || ((((DAT_ffffcb38 < 0x80 || (50.0 <= fVar6)) || (0.05 <= fVar7)) ||
              (((0.42 <= fVar8 || (DAT_ffffc702 != '\x01')) ||
-              ((DAT_ffffcacc != '\0' || (cVar1 != '\0')))))))) ||
+              ((catalyst_test_done_latch_ffffcacc != '\0' || (cVar1 != '\0')))))))) ||
      ((cVar3 != '\0' && (DAT_ffffb2f4 < 0x271)))) {
     DAT_ffffcac8 = 0;
   }
@@ -52,13 +55,13 @@ uint FUN_00043c08(void)
   uVar2 = (uint)DAT_ffffcac8;
   if (uVar2 == 1) {
     if (0x25 < DAT_ffffcb58) {
-      DAT_ffffcac9 = 1;
+      catalyst_monitor_active_ffffcac9 = 1;
     }
     uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffcb58,1);
     DAT_ffffcb58 = (ushort)uVar2;
   }
   else {
-    DAT_ffffcac9 = 0;
+    catalyst_monitor_active_ffffcac9 = 0;
     DAT_ffffcb58 = 0;
   }
   return uVar2;

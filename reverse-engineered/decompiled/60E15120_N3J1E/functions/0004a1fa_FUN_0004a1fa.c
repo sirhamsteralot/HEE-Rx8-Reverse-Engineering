@@ -1,10 +1,13 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_enable_calc [medium]: Post-cat-trim monitor enable 0xffffcd9c: requires P2096/P2097 not stored, 0xffffb108 == 1, coolant in [70,120), IAT < 110, warm-up counter 0xffffcda8 >= 126 (0x7e), not cranking, 0xffffd1c5 == 0; called from 0x390fc section 1.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0004a1fa; body bytes: 306; decompiled */
 
-undefined1 * FUN_0004a1fa(void)
+undefined1 * candidate_post_cat_trim_enable_calc(void)
 
 {
   char cVar1;

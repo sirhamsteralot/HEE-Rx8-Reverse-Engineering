@@ -472,11 +472,11 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 | 0x0060c8 | `ref_getSensorStuff__` (task[17]) |
 | 0x0062a0 | `task0_background_loop` (task[0] background loop) |
 | 0x0063f0 | `ref_interruptSetup___` (task[7]) |
-| 0x00648e | `FUN_0000648e` (task[8], arms tick) |
+| 0x00648e | `task8_entry` (task[8], arms tick) |
 | 0x0064ba | `knock_sensor_fault_task` (task[9]) |
 | 0x0064e8 | `slow_task_entry` (task[18] thunk) |
 | 0x0064f6 | `FUN_000064f6` (task[10]) |
-| 0x006584 | `FUN_00006584` (task[11], fueling) |
+| 0x006584 | `task11_entry` (task[11], fueling) |
 | 0x006592 | `task12_adc_feedback_pwm_entry` (task[12], §14) |
 | 0x0000a4b6 | `task12_alive_counter_clear` (clears 0xffffa188, §14) |
 | 0x0000aee8 | `adc_pair_correlation_fault_compute` (AN23/AN11 pair, §14) |

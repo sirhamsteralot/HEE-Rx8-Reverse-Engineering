@@ -1,10 +1,13 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_ftp_plausibility [medium]: Fuel-tank-pressure sensor plausibility during the sealed test: 0xffffcfe0 < 0.001 -> shadow 0xffff86d6, > 0.03207 -> 0xffff86d8, else 0xffff86da -> pending/confirmed flags 0xffffd10f/d110/d111 (ids 0x75/0x76 -> P2401/P2402); called from 0x3957c.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x00052476; body bytes: 492; decompiled */
 
-uint FUN_00052476(void)
+uint candidate_evap_ftp_plausibility(void)
 
 {
   ushort snapshot_DAT_ffffcfa8;

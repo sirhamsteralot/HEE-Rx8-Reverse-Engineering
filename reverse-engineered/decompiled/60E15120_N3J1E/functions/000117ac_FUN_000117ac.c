@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * slow_task_batch_main [high]: task[11] body (entry 0x6584, task table 0x4990 rec[11]; jsr at 0x6588, pool @0x66b8 = 0x117ac): 32-call slow batch hosting FUN_000390fc (jsr at 0x1180a, pool @0x119f0 = 0x390fc), ref_evapRelated 0x21b8a (purge actuator), fueling_slow_task, fan_control_task, ref_acCompressorControlMain___ etc.
+ */
 /* ROM address: 0x000117ac; body bytes: 212; decompiled */
 
-void FUN_000117ac(void)
+void slow_task_batch_main(void)
 
 {
   FUN_00019ae8();
@@ -18,7 +21,7 @@ void FUN_000117ac(void)
   FUN_00059e90();
   FUN_00059fe0();
   FUN_00059408();
-  FUN_000390fc();
+  slow_monitor_eval_batch();
   fueling_slow_task();
   FUN_0001465e();
   FUN_00023076();

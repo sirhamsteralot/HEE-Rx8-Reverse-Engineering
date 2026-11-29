@@ -11,11 +11,11 @@ void ref_evapRelated(void)
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_0004b374();
   FUN_00021cde();
-  FUN_00021d8a();
+  candidate_purge_enable_calc();
   FUN_00021efc();
   candidate_fuel_open_loop_condition();
-  FUN_00021c14();
-  FUN_00025120();
+  candidate_purge_flow_target_calc();
+  purge_pwm_duty_write();
   ref_setSR(uVar1);
   return;
 }

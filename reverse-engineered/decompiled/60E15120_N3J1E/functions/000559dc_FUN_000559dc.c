@@ -10,7 +10,7 @@ undefined1 * FUN_000559dc(void)
   
   puVar1 = &DAT_0007dee4;
   if (DAT_ffffd1c8 != '\0') {
-    FUN_00055992(0xff);
+    dtc_clear_begin(0xff);
     puVar1 = (undefined1 *)FUN_00061b02(&PTR_ref_LongFunc_0000ff00);
   }
   DAT_ffffd1c8 = 0;

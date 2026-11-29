@@ -2,9 +2,16 @@
  * Descriptor 0x0006b978: Table 2D - 379 Check DataType (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006b998: Table 3D - 125 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * catalyst_efficiency_evaluate [high]: P0420 evaluate (DTC id 0x2c -> slot 0x2b -> code 0x0420): filters front AFR word 0xffffaa6c -> 0xffffcad4 and rear O2 0xffffad20 -> 0xffffcae0 (k=0.25, jsr 0x23b0 at 0x43e94/0x43eac); accumulates front/rear amplitudes every 2nd run; per 938-count window (u16 @0x7bc8c = 0x3aa) computes time-weighted ratio cac4 = sum(caf0[i]*32*cb20[i])/(32*cb1c) (0x44296-0x442f4, helper 0x3db24); threshold cb50 = lookup_2d(0xffffc6ec, tbl 0x6b978, data all 1.0) at 0x4431a; fcmp/gt at 0x44326: ratio >= thr -> jsr 0x5fd38 at 0x4434a (delay slot 0x4434c mov #0x2c,r4, r5=1), ratio < thr -> jsr at 0x4439c (delay slot 0x4439e mov #0x2c,r4, r5=2). Sets 0xffffcacc = 1 (test-done) at 0x442fc.
+ * RAM 0xffffcacc catalyst_test_done_latch (u8): Catalyst test-done latch: set to 1 at 0x442fc when the weighted ratio 0xffffcac4 is computed; blocks re-arming (0x43c08 requires cacc == 0 at 0x43db0); read by 0x43e64 at 0x43ec4/0x44308.
+ * RAM 0xffffcac9 catalyst_monitor_active (u8): Catalyst monitor-active gate: written by 0x43c08 at 0x43e1e/0x43e2a (cac9 = cac8 && cb58 >= 38); read by 0x43e64 at 0x43e7c (pool @0x43f3a).
+ * RAM 0xffffad20 rear_o2_voltage_scaled (float): Rear O2 (sensor 2) scaled voltage: decode_u16_affine(7.63e-5, raw 0xffffad1c) produced by 0x1ae40; filtered by 0x43e64 into 0xffffcae0 (k=0.25) as the catalyst monitor's rear-sensor input.
+ * RAM 0xffffc6ec o2_ratio_threshold_index (float): Threshold index for the catalyst compare: = (o2_monitor_ratio_ch0 0xffffc6f0 + ch1 0xffffc6f4) * 0.5, written by the O2 response monitor 0x4128e at 0x41590-0x41594 (f32 0.5 @pool 0x415e0); indexes tbl 0x6b978 in 0x43e64 at 0x4431a.
+ */
 /* ROM address: 0x00043e64; body bytes: 1054; decompiled */
 
-undefined4 * FUN_00043e64(void)
+undefined4 * catalyst_efficiency_evaluate(void)
 
 {
   short sVar1;
@@ -29,9 +36,9 @@ undefined4 * FUN_00043e64(void)
   float fVar20;
   float fStack_38;
   
-  cVar2 = DAT_ffffcac9;
+  cVar2 = catalyst_monitor_active_ffffcac9;
   DAT_ffffcad4 = rx8_first_order_filter(diag_afr_word_a_ffffaa6c,DAT_ffffcad4,0.25,1e-05);
-  DAT_ffffcae0 = rx8_first_order_filter(DAT_ffffad20,DAT_ffffcae0,0.25,1e-05);
+  DAT_ffffcae0 = rx8_first_order_filter(rear_o2_voltage_scaled_ffffad20,DAT_ffffcae0,0.25,1e-05);
   uVar3 = DAT_ffffcb1e;
   fVar20 = 0.0;
   if (DAT_ffffd1c5 == '\x01') {
@@ -45,7 +52,7 @@ undefined4 * FUN_00043e64(void)
     DAT_ffffcb1c = 0;
     DAT_ffffcb1e = 0;
     DAT_ffffcb39 = 0;
-    DAT_ffffcacc = '\0';
+    catalyst_test_done_latch_ffffcacc = '\0';
     DAT_ffffcacb = '\0';
     puVar7 = &DAT_ffffcaf0;
     DAT_ffffcaca = 0;
@@ -146,7 +153,7 @@ undefined4 * FUN_00043e64(void)
       fVar20 = fVar15;
     }
     fVar16 = DAT_ffffcac4;
-    if (((0x3a9 < DAT_ffffcb1c) && (DAT_ffffcacc == '\0')) && (fVar16 = fVar20, DAT_ffffcb1c != 0))
+    if (((0x3a9 < DAT_ffffcb1c) && (catalyst_test_done_latch_ffffcacc == '\0')) && (fVar16 = fVar20, DAT_ffffcb1c != 0))
     {
       pfVar11 = (float *)&DAT_ffffcaf0;
       bVar8 = 0;
@@ -163,11 +170,11 @@ undefined4 * FUN_00043e64(void)
       } while (bVar8 < 10);
       uVar14 = rx8_decode_u16_affine(0x42000000,fVar20,(int)(short)DAT_ffffcb1c);
       fVar16 = (float)rx8_divide_with_zero_fallback(fStack_38,uVar14);
-      DAT_ffffcacc = '\x01';
+      catalyst_test_done_latch_ffffcacc = '\x01';
     }
     DAT_ffffcac4 = fVar16;
-    if (DAT_ffffcacc == '\x01') {
-      DAT_ffffcb50 = (float)lookup_2d_descriptor_scaled(DAT_ffffc6ec,&PTR_PTR_0006b978);
+    if (catalyst_test_done_latch_ffffcacc == '\x01') {
+      DAT_ffffcb50 = (float)lookup_2d_descriptor_scaled(o2_ratio_threshold_index_ffffc6ec,&PTR_PTR_0006b978);
       if (DAT_ffffcac4 < DAT_ffffcb50) {
         DAT_ffffcaca = 1;
       }

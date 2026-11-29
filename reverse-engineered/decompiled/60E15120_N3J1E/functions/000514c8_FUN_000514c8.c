@@ -36,7 +36,7 @@ undefined4 * FUN_000514c8(void)
       puVar4 = (undefined4 *)(uVar3 & 0xff);
       if ((((((puVar4 != (undefined4 *)(uVar2 & 0xff)) &&
              (puVar4 = (undefined4 *)(int)DAT_ffffd10e, puVar4 == (undefined4 *)0x0)) &&
-            (DAT_ffffcac9 == '\0')) &&
+            (catalyst_monitor_active_ffffcac9 == '\0')) &&
            ((puVar4 = (undefined4 *)&DAT_ffffcf78, DAT_ffffcf78 == '\0' && (DAT_ffffcf85 == '\0'))))
           && (DAT_ffffd240 == 0)) && (DAT_ffffcd74 == '\0')) {
         puVar4 = (undefined4 *)0x1;

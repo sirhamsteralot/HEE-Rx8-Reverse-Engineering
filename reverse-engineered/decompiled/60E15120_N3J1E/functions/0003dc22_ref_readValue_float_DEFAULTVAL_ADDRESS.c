@@ -14,7 +14,7 @@ undefined4 ref_readValue_float_DEFAULTVAL_ADDRESS(undefined4 param_1,short *para
     param_1 = *(undefined4 *)param_2;
   }
   else {
-    FUN_0003de68();
+    checksum_cell_change_dispatch();
   }
   ref_setSR(uVar1);
   return param_1;

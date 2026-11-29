@@ -20,7 +20,7 @@ uint FUN_00006b94(void)
   if (uVar1 == 0xc) {
     DAT_ffff9efa = ADDR11H_B;
     knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
-    DAT_ffff9ef6 = ADDR9H_B;
+    adc_an9_raw_ffff9ef6 = ADDR9H_B;
     DAT_ffff9ef4 = ADDR8H_B;
 LAB_00006be0:
     DAT_ffff9ef2 = ADDR7H_B;

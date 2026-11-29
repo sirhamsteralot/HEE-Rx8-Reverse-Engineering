@@ -3,7 +3,7 @@
 void FUN_0005398c(void)
 
 {
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc8,0);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit5_ffff8fc8,0);
   return;
 }
 

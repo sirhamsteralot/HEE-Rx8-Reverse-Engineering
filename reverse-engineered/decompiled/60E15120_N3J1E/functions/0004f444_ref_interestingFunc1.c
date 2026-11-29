@@ -1,12 +1,15 @@
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006b3f0: Table 2D - 235 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ftp_battery_comp_integrator [medium]: ref_interestingFunc1: integrates 0xffffcfd8 += cfa0 * cffc/33/4 where cffc = lookup_2d(battery 0xffffb590, tbl 0x6b3f0); after 10 samples (0xffffcff9) averages into 0xffffcfdc; called from 0x38e12.
+ */
 /* ROM address: 0x0004f444; body bytes: 204; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0004d004 (204 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined1 * ref_interestingFunc1(void)
+undefined1 * candidate_ftp_battery_comp_integrator(void)
 
 {
   undefined1 *puVar1;

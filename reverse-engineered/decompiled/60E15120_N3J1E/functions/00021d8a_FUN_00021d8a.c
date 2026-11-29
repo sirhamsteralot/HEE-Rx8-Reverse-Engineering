@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * purge_enable_calc [medium]: Purge enable 0xffffb2f6 = 1 iff warm-up flag 0xffffb318 (set by 0x21cde from coolant >= 65.0 C @pool 0x21d3c and the engine-on-time timer 0xffffb32c), closed loop 0xffffae1f, not EVAP-test-in-progress (0xffffd040/0xffffd0a8), not (rpm >= 4500 && load < 10), not cranking at speed; ramp counter 0xffffb328; called from ref_evapRelated 0x21b8a.
+ */
 /* ROM address: 0x00021d8a; body bytes: 270; decompiled */
 
-uint FUN_00021d8a(void)
+uint candidate_purge_enable_calc(void)
 
 {
   char cVar1;
@@ -15,7 +18,7 @@ uint FUN_00021d8a(void)
   else {
     DAT_ffffb32d = 0;
   }
-  if ((((DAT_ffffd040 == '\x01') || (DAT_ffffd0a8 == '\x01')) ||
+  if ((((evap_test_running_ffffd040 == '\x01') || (DAT_ffffd0a8 == '\x01')) ||
       ((4500.0 <= engine_speed_rpm_ffffb548 && (DAT_ffffbe00 < 10.0)))) ||
      ((4.0 < vehicle_speed_ffffbbb4 && (cranking_active_ffffaa62_ffffaa62 == '\x01')))) {
     DAT_ffffb2f6 = 0;

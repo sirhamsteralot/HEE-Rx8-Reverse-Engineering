@@ -263,8 +263,8 @@ renamed or upgraded, and no decompiled artifact was modified.
 | 0x000612ee | `FUN_000612ee` — dtc_aging_sweep | per-type aging, from 0x1102a |
 | 0x00066a00 | `ref_getFaultStatus__` | status query: 0x7e934 + 4*arg vs RAM 0xffffd930; 80 callers |
 | 0x0005a130 | `ref_faultSomething0x1` — dtc_update_mil_flag | MIL flag 0xffffd286 (from 0x1102a, 0x118d0) |
-| 0x0005a188 | `FUN_0005a188` | distance-while-MIL 0xffff90f4 |
-| 0x00055278 | `FUN_00055278` | CAN status word = stored count \| 0x80 |
+| 0x0005a188 | `dtc_distance_mil_accumulator` | distance-while-MIL 0xffff90f4 |
+| 0x00055278 | `pid01_byte0_mil_dtc_count` | CAN status word = stored count \| 0x80 |
 | 0x00054d90 | `FUN_00054d90` | CAN status message builder (case 0 → 0x55278) |
 | 0x00026760 | `candidate_alternator_warning_light_flag` (inherited `ref_setAlternatorWarningLight`) | separate warning-lamp flag 0xffffb5b4 |
 | 0x000545bc / 0x00054590 / 0x000545a6 | `candidate_charging_dtc_raise_p2502/_p2503/_p2504` | detection-site examples: 0x5fd38(0x7b/0x7c/0x7d, 1\|2) |

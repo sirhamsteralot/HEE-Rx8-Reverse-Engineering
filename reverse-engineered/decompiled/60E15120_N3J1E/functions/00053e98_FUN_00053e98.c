@@ -3,7 +3,7 @@
 void FUN_00053e98(void)
 
 {
-  ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fde);
+  ref_validateAddressCopy_8bit_ADDRESS__(&readiness_cell_d_bit6_ffff8fde);
   return;
 }
 

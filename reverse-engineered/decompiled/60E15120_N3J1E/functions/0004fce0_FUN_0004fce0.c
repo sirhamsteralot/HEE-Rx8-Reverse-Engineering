@@ -8,7 +8,7 @@ uint FUN_0004fce0(void)
 {
   uint uVar1;
   
-  uVar1 = (uint)DAT_ffffd040;
+  uVar1 = (uint)evap_test_running_ffffd040;
   if ((((uVar1 == 1) && (uVar1 = (uint)DAT_ffffcfaa, 0x4e < uVar1)) &&
       (uVar1 = (uint)DAT_ffffd07f, uVar1 != 0)) && (DAT_ffffcff8 == '\0')) {
     DAT_ffffd047 = 1;

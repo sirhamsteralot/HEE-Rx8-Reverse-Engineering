@@ -30,7 +30,7 @@ void FUN_00038a18(void)
   FUN_0004e72c();
   FUN_0004e7aa();
   FUN_0004e7da();
-  FUN_0004e802();
+  ftp_adc_to_volts();
   FUN_0004e784();
   FUN_0004e8c6();
   FUN_0004f300();

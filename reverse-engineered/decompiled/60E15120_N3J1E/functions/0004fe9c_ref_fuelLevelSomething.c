@@ -22,7 +22,7 @@ char ref_fuelLevelSomething(void)
   float fVar3;
   
   fVar3 = 0.0;
-  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd04c = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_236_0006b404);
   DAT_ffffd050 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_237_0006b418);
   DAT_ffffd054 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_238_0006b42c);

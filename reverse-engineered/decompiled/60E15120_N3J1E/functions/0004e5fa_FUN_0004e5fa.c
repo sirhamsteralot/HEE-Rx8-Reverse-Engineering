@@ -3,7 +3,7 @@
 void FUN_0004e5fa(void)
 
 {
-  ref_validateAddressCopy_float_ADDRESS__(&DAT_ffff867c);
+  ref_validateAddressCopy_float_ADDRESS__(&fuel_level_e2ram_cell_ffff867c);
   return;
 }
 

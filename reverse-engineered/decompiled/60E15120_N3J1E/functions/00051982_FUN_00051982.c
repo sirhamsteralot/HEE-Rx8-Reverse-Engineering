@@ -11,7 +11,7 @@ char FUN_00051982(void)
   if ((DAT_ffffcf86 == '\x01') && ((DAT_ffffcfe8 + fVar2) - DAT_ffffd0e0 < 0.0003)) {
     cVar1 = ref_getFaultStatus__(0x2d);
     if (cVar1 == '\0') {
-      DAT_ffffd0f4 = 1;
+      evap_p0441_pending_ffffd0f4 = 1;
     }
   }
   return cVar1;

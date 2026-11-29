@@ -681,3 +681,33 @@ ffffcb7e	misfire_load_counter_b	uint16	0004489c	Second load-threshold counter (0
 ffffcb90	misfire_threshold_rpm_b	float	00044a78	Second RPM threshold from tbl 0x6ba00 (12 cells, axis 0x7c49c); used by 0x447e2 as cb90*ba44 < ba40.
 ffffcb98	misfire_threshold_load_b	float	00044a9e	Load-limit B lookup (tbl 0x6ba18) -> DAT_ffffcb98; used by 0x4489c as cb98*ba54 < ba50.
 ffffb664	misfire_sector_ring_copy	float[8]	00026940	Copy of the crank sector-period ring 0xffffa390..0xffffa3ac made by misfire_sector_ring_copy 0x26940; read by the deviation math 0x28198/0x2842c/0x28118 (cells 0xffffb664..0xffffb680).
+ffffd288	readiness_supported_byte	u8	0005a020	PID 01 byte B source: read by 0x552a0 (pool @0x55392), written by 0x5a020 = 7/6/0 from status 0xffffcd0c (pool @0x5a12a).
+ffffd289	readiness_mask_byte	u8	0005a0a2	PID 01 byte C source: read by 0x552a6 (pool @0x55394) and masked into byte D by 0x552ac; written by 0x5a0a2 = 0x6d/0x69/0x68/0 from 0xffffcd0c (pool @0x5a12e).
+ffff8fd8	mil_status_cell	u8pair	00053c64	MIL checksummed cell {v,~v}: read by 0x55278 (pool @0x5538e) for PID 01 byte A bit 0x80 and by 0x5a188 (0x5a1ae) for the distance-while-MIL-on accumulator; written via 0x3dc70 by 0x53c64 = 0 when byte@0xffff8780 == 0 or 0xffffd1c5 == 1, else 1.
+ffff8fc4	readiness_cell_d_bit0	u8pair	000537d4	Byte-D bit0 cell: written via 0x3dc70 by 0x537d4 (EVAP/O2 group: 0 if 0xffffd1c5 == 1, else 1 if 0xffffd194 == 1 || 0xffffcaca == 1); read by 0x552ac (pool @0x55396).
+ffff8fd0	readiness_cell_d_bit2	u8pair	00053b34	Byte-D bit2 cell: written via 0x3dc70 by 0x53b34 (1 if any of P0420/P0441/P0446 active per 0x5f9f0(0x2c/0x2d/0x30), else 0 when 0xffffd045 set); publishes 0xffffd046 -> 0xffff8fd2, 0xffffd0f5 -> 0xffff8fd4; read by 0x552ac (pool @0x55398).
+ffff8fc0	readiness_cell_d_bit3	u8pair	00053698	Byte-D bit3 cell: written via 0x3dc70 by 0x53698/0x536d0/0x536d8 (0 if 0xffffd1c5, else 1 if 0xffffd190 || 0xffffc543); read by 0x552ac (pool @0x5539a).
+ffff8fc8	readiness_cell_d_bit5	u8pair	000538e0	Byte-D bit5 cell: written via 0x3dc70 by 0x538e0/0x53984/0x5398c (flag 0xffffd19c); read by 0x552ac (pool @0x5539c).
+ffff8fde	readiness_cell_d_bit6	u8pair	00053e60	Byte-D bit6 cell: written via 0x3dc70 by 0x53e60/0x53e98/0x53ea0 (flag 0xffffd1a8); read by 0x552ac (pool @0x5539e).
+ffffcd0c	monitor_support_status	u8	0005a020	Monitor support status byte read by 0x5a020/0x5a0a2 to derive readiness bytes 0xffffd288/0xffffd289; written by 0x49308 (jsr at 0x3922a in 0x390fc section 2) via helpers 0x495e0/0x4963e/0x496c6 scanning readiness descriptor tables 0x4e374/0x4e354.
+ffffc63c	checksum_error_flag	u8	0003de68	Set to 1 by 0x3de68 (mov.b #1 -> [0x3df84] = 0xffffc63c) whenever a checksummed cell read (0x3db54) finds byte@cell != ~byte@(cell+1).
+ffffcacc	catalyst_test_done_latch	u8	00043e64	Catalyst test-done latch: set to 1 at 0x442fc when the weighted ratio 0xffffcac4 is computed; blocks re-arming (0x43c08 requires cacc == 0 at 0x43db0); read by 0x43e64 at 0x43ec4/0x44308.
+ffffcac9	catalyst_monitor_active	u8	00043e64	Catalyst monitor-active gate: written by 0x43c08 at 0x43e1e/0x43e2a (cac9 = cac8 && cb58 >= 38); read by 0x43e64 at 0x43e7c (pool @0x43f3a).
+ffff9ef6	adc_an9_raw	u16	0004e802	AN9 raw ADC result: 0x6884 sweep copies ADDR9H -> 0xffff9ee4+18 = 0xffff9ef6; consumed by 0x4e802 as the fuel-tank-pressure input (>>6, *0.0048828125 = 5/1024). Wiring of AN9 is not documented in pcm_connections.tsv - inferred from dataflow.
+ffff867c	fuel_level_e2ram_cell	floatpair	00050018	E2RAM-backed checksummed float cell holding filtered fuel level %: written from 0xffffcf90 when (0xffffcfb5 & 0x80) == 0 by 0x4e60a/0x4e622; X axis of the leak thresholds (0x50018 tbl 0x6b4b0, 0x50b58, 0x5104a, ...).
+ffffad20	rear_o2_voltage_scaled	float	00043e64	Rear O2 (sensor 2) scaled voltage: decode_u16_affine(7.63e-5, raw 0xffffad1c) produced by 0x1ae40; filtered by 0x43e64 into 0xffffcae0 (k=0.25) as the catalyst monitor's rear-sensor input.
+ffffc6ec	o2_ratio_threshold_index	float	00043e64	Threshold index for the catalyst compare: = (o2_monitor_ratio_ch0 0xffffc6f0 + ch1 0xffffc6f4) * 0.5, written by the O2 response monitor 0x4128e at 0x41590-0x41594 (f32 0.5 @pool 0x415e0); indexes tbl 0x6b978 in 0x43e64 at 0x4431a.
+ffffcd78	post_cat_trim_filtered	float	0004a770	Filtered post-catalyst (rear-O2) fuel trim: 0x4a356 writes first_order_filter(0xffffb074 inferred_trim_b074, 0xffffcd78, k=0.03); compared against time-indexed thresholds by 0x4a770 (fcmp at 0x4a7b2/0x4a7be).
+ffff9f38	pwm_ch4_period	u16	0000567a	ATU-II ch4 software-PWM channel struct: period u16 @0xffff9f38 (init 0x61a8 = 25000 by boot 0x2508c), duty u16 @+4 = 0xffff9f3c, serviced by ISR 0x567a writing GR4B 0xfffff4c4.
+ffff9f3c	pwm_ch4_duty	u16	00025120	Purge PWM duty: written by 0x25120 = sat_mul_shift16(clamp(0xffffb2f0,0,100)/100*65536.0, period 0xffff9f38); drives GR4B -> TIO4B/PA9 (terminal 2P purge solenoid).
+ffffd0a9	evap_p0456_pending	u8	000541f0	P0456 pending flag (id 0x32): set by 0x5104a via shadow 0xffff86c0; read by dispatcher 0x541f0 -> dtc_set_fault_x0(0x32, 1).
+ffffd0aa	evap_p0456_confirmed	u8	000541f0	P0456 confirmed flag: set by 0x5104a via shadow 0xffff86c2; read by 0x541f0 -> dtc_set_fault_x0(0x32, 2).
+ffffd042	evap_p0455_pending	u8	000541f0	P0455 pending flag (id 0x31): set by 0x50250 via shadow 0xffff86a0; read by 0x541f0 -> dtc_set_fault_x0(0x31, 1).
+ffffd043	evap_p0455_confirmed	u8	000541f0	P0455 confirmed flag: set by 0x50250 via shadow 0xffff86a2; read by 0x541f0 -> dtc_set_fault_x0(0x31, 2).
+ffffd045	evap_p0442_pending	u8	000541f0	P0442 pending flag (id 0x2e): set by 0x504e0 via shadow 0xffff86a4; read by 0x541f0 -> dtc_set_fault_x0(0x2e, 1).
+ffffd046	evap_p0442_confirmed	u8	000541f0	P0442 confirmed flag: set by 0x504e0 via shadow 0xffff86a6; published to 0xffff8fd2 by 0x53b34; read by 0x541f0 -> dtc_set_fault_x0(0x2e, 2).
+ffffd115	evap_p0446_pending	u8	000541f0	P0446 pending flag (id 0x30): set by 0x522bc/0x5243a via shadow 0xffff86d2; read by 0x541f0 -> dtc_set_fault_x0(0x30, 1).
+ffffd116	evap_p0446_confirmed	u8	000541f0	P0446 confirmed flag: set via shadow 0xffff86d4; read by 0x541f0 -> dtc_set_fault_x0(0x30, 2).
+ffffd0f4	evap_p0441_pending	u8	000541f0	P0441 pending flag (id 0x2d): set by 0x518c4; read by 0x541f0 -> dtc_set_fault_x0(0x2d, 1).
+ffffd0f5	evap_p0441_confirmed	u8	000541f0	P0441 confirmed flag: set by 0x517ce; published to 0xffff8fd4 by 0x53b34; read by 0x541f0 -> dtc_set_fault_x0(0x2d, 2).
+ffffd040	evap_test_running	u8	0004fb54	EVAP leak-test-running flag: set by 0x4fb54 when enable conditions hold; on 0->1 edge clears the P0455/P0442 latches and resets floats 0xffff8684/0x868c/0x8694; gates purge enable (0x21d8a).

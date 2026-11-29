@@ -153,6 +153,11 @@
         "pool_claims": 2,
         "word_assigns": 1
       },
+      "subsystem-logic/emissions_monitor_framework_report.md": {
+        "reg_pairs": 3,
+        "call_claims": 0,
+        "pool_claims": 0
+      },
       "subsystem-logic/fuel_pump_control_report.md": {
         "reg_pairs": 0,
         "call_claims": 0,
@@ -247,6 +252,11 @@
         "pool_claims": 0,
         "word_assigns": 20
       },
+      "reviews/emissions_monitor_framework/README.md": {
+        "reg_pairs": 0,
+        "call_claims": 0,
+        "pool_claims": 0
+      },
       "reviews/fuel_pump_control/README.md": {
         "reg_pairs": 0,
         "call_claims": 0,
@@ -323,15 +333,15 @@
         "word_assigns": 1
       },
       "accepted_function_aliases.tsv": {
-        "reg_pairs": 52,
+        "reg_pairs": 56,
         "call_claims": 7,
         "pool_claims": 16,
-        "word_assigns": 416,
+        "word_assigns": 429,
         "desc_claims": 1
       }
     },
-    "tsv_rows": 731,
-    "labels_json_checked": 29
+    "tsv_rows": 783,
+    "labels_json_checked": 30
   },
   "notes": [],
   "failures": [],

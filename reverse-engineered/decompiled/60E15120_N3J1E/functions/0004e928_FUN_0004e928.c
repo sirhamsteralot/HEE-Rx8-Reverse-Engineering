@@ -9,7 +9,7 @@ char FUN_0004e928(void)
   char cVar1;
   
   cVar1 = '\x01';
-  if ((DAT_ffffd040 == '\x01') || (cVar1 = DAT_ffffd0a8, DAT_ffffd0a8 == '\x01')) {
+  if ((evap_test_running_ffffd040 == '\x01') || (cVar1 = DAT_ffffd0a8, DAT_ffffd0a8 == '\x01')) {
     DAT_ffffcfc6 = 1;
   }
   else {

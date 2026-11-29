@@ -563,8 +563,8 @@ our binary-level bank semantics agree.
 | 0x000612ee | `FUN_000612ee` — dtc_aging_sweep | per-type aging state machines |
 | 0x00061092 | `FUN_00061092` — group-2 event-2 handler | set-fault message processing |
 | 0x0005a130 | `ref_faultSomething0x1` — dtc_update_mil_flag | MIL flag 0xffffd286 |
-| 0x0005a188 | `FUN_0005a188` — dtc_distance_mil_accumulator | distance-while-MIL-on `distance_mil_on_ffff90f4` 0xffff90f4 |
-| 0x00055278 | `FUN_00055278` — CAN MIL status | count|0x80 into CAN message |
+| 0x0005a188 | `dtc_distance_mil_accumulator` | distance-while-MIL-on `distance_mil_on_ffff90f4` 0xffff90f4 |
+| 0x00055278 | `pid01_byte0_mil_dtc_count` | count|0x80 into CAN message |
 | 0x00066a00 | `ref_getFaultStatus__` — dtc_get_fault_status | 80 callers |
 | 0x00066a58 | `FUN_00066a58` — dtc_status_availability_mask | high-half mask builder |
 | 0x0005b12e | `ref_dtcCodeTypeInit` | code-type init |

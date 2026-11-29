@@ -1,12 +1,15 @@
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006a1fc: Table 3D - 45 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * purge_flow_target_calc [medium]: Purge flow target 0xffffb31c from 3D tbl 0x6a1fc by (MRP 0xffffbe08, 0xffffb1dc) when enabled, else 0; then 0xffffb2f0 = FUN_0005c0f0(b31c) = commanded purge duty %; called from ref_evapRelated 0x21b8a.
+ */
 /* ROM address: 0x00021c14; body bytes: 184; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00022580 (184 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00021c14(void)
+void candidate_purge_flow_target_calc(void)
 
 {
   char cVar1;

@@ -276,7 +276,7 @@ live in the descriptor / calibration area 0x0006c000–0x0007ffff.
 | 0x0005c800 | `candidate_alternator_duty_encode_u16` | PID 0x16e8 encoder |
 | 0x0002ce18 | `candidate_alternator_drag_torque_calc` | drag torque → 0xffffbcc4 (only caller 0x2cb80 in 0x2cb64) |
 | 0x000264f0 | `candidate_electrical_load_flag_calc` | high_load_flag 0xffffb5b3 |
-| 0x000114d0 | `FUN_000114d0` | caller of 0x267c6 |
+| 0x000114d0 | `task8_sub_batch` | caller of 0x267c6 |
 | 0x00011adc | `charging_control_batch` | caller of 0x26868 (task[14]) |
 | 0x00028c78 | `FUN_00028c78` | packs 0xffffb5b4 into CAN word 0xffffbab2 bit 0x40 |
 

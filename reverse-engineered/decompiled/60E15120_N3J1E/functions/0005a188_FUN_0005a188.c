@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * dtc_distance_mil_accumulator [high]: Distance-while-MIL-on accumulator (name already used by dtc_control_report.md): reads MIL cell 0xffff8fd8 via 0x3db54 (jsr at 0x5a1b0, pool @0x5a220 = 0x3db54) and mil_lamp_flag 0xffffd286 (mov.w @(0x5a202,pc) read at 0x5a1e0-0x5a1e2); accumulates odometer delta 0xffffd280 into distance_mil_on 0xffff90f4 when MIL on; called from dtc_fault_service_batch 0x118d0 (jsr at 0x11922, pool @0x11aa8 = 0x5a188).
+ */
 /* ROM address: 0x0005a188; body bytes: 184; decompiled */
 
-uint FUN_0005a188(void)
+uint dtc_distance_mil_accumulator(void)
 
 {
   char cVar1;
@@ -14,7 +17,7 @@ uint FUN_0005a188(void)
   uVar7 = 0;
   fVar4 = (float)rx8_decode_u8_affine(0x39cdc3b7,0,(int)DAT_ffffce24);
   cVar1 = DAT_ffffd1c5;
-  bVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd8,0);
+  bVar3 = ref_readValue_8bit_ADDRESS_VAL(&mil_status_cell_ffff8fd8,0);
   DAT_ffffd280 = fVar4 - DAT_ffffd28c;
   if (DAT_ffffd280 < 0.0) {
     DAT_ffffd280 = DAT_ffffd280 + 0.09968603;

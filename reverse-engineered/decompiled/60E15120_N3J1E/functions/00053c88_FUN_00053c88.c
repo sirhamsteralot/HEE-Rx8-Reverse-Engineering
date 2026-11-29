@@ -9,7 +9,7 @@ void FUN_00053c88(void)
   char cVar1;
   undefined4 uVar2;
   
-  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd8,0);
+  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&mil_status_cell_ffff8fd8,0);
   if (((cVar1 == '\0') && (cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8660,0), cVar1 == '\0'))
      || (DAT_ffffd1c5 == '\x01')) {
     uVar2 = 0;

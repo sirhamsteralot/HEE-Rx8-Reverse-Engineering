@@ -12,7 +12,7 @@ uint FUN_00050950(void)
     uVar1 = ref_getFaultStatus__(0x2e);
     uVar1 = uVar1 & 0xff;
     if (uVar1 == 0) {
-      DAT_ffffd045 = 1;
+      evap_p0442_pending_ffffd045 = 1;
     }
   }
   return uVar1;

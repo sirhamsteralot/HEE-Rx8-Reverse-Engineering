@@ -113,7 +113,7 @@ undefined4 * o2_response_monitor_evaluate(void)
       }
     }
     puVar1 = &DAT_000415e0;
-    DAT_ffffc6ec = (o2_monitor_ratio_ch0_ffffc6f0 + o2_monitor_ratio_ch1_ffffc6f4) * 0.5;
+    o2_ratio_threshold_index_ffffc6ec = (o2_monitor_ratio_ch0_ffffc6f0 + o2_monitor_ratio_ch1_ffffc6f4) * 0.5;
   }
   return puVar1;
 }

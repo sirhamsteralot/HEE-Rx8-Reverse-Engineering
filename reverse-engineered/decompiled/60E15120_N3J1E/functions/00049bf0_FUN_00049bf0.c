@@ -13,7 +13,7 @@ void FUN_00049bf0(void)
   }
   else {
     cVar1 = rx8_is_outside_tolerance_band(DAT_ffffcd2c,0,0x3727c5ac);
-    if ((cVar1 != '\0') && (0.3 <= DAT_ffffad20)) {
+    if ((cVar1 != '\0') && (0.3 <= rear_o2_voltage_scaled_ffffad20)) {
       DAT_ffffcd2c = mass_air_flow_ffffa9ec;
     }
   }

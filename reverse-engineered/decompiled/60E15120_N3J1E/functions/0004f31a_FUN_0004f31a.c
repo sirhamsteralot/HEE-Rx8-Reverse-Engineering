@@ -11,7 +11,7 @@ void FUN_0004f31a(void)
   
   cVar4 = DAT_ffffd0f2;
   cVar3 = DAT_ffffd0a8;
-  cVar2 = DAT_ffffd040;
+  cVar2 = evap_test_running_ffffd040;
   cVar1 = DAT_ffffcf85;
   uVar5 = sh_raise_interrupt_mask_return_previous(0x10);
   if (DAT_ffffcfbe == '\0') {

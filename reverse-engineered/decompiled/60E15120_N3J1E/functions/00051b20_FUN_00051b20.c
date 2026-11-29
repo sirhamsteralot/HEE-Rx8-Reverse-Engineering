@@ -14,7 +14,7 @@ uint FUN_00051b20(void)
   uVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c4,0x17);
   uVar3 = uVar2;
   if (DAT_ffffd1c5 == '\0') {
-    if ((DAT_ffffd0f4 == '\x01') || (uVar3 = (uint)DAT_ffffd0f5, uVar3 == 1)) {
+    if ((evap_p0441_pending_ffffd0f4 == '\x01') || (uVar3 = (uint)evap_p0441_confirmed_ffffd0f5, uVar3 == 1)) {
       uVar3 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c4,0);
     }
     else if ((((DAT_ffffd100 == 0x1e) && (sVar1 == 0x1f)) &&

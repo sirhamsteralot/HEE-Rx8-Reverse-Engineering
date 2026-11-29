@@ -13,7 +13,7 @@ int ref_readValue_8bit_ADDRESS_VAL(byte *param_1,byte param_2)
     param_2 = *param_1;
   }
   else {
-    FUN_0003de68();
+    checksum_cell_change_dispatch();
   }
   ref_setSR(uVar1);
   return (int)(char)param_2;

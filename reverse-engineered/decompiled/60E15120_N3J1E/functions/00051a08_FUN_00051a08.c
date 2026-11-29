@@ -21,16 +21,16 @@ uint FUN_00051a08(void)
   bVar5 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86dc,4);
   cVar6 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c2,0);
   cVar7 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c0,0);
-  snapshot_DAT_ffffd0f5 = DAT_ffffd0f5;
-  snapshot_DAT_ffffd0f4 = DAT_ffffd0f4;
+  snapshot_DAT_ffffd0f5 = evap_p0441_confirmed_ffffd0f5;
+  snapshot_DAT_ffffd0f4 = evap_p0441_pending_ffffd0f4;
   if (((((bVar5 < DAT_ffffd102) || ((DAT_ffffd108 == '\0' && (cVar6 == '\x01')))) ||
        ((DAT_ffffd107 == '\0' && (cVar7 == '\x01')))) &&
       ((DAT_ffffcf78 == '\0' && (DAT_ffffcf85 == '\0')))) ||
      (uVar3 = (uint)DAT_ffffd1c5, uVar3 == 1)) {
     uVar3 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c6,0);
   }
-  else if (((DAT_ffffd104 == '\0') && (uVar3 = (uint)DAT_ffffd0f4, uVar3 == 1)) ||
-          ((DAT_ffffd105 == '\0' && (uVar3 = (uint)DAT_ffffd0f5, uVar3 == 1)))) {
+  else if (((DAT_ffffd104 == '\0') && (uVar3 = (uint)evap_p0441_pending_ffffd0f4, uVar3 == 1)) ||
+          ((DAT_ffffd105 == '\0' && (uVar3 = (uint)evap_p0441_confirmed_ffffd0f5, uVar3 == 1)))) {
     uVar4 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff869c,0);
     uVar3 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c6,uVar4);
   }

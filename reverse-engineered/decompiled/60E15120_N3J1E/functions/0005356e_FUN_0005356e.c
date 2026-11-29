@@ -13,7 +13,7 @@ undefined4 * FUN_0005356e(void)
   undefined4 *puVar1;
   undefined4 uVar2;
   
-  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd184 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_372_check_datatype_0006b5a8);
   DAT_ffffd188 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_373_check_datatype_0006b5b4);
   puVar1 = (undefined4 *)0x1;

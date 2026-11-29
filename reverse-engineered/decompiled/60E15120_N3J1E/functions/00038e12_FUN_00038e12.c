@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_pressure_frontend_batch [high]: 210-byte SR-masked batch in task[8] (0x648e -> 0x114d0 -> jsr 0x38e12): hosts the tank-pressure front-end 0x4e802, 0x4f444, 0x4f510, 0x4f59a, 0x4f640, 0x52890, 0x4f730, 0x4f79e, 0x4e7aa, 0x4e828, 0x4ede2, ... and the purge-circuit monitor 0x3b1b2; also sensor-fault checks 0x4591a/tp_correlation_fault_check/0x45d90/0x45e96/0x45b3c/0x45c42.
+ */
 /* ROM address: 0x00038e12; body bytes: 210; decompiled */
 
-void FUN_00038e12(void)
+void evap_pressure_frontend_batch(void)
 
 {
   undefined4 uVar1;
@@ -15,10 +18,10 @@ void FUN_00038e12(void)
   FUN_00045c42();
   ref_setSR(uVar1);
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  FUN_0004e802();
-  ref_interestingFunc1();
-  FUN_0004f510();
-  FUN_0004f59a();
+  ftp_adc_to_volts();
+  candidate_ftp_battery_comp_integrator();
+  candidate_ftp_pressure_filter();
+  candidate_ftp_pressure_latch_min();
   FUN_0004f640();
   FUN_00052890();
   FUN_0004f730();
@@ -32,9 +35,9 @@ void FUN_00038e12(void)
   FUN_0003ae70();
   FUN_0003aeae();
   FUN_0003af10();
-  FUN_0003b02c();
+  candidate_purge_feedback_debounce();
   FUN_0003b110();
-  FUN_0003b1b2();
+  purge_circuit_dtc_set();
   FUN_000415e4();
   FUN_0004162e();
   FUN_00045030();

@@ -1,0 +1,49 @@
+{
+  "rom": "60E15120_N3J1E",
+  "rom_sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
+  "rawbin_reverify": {
+    "log": "rawbin_reverify_log.txt",
+    "generator": "utilities/scripts/rx8-pcm-pipeline/verify_emissions_monitor_chain.py",
+    "checks": 172,
+    "passed": 172
+  },
+  "static_tests": {
+    "file": "tests/test_emissions_monitor_framework.py",
+    "covers": [
+      "function-index membership of every label-record alias",
+      "TSV <-> labels-JSON mirroring",
+      "ROM-byte verification of the cited pool words, instruction words, floats and descriptors",
+      "regeneration tests: re-runs review_emissions_monitor_labels.py and verify_emissions_monitor_chain.py"
+    ]
+  },
+  "foldback": {
+    "chain": [
+      "annotate_source_review.py",
+      "integrate_reviewed_names.py",
+      "refine_comment_merge.py"
+    ],
+    "test": "tests/test_reviewed_name_foldback.py",
+    "state": "fixed point; re-run is a no-op"
+  },
+  "dynamic_tests": {
+    "scope": "none - static analysis only; no emulator run for this subsystem"
+  },
+  "independent_recheck": {
+    "method": "every cited ROM anchor decoded from the raw bytes with a standalone SH-2E reader (pc-relative pool math, register-aware call/store resolution), independent of firmware_disassembly.asm and the decompiled export",
+    "corrections": [
+      "0x4e802 scale: pool 0x4e894 holds 0x3ba00000 = 0.0048828125 (5/1024), not 1/256",
+      "cell write primitive 0x3dc70: one 16-bit {value, ~value} store, no SR mask; IMASK 0x10 belongs to the reader 0x3db54",
+      "EVAP evaluators pass the DTC id to ref_getFaultStatus__ 0x66a00, not to dtc_set_fault_x0; the set-fault sites are 0x5421a-0x542cc in 0x541f0",
+      "0x4e692 is called from 0x3957c, not from the 0x38e12 front-end batch",
+      "PA11 PADR bit 0x800 is read in 0x3ae50/0x3ae70 (-> 0xffffd18c/d18d/c583), not in 0x3b02c",
+      "purge enable: no ROM constant supports '>= 45 s'; 0x21cde compares coolant against 65.0 (pool 0x21d3c)"
+    ],
+    "verifier_checks_added": [
+      "0x4e894 float + three 0x4209 shlr2 at 0x4e810-0x4e814",
+      "PA11 word pools 0x3af5e/0x3af60 and the 0x3ae58/0x3ae78 mask loads",
+      "purge status-query pool 0x3b1ec = 0x66a00 vs set-fault pool 0x3b1f0 = 0x5fd38",
+      "id delay slots 0x3b160/0x3b1c4 and the ten 0x541f0 dispatch delay slots",
+      "byte-D bit map words 0x552c4-0x5530e and debounce threshold 0x7abe0"
+    ]
+  }
+}

@@ -93,7 +93,7 @@ uint engine_stop_conditions_eval(void)
   }
   if ((((((DAT_ffffccec == '\0') && (DAT_ffffcced == '\x01')) && (shutdown_allowed_ffffccc1 == '\x01')) &&
        ((cVar10 == '\x01' && (cVar4 == '\0')))) && (plate_tp2_source_select_ffffcc98 == '\0')) &&
-     ((limp_home_request_ffffcc99 == '\0' && (DAT_ffffc63c == '\0')))) {
+     ((limp_home_request_ffffcc99 == '\0' && (checksum_error_flag_ffffc63c == '\0')))) {
     bVar1 = true;
   }
   else {

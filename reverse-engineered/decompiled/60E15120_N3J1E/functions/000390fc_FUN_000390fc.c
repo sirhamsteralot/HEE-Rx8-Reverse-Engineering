@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * slow_monitor_eval_batch [high]: 634-byte SR-masked (0x3920/0x3934, mask 0x10) monitor evaluation batch in 4 sections, called from 0x117ac. Section 1 hosts the post-cat-trim chain (0x4a1fa, 0x4a356, 0x4a3fc, 0x4a5aa, 0x4a770, 0x4a7fa, 0x4a84e, jsr at 0x391f4); section 3 hosts the catalyst chain (0x3ec48, 0x3ec88, 0x3eefc, 0x3f11e, 0x3f210, 0x4220c, 0x42270, 0x4228e, 0x43b2c, 0x43ba6, 0x43c08, 0x43e64, jsr at 0x392d8, pool @0x39480 = 0x43e64).
+ */
 /* ROM address: 0x000390fc; body bytes: 634; decompiled */
 
-void FUN_000390fc(void)
+void slow_monitor_eval_batch(void)
 
 {
   undefined4 uVar1;
@@ -15,7 +18,7 @@ void FUN_000390fc(void)
   FUN_0004f840();
   FUN_00050a18();
   FUN_000512c2();
-  FUN_0004fb54();
+  evap_test_start();
   FUN_0005138a();
   FUN_00051474();
   FUN_000514c8();
@@ -39,13 +42,13 @@ void FUN_000390fc(void)
   FUN_000529a0();
   FUN_0004e4e8();
   FUN_0003a152();
-  FUN_0004a1fa();
-  FUN_0004a356();
-  FUN_0004a3fc();
-  FUN_0004a5aa();
-  FUN_0004a770();
-  FUN_0004a7fa();
-  FUN_0004a84e();
+  candidate_post_cat_trim_enable_calc();
+  candidate_post_cat_trim_filter();
+  candidate_post_cat_trim_lean_latch();
+  candidate_post_cat_trim_rich_latch();
+  candidate_post_cat_trim_threshold_calc();
+  candidate_post_cat_trim_fault_aggregate();
+  post_cat_trim_dtc_set();
   FUN_0003a1d4();
   FUN_0003a282();
   FUN_0003a53c();
@@ -81,10 +84,10 @@ void FUN_000390fc(void)
   ref_lambdaRelated();
   FUN_00042270();
   FUN_0004228e();
-  FUN_00043b2c();
-  FUN_00043ba6();
-  FUN_00043c08();
-  FUN_00043e64();
+  candidate_catalyst_monitor_latch_calc();
+  candidate_catalyst_temp_steady_calc();
+  catalyst_monitor_enable_calc();
+  catalyst_efficiency_evaluate();
   ref_setSR(uVar1);
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_00049c5a();
