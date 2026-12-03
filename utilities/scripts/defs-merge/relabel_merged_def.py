@@ -80,9 +80,31 @@ def table_spans(lines, start, end):
     return spans
 
 
+def _reindent(el, level, space):
+    """Set every child's text/tail indentation from scratch, keeping any real
+    text content (some upstream tables carry a stray ">" after their scaling
+    element). E.indent() only fills empty/whitespace-only text, so it left that
+    ">" tail untouched and every re-serialization stacked another indent level
+    on it."""
+    kids = list(el)
+    if not kids:
+        return
+    inner = "\n" + space * (level + 1)
+    closing = "\n" + space * level
+    head = (el.text or "").strip()
+    el.text = head + inner if head else inner
+    for i, k in enumerate(kids):
+        _reindent(k, level + 1, space)
+        # siblings are separated by the children's indent, the closing tag sits
+        # at the parent's indent
+        sep = closing if i == len(kids) - 1 else inner
+        tail = (k.tail or "").strip()
+        k.tail = tail + sep if tail else sep
+
+
 def serialize(el, indent="    "):
     el = copy_el(el)
-    E.indent(el, space=indent)
+    _reindent(el, 0, indent)
     el.tail = None
     txt = E.tostring(el, encoding="unicode")
     lines = txt.split("\n")
@@ -90,8 +112,18 @@ def serialize(el, indent="    "):
 
 
 def copy_el(el):
+    """Deep copy with the element's own indentation text/tails cleared, so
+    serialize() regenerates the nesting from scratch instead of stacking the
+    file's existing indent on top of E.indent() (that double-indent made every
+    re-run grow the indentation of already-relabeled nested axis tables)."""
     import copy
-    return copy.deepcopy(el)
+    el = copy.deepcopy(el)
+    for node in el.iter():
+        if node.text is not None and not node.text.strip():
+            node.text = None
+        if node.tail is not None and not node.tail.strip():
+            node.tail = None
+    return el
 
 
 def main():

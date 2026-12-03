@@ -7554,6 +7554,96 @@
   },
   {
    "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0E700_N3YLEE.xml",
+   "rom": "60E0E700",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Misfire RPM Cell Index",
+   "storageaddress": "0x74ae8",
+   "upstream_name_at_address": "Table 2D - ESS Learn Related"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0E700_N3YLEE.xml",
+   "rom": "60E0E700",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc A (candidate)",
+   "storageaddress": "0x78e7c",
+   "upstream_name_at_address": "Vehicle Speed Based Idle Gain - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0E700_N3YLEE.xml",
+   "rom": "60E0E700",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc B (candidate)",
+   "storageaddress": "0x78eb4",
+   "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0FB00.xml",
+   "rom": "60E0FB00",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Table 2D - Unknown_67824",
+   "storageaddress": "0x6d614",
+   "upstream_name_at_address": "Off Throttle Fuel Cut - Fuel Cut Load Minimum"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0FB00.xml",
+   "rom": "60E0FB00",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Misfire RPM Cell Index",
+   "storageaddress": "0x752cc",
+   "upstream_name_at_address": "Table 2D - ESS Learn Related"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0FB00.xml",
+   "rom": "60E0FB00",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc A (candidate)",
+   "storageaddress": "0x79260",
+   "upstream_name_at_address": "Vehicle Speed Based Idle Gain - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0FB00.xml",
+   "rom": "60E0FB00",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc B (candidate)",
+   "storageaddress": "0x79298",
+   "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0G500_N3ZHEC.xml",
+   "rom": "60E0G500",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Misfire RPM Cell Index",
+   "storageaddress": "0x75a78",
+   "upstream_name_at_address": "Table 2D - ESS Learn Related"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0G500_N3ZHEC.xml",
+   "rom": "60E0G500",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc A (candidate)",
+   "storageaddress": "0x7a554",
+   "upstream_name_at_address": "Vehicle Speed Based Idle Gain - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E0G500_N3ZHEC.xml",
+   "rom": "60E0G500",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc B (candidate)",
+   "storageaddress": "0x7a58c",
+   "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
    "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
    "rom": "60E15120",
    "issue": "upstream_pin_rename_alias",
@@ -7584,24 +7674,6 @@
    "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
    "rom": "60E15120",
    "issue": "upstream_pin_rename_alias",
-   "name": "Table 3D - 32 ",
-   "storageaddress": "0x0709c4",
-   "upstream_name_at_address": "Rear O2 Correction Unknown"
-  },
-  {
-   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
-   "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
-   "rom": "60E15120",
-   "issue": "upstream_pin_rename_alias",
-   "name": "Table 2D - 332 Check DataType",
-   "storageaddress": "0x075620",
-   "upstream_name_at_address": "Table 2D - ESS Learn Related"
-  },
-  {
-   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
-   "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
-   "rom": "60E15120",
-   "issue": "upstream_pin_rename_alias",
    "name": "Table 2D - 194 ",
    "storageaddress": "0x078b74",
    "upstream_name_at_address": "Air Pump Request Engine Load Maximum"
@@ -7614,6 +7686,69 @@
    "name": "Table 2D - 195 ",
    "storageaddress": "0x078b80",
    "upstream_name_at_address": "Air Pump Request Engine Load Maximum Barometric Pressure Compensation"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "O2 Monitor Oscillation Limit D (MAF x RPM) (candidate)",
+   "storageaddress": "0x709c4",
+   "upstream_name_at_address": "Rear O2 Correction Unknown"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Misfire RPM Cell Index",
+   "storageaddress": "0x75620",
+   "upstream_name_at_address": "Table 2D - ESS Learn Related"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc A (candidate)",
+   "storageaddress": "0x7a78c",
+   "upstream_name_at_address": "Vehicle Speed Based Idle Gain - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E15120_N3J1E.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc B (candidate)",
+   "storageaddress": "0x7a7c4",
+   "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E1D400.xml",
+   "rom": "60E1D400",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Misfire RPM Cell Index",
+   "storageaddress": "0x75a78",
+   "upstream_name_at_address": "Table 2D - ESS Learn Related"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E1D400.xml",
+   "rom": "60E1D400",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc A (candidate)",
+   "storageaddress": "0x7a554",
+   "upstream_name_at_address": "Vehicle Speed Based Idle Gain - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/per-rom/60E1D400.xml",
+   "rom": "60E1D400",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc B (candidate)",
+   "storageaddress": "0x7a58c",
+   "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
   },
   {
    "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
@@ -7920,6 +8055,15 @@
    "name": "Table 2D - 229 ",
    "storageaddress": "0x079298",
    "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/reviewed-rx8defs-copy/rx8_defs.xml",
+   "rom": "60E0FB00",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Table 2D - Unknown_67824",
+   "storageaddress": "0x6d614",
+   "upstream_name_at_address": "Off Throttle Fuel Cut - Fuel Cut Load Minimum"
   },
   {
    "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
@@ -8779,6 +8923,15 @@
   {
    "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
    "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
+   "rom": "60E0FB00",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Table 2D - Unknown_67824",
+   "storageaddress": "0x6d614",
+   "upstream_name_at_address": "Off Throttle Fuel Cut - Fuel Cut Load Minimum"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
    "rom": "60E0FC00",
    "issue": "upstream_pin_rename_alias",
    "name": "Table 2D - 3 ",
@@ -8952,24 +9105,6 @@
    "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
    "rom": "60E15120",
    "issue": "upstream_pin_rename_alias",
-   "name": "Table 3D - 32 ",
-   "storageaddress": "0x0709c4",
-   "upstream_name_at_address": "Rear O2 Correction Unknown"
-  },
-  {
-   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
-   "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
-   "rom": "60E15120",
-   "issue": "upstream_pin_rename_alias",
-   "name": "Table 2D - 332 Check DataType",
-   "storageaddress": "0x075620",
-   "upstream_name_at_address": "Table 2D - ESS Learn Related"
-  },
-  {
-   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
-   "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
-   "rom": "60E15120",
-   "issue": "upstream_pin_rename_alias",
    "name": "Table 2D - 194 ",
    "storageaddress": "0x078b74",
    "upstream_name_at_address": "Air Pump Request Engine Load Maximum"
@@ -8982,6 +9117,42 @@
    "name": "Table 2D - 195 ",
    "storageaddress": "0x078b80",
    "upstream_name_at_address": "Air Pump Request Engine Load Maximum Barometric Pressure Compensation"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "O2 Monitor Oscillation Limit D (MAF x RPM) (candidate)",
+   "storageaddress": "0x709c4",
+   "upstream_name_at_address": "Rear O2 Correction Unknown"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Misfire RPM Cell Index",
+   "storageaddress": "0x75620",
+   "upstream_name_at_address": "Table 2D - ESS Learn Related"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc A (candidate)",
+   "storageaddress": "0x7a78c",
+   "upstream_name_at_address": "Vehicle Speed Based Idle Gain - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
+   "rom": "60E15120",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Idle Ratio Calc B (candidate)",
+   "storageaddress": "0x7a7c4",
+   "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
   },
   {
    "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
@@ -9306,6 +9477,15 @@
    "name": "Table 2D - 229 ",
    "storageaddress": "0x07a58c",
    "upstream_name_at_address": "Vehicle Speed Based Gain Hysterisis - DEVEL ONLY"
+  },
+  {
+   "pin": "d4140dc244e44841c1eb7e3fd114631b384f5886",
+   "file": "data/definitions/romraider/upstream-rx8defs/rx8_defs.xml",
+   "rom": "60E0FB00",
+   "issue": "upstream_pin_rename_alias",
+   "name": "Table 2D - Unknown_67824",
+   "storageaddress": "0x6d614",
+   "upstream_name_at_address": "Off Throttle Fuel Cut - Fuel Cut Load Minimum"
   }
  ],
  "removed_override_coverage": [

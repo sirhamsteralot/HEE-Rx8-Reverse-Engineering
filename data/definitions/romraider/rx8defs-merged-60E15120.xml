@@ -25360,8 +25360,10 @@
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x6E1A8" />
         <description>Idle air added for A/C compressor load vs coolant temperature.</description>
     </table>
-    <table name="Ignition 4" storageaddress="0x06EC3C">
-        <table type="Y Axis" storageaddress="0x06EC0C" />
+    <table name="Rough Knock Correction Target (Coolant)" category="Knock Control" type="2D" storagetype="uint8" endian="big" sizey="12" storageaddress="0x6EC3C">
+        <scaling expression="x*0.5-50" to_byte="(x+50)/.5" format="0.000" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x6EC0C" />
+        <description>Target of the rough-knock ignition correction, vs coolant temperature.</description>
     </table>
     <table name="Ignition 5" storageaddress="0x06EC4C">
         <table type="Y Axis" storageaddress="0x06EC48" />
@@ -25644,9 +25646,10 @@
         <table type="Y Axis" storageaddress="0x072F28" name="Barometric pressure (inferred)" />
         <description>Distinct raw/filtered/requested variants are not established.</description>
     </table>
-    <table name="Table 2D - 120 " storageaddress="0x072F7C">
-        <table type="Y Axis" storageaddress="0x072F3C" name="Manifold relative pressure (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Purge Flow Manifold Pressure Scale" category="Evap/Purge" type="2D" storagetype="uint16" endian="big" sizey="16" storageaddress="0x72F7C">
+        <scaling expression="(x * 0.001 ) + 0" to_byte="(x - 0) / 0.001" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x72F3C" />
+        <description>Manifold-pressure term of the purge flow model.</description>
     </table>
     <table name="Idle Air Output Base (Air Demand)" category="Idle Control" type="2D" storagetype="uint8" endian="big" sizey="21" storageaddress="0x73330">
         <scaling expression="(x * 0.1 ) + 0" to_byte="(x - 0) / 0.1" format="0.00" />
@@ -25776,12 +25779,15 @@
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x74C1C" />
         <description>Target charging voltage vs battery temperature.</description>
     </table>
-    <table name="Table 2D - 156 " storageaddress="0x074DD4">
-        <table type="Y Axis" storageaddress="0x074DB0" />
+    <table name="Misfire Threshold B Coolant Correction - Neutral" category="Misfire Detection" type="2D" storagetype="uint8" endian="big" sizey="9" storageaddress="0x74DD4">
+        <scaling expression="(x * 0.007812 ) + 0" to_byte="(x - 0) / 0.007812" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x74DB0" />
+        <description>Coolant-temperature correction applied to misfire threshold B with the transmission in neutral.</description>
     </table>
-    <table name="Table 2D - 157 " storageaddress="0x075578">
-        <table type="Y Axis" storageaddress="0x075530" name="Engine speed rpm (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Misfire Load Floor (RPM)" category="Misfire Detection" type="2D" storagetype="uint8" endian="big" sizey="18" storageaddress="0x75578">
+        <scaling expression="(x * 0.007812 ) + 0" to_byte="(x - 0) / 0.007812" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x75530" />
+        <description>Load below which the misfire monitor does not run, vs engine speed.</description>
     </table>
     <table name="Rotor 1 Ignition Dwell" storageaddress="0x07581C">
         <table type="Y Axis" storageaddress="0x0757E8" />
@@ -25815,15 +25821,20 @@
     <table name="Table 2D - 165 " storageaddress="0x07751C">
         <table type="Y Axis" storageaddress="0x077518" />
     </table>
-    <table name="Table 2D - 166 " storageaddress="0x0775FC">
-        <table type="Y Axis" storageaddress="0x0775DC" name="Barometric pressure (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Max Fueling Request - Intake Air Margin (Baro)" category="Fuel Injection" type="2D" storagetype="uint8" endian="big" sizey="8" storageaddress="0x775FC">
+        <scaling expression="(x * 0.01 ) + 0" to_byte="(x - 0) / 0.01" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x775DC" />
+        <description>Intake-air margin of the maximum fueling request, vs barometric pressure.</description>
     </table>
-    <table name="Table 2D - 167 " storageaddress="0x077620">
-        <table type="Y Axis" storageaddress="0x077604" />
+    <table name="Max Fueling Request - Battery Compensation A" category="Fuel Injection" type="2D" storagetype="uint16" endian="big" sizey="7" storageaddress="0x77620">
+        <scaling expression="(x * 0.01 ) + 0" to_byte="(x - 0) / 0.01" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x77604" />
+        <description>Battery-voltage compensation of the maximum fueling request (variant A).</description>
     </table>
-    <table name="Table 2D - 168 " storageaddress="0x07764C">
-        <table type="Y Axis" storageaddress="0x077630" />
+    <table name="Max Fueling Request - Battery Compensation B" category="Fuel Injection" type="2D" storagetype="uint16" endian="big" sizey="7" storageaddress="0x7764C">
+        <scaling expression="(x * 0.01 ) + 0" to_byte="(x - 0) / 0.01" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x77630" />
+        <description>Battery-voltage compensation of the maximum fueling request (variant B).</description>
     </table>
     <table name="Table 2D - 169 " storageaddress="0x077768">
         <table type="Y Axis" storageaddress="0x077758" name="Barometric pressure (inferred)" />
@@ -26053,9 +26064,10 @@
     <table name="Table 2D - 234 " storageaddress="0x07A958">
         <table type="Y Axis" storageaddress="0x07A92C" />
     </table>
-    <table name="Table 2D - 235 " storageaddress="0x07D6A8">
-        <table type="Y Axis" storageaddress="0x07D688" name="Battery voltage (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="EVAP Test Battery Compensation" category="Evap/Purge" type="2D" storagetype="uint16" endian="big" sizey="8" storageaddress="0x7D6A8">
+        <scaling expression="(x * 3.1E-05 ) + 0" to_byte="(x - 0) / 3.1E-05" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D688" />
+        <description>Battery-voltage compensation applied to the fuel-tank pressure sensor.</description>
     </table>
     <table name="Table 2D - 236 " storageaddress="0x07D714">
         <table type="Y Axis" storageaddress="0x07D6F0" />
@@ -26084,17 +26096,25 @@
     <table name="Table 2D - 244 " storageaddress="0x07D960">
         <table type="Y Axis" storageaddress="0x07D920" />
     </table>
-    <table name="Table 2D - 245 " storageaddress="0x07D9AC">
-        <table type="Y Axis" storageaddress="0x07D988" />
+    <table name="EVAP Leak Threshold - 0.02 Inch A (Fuel Level) (candidate)" category="Evap/Purge" type="2D" storagetype="uint8" endian="big" sizey="9" storageaddress="0x7D9AC">
+        <scaling expression="(x * 0.78125 ) + 0" to_byte="(x - 0) / 0.78125" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D988" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 246 " storageaddress="0x07D9F8">
-        <table type="Y Axis" storageaddress="0x07D9B8" />
+    <table name="EVAP Purge Phase Threshold - Pressure A (candidate)" category="Evap/Purge" type="2D" storagetype="uint16" endian="big" sizey="16" storageaddress="0x7D9F8">
+        <scaling expression="(x * 3.1E-05 ) + 0" to_byte="(x - 0) / 3.1E-05" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D9B8" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 247 " storageaddress="0x07DA3C">
-        <table type="Y Axis" storageaddress="0x07DA18" />
+    <table name="EVAP Purge Phase Threshold - Fuel Level A (candidate)" category="Evap/Purge" type="2D" storagetype="uint16" endian="big" sizey="9" storageaddress="0x7DA3C">
+        <scaling expression="(x * 3E-06 ) + 0" to_byte="(x - 0) / 3E-06" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7DA18" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 248 " storageaddress="0x07DA74">
-        <table type="Y Axis" storageaddress="0x07DA50" />
+    <table name="EVAP Purge Phase Threshold - Fuel Level B (candidate)" category="Evap/Purge" type="2D" storagetype="uint16" endian="big" sizey="9" storageaddress="0x7DA74">
+        <scaling expression="(x * 3E-06 ) + 0" to_byte="(x - 0) / 3E-06" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7DA50" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Table 2D - 249 " storageaddress="0x07DB5C">
         <table type="Y Axis" storageaddress="0x07DB34" name="Engine speed rpm (inferred)" />
@@ -26244,8 +26264,10 @@
     <table name="Table 2D - 290 Check DataType" storageaddress="0x06C398">
         <table type="Y Axis" storageaddress="0x06C380" />
     </table>
-    <table name="CLT Sensor Scaling" storageaddress="0x06EE1C">
-        <table type="Y Axis" storageaddress="0x06ED9C" />
+    <table name="CLT Sensor Scaling" category="Sensors" type="2D" storagetype="float" endian="big" sizey="32" storageaddress="0x6EE1C">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x6ED9C" />
+        <description>Converts the coolant sensor voltage to the modelled coolant signal.</description>
     </table>
     <table name="MAF Scaling" category="Sensors" type="2D" storagetype="float" endian="big" sizey="48" storageaddress="0x6F010">
         <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
@@ -26265,15 +26287,20 @@
     <table name="Lambda Sensor Scaling" storageaddress="0x06F254">
         <table type="Y Axis" storageaddress="0x06F228" />
     </table>
-    <table name="Table 2D - 299 Check DataType" storageaddress="0x06F2C0" storagetype="float">
-        <table type="Y Axis" storageaddress="0x06F280" name="Mass air flow (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="O2 Monitor AFR Filter Factor A (MAF)" category="Emissions Monitor" type="2D" storagetype="uint8" endian="big" sizey="16" storageaddress="0x6F2C0">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x6F280" />
+        <description>Sets how strongly the diagnostic air/fuel signal is filtered, vs mass air flow (factor A).</description>
     </table>
-    <table name="Table 2D - 300 Check DataType" storageaddress="0x06F340" storagetype="float">
-        <table type="Y Axis" storageaddress="0x06F300" />
+    <table name="O2 Monitor AFR Filter Factor B (MAF)" category="Emissions Monitor" type="2D" storagetype="uint8" endian="big" sizey="16" storageaddress="0x6F340">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x6F300" />
+        <description>Sets how strongly the diagnostic air/fuel signal is filtered, vs mass air flow (factor B).</description>
     </table>
-    <table name="IAT Sensor Scaling" storageaddress="0x06F4C8">
-        <table type="Y Axis" storageaddress="0x06F488" />
+    <table name="IAT Sensor Scaling" category="Sensors" type="2D" storagetype="float" endian="big" sizey="16" storageaddress="0x6F4C8">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x6F488" />
+        <description>Converts the intake air sensor voltage to the modelled intake air signal.</description>
     </table>
     <table name="Closed Loop Warmup Time" category="Fuel Injection - Closed Loop" type="2D" storagetype="uint8" endian="big" sizey="15" storageaddress="0x6F81C">
         <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
@@ -26361,14 +26388,20 @@
     <table name="Table 2D - 331" storageaddress="0x074918">
         <table type="Y Axis" storageaddress="0x074904" />
     </table>
-    <table name="Table 2D - 332 Check DataType" storageaddress="0x075620">
-        <table type="Y Axis" storageaddress="0x0755DC" />
+    <table name="Misfire RPM Cell Index" category="Misfire Detection" type="2D" storagetype="uint16" endian="big" sizey="17" storageaddress="0x75620">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x755DC" />
+        <description>Maps engine speed to the misfire cell index used by the learned correction table.</description>
     </table>
-    <table name="Table 2D - 333 Check DataType" storageaddress="0x075688">
-        <table type="Y Axis" storageaddress="0x075644" />
+    <table name="Misfire Cell RPM Breakpoints" category="Misfire Detection" type="2D" storagetype="float" endian="big" sizey="17" storageaddress="0x75688">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x75644" />
+        <description>Engine speed at each misfire cell boundary.</description>
     </table>
-    <table name="Table 2D - 334 Check DataType" storageaddress="0x0757E0">
-        <table type="Y Axis" storageaddress="0x0757C8" />
+    <table name="Post-Start Blanking Count (Coolant)" category="Fuel Injection" type="2D" storagetype="uint8" endian="big" sizey="6" storageaddress="0x757E0">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x757C8" />
+        <description>Number of passes the post-start blanking lasts, vs coolant temperature.</description>
     </table>
     <table name="Table 2D - 335 Check DataType" storageaddress="0x076850">
         <table type="Y Axis" storageaddress="0x0767EC" />
@@ -26454,14 +26487,20 @@
     <table name="Table 2D - 367 Check DataType" storageaddress="0x07D8D4" storagetype="uint16">
         <table type="Y Axis" storageaddress="0x07D8B0" />
     </table>
-    <table name="Table 2D - 368 Check DataType" storageaddress="0x07D90C" storagetype="uint16">
-        <table type="Y Axis" storageaddress="0x07D8E8" />
+    <table name="EVAP Leak Test Duration (Fuel Level)" category="Evap/Purge" type="2D" storagetype="uint8" endian="big" sizey="9" storageaddress="0x7D90C">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D8E8" />
+        <description>Duration of the EVAP leak test, vs fuel level.</description>
     </table>
-    <table name="Table 2D - 369 Check DataType" storageaddress="0x07DAAC" storagetype="uint16">
-        <table type="Y Axis" storageaddress="0x07DA88" />
+    <table name="EVAP Leak Threshold - 0.02 Inch B (Fuel Level) (candidate)" category="Evap/Purge" type="2D" storagetype="uint8" endian="big" sizey="9" storageaddress="0x7DAAC">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7DA88" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 370 Check DataType" storageaddress="0x07DAE4" storagetype="uint16">
-        <table type="Y Axis" storageaddress="0x07DAC0" />
+    <table name="EVAP Leak Threshold - 0.02 Inch C (Fuel Level) (candidate)" category="Evap/Purge" type="2D" storagetype="uint8" endian="big" sizey="9" storageaddress="0x7DAE4">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7DAC0" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Table 2D - 371 Check DataType" storageaddress="0x07DBA4">
         <table type="Y Axis" storageaddress="0x07DB80" />
@@ -26472,8 +26511,10 @@
     <table name="Table 2D - 373 Check DataType" storageaddress="0x07DD18" storagetype="float">
         <table type="Y Axis" storageaddress="0x07DCF4" />
     </table>
-    <table name="Table 2D - 374 Check DataType" storageaddress="0x07DD60" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07DD3C" />
+    <table name="EVAP Leak Threshold - 0.02 Inch D (Fuel Level) (candidate)" category="Evap/Purge" type="2D" storagetype="uint8" endian="big" sizey="9" storageaddress="0x7DD60">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7DD3C" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Table 2D - 375 Check DataType" storageaddress="0x07AB04" storagetype="uint16">
         <table type="Y Axis" storageaddress="0x07AAE8" />
@@ -26484,18 +26525,25 @@
     <table name="Table 2D - 377 Check DataType" storageaddress="0x07B0D4" storagetype="float">
         <table type="Y Axis" storageaddress="0x07B0D0" />
     </table>
-    <table name="Table 2D - 378 Check DataType" storageaddress="0x07BCE8" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07BCCC" />
+    <table name="Catalyst Monitor Window Floor" category="Emissions Monitor" type="2D" storagetype="uint8" endian="big" sizey="7" storageaddress="0x7BCE8">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7BCCC" />
+        <description>Lower limit of the catalyst monitor window.</description>
     </table>
-    <table name="Table 2D - 379 Check DataType" storageaddress="0x07BD18" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07BD04" />
+    <table name="Catalyst Monitor Ratio Threshold" category="Emissions Monitor" type="2D" storagetype="uint8" endian="big" sizey="5" storageaddress="0x7BD18">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7BD04" />
+        <description>Ratio threshold of the catalyst monitor, vs the rear/front oxygen sensor ratio.</description>
     </table>
-    <table name="Load Limit A" storageaddress="0x07C52C">
-        <table type="Y Axis" storageaddress="0x07C4FC" name="Engine speed rpm (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Misfire Load Limit A" category="Misfire Detection" type="2D" storagetype="float" endian="big" sizey="12" storageaddress="0x7C52C">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7C4FC" />
+        <description>Load limit A of the misfire evaluation, vs engine speed.</description>
     </table>
-    <table name="Load Limit B" storageaddress="0x07C58C">
-        <table type="Y Axis" storageaddress="0x07C55C" />
+    <table name="Misfire Load Limit B" category="Misfire Detection" type="2D" storagetype="float" endian="big" sizey="12" storageaddress="0x7C58C">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7C55C" />
+        <description>Load limit B of the misfire evaluation, vs engine speed.</description>
     </table>
     <table name="Table 2D - 382 Check DataType" storageaddress="0x07C7C8" storagetype="uint16">
         <table type="Y Axis" storageaddress="0x07C7B8" />
@@ -26519,54 +26567,83 @@
     <table name="Table 2D - 387 Check DataType" storageaddress="0x07CA20" storagetype="uint16">
         <table type="Y Axis" storageaddress="0x07C9FC" />
     </table>
-    <table name="Table 2D - 388 Check DataType" storageaddress="0x07CA7C" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07CA68" />
+    <table name="Post-Cat Trim Threshold A (Enabled Time) (candidate)" category="Rear O2 Correction" type="2D" storagetype="uint8" endian="big" sizey="5" storageaddress="0x7CA7C">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7CA68" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 389 Check DataType" storageaddress="0x07CAA4" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07CA90" />
+    <table name="Post-Cat Trim Threshold B (Enabled Time) (candidate)" category="Rear O2 Correction" type="2D" storagetype="uint8" endian="big" sizey="5" storageaddress="0x7CAA4">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7CA90" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Table 2D - 390 Check DataType" storageaddress="0x07CB68">
         <table type="Y Axis" storageaddress="0x07CB50" />
     </table>
-    <table name="Table 2D - 391 Check DataType" storageaddress="0x07D110" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D0E8" />
+    <table name="Cruise Speed Limit A (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D110">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D0E8" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 392 Check DataType" storageaddress="0x07D160" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D138" name="Vehicle speed (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Cruise Speed Limit B (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D160">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D138" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 393 Check DataType" storageaddress="0x07D1B0" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D188" />
+    <table name="Cruise Speed Limit C (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D1B0">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D188" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 394 Check DataType" storageaddress="0x07D200" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D1D8" />
+    <table name="Cruise Speed Limit D (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D200">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D1D8" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 395 Check DataType" storageaddress="0x07D250" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D228" />
+    <table name="Cruise Speed Limit E (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D250">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D228" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 396 Check DataType" storageaddress="0x07D2A0" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D278" />
+    <table name="Cruise Speed Limit F (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D2A0">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D278" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 397 Check DataType" storageaddress="0x07D2F0" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D2C8" />
+    <table name="Cruise Speed Limit G (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D2F0">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D2C8" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 398 Check DataType" storageaddress="0x07D340" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D318" />
+    <table name="Cruise Speed Limit H (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D340">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D318" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 399 Check DataType" storageaddress="0x07D390" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D368" />
+    <table name="Cruise Switch Offset A (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D390">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D368" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 400 Check DataType" storageaddress="0x07D3E0" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D3B8" />
+    <table name="Cruise Switch Offset B (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D3E0">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D3B8" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 401 Check DataType" storageaddress="0x07D430" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D408" />
+    <table name="Cruise Switch Offset C (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D430">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D408" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 402 Check DataType" storageaddress="0x07D480" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D458" />
+    <table name="Cruise Switch Offset D (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D480">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D458" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 403 Check DataType" storageaddress="0x07D4D0" storagetype="float">
-        <table type="Y Axis" storageaddress="0x07D4A8" />
+    <table name="Cruise Switch Offset E (Vehicle Speed) (candidate)" category="Cruise Control" type="2D" storagetype="uint8" endian="big" sizey="10" storageaddress="0x7D4D0">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Unknown" type="Y Axis" storagetype="float" endian="big" expression="x" to_byte="x" storageaddress="0x7D4A8" />
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Off Throttle Fuel Cut - Fuel Resume - In Gear Threshold" storageaddress="0x06C4AC">
         <table type="X Axis" storageaddress="0x06C454" />
@@ -26576,13 +26653,25 @@
         <table type="X Axis" storageaddress="0x06C50C" />
         <table type="Y Axis" storageaddress="0x06C54C" />
     </table>
-    <table name="Table 3D - 2 " storageaddress="0x06C61C">
-        <table type="X Axis" storageaddress="0x06C5C4" />
-        <table type="Y Axis" storageaddress="0x06C604" />
+    <table name="Limiter Warm-Up Coolant Margin A (candidate)" category="Limiters" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="16" sizey="6" storageaddress="0x6C61C">
+        <scaling expression="(x * 10 ) + 0" to_byte="(x - 0) / 10" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x6C5C4">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x6C604">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 3D - 3 " storageaddress="0x06C6D4">
-        <table type="X Axis" storageaddress="0x06C67C" />
-        <table type="Y Axis" storageaddress="0x06C6BC" />
+    <table name="Limiter Warm-Up Coolant Margin B (candidate)" category="Limiters" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="16" sizey="6" storageaddress="0x6C6D4">
+        <scaling expression="(x * 10 ) + 0" to_byte="(x - 0) / 10" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x6C67C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x6C6BC">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Ignition Leading - Base Timing" category="Ignition Leading" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="20" sizey="18" storageaddress="0x6CA28">
         <scaling units="deg" expression="x*0.5-50" to_byte="(x+50)/.5" format="0.000" />
@@ -26699,9 +26788,15 @@
         <table type="X Axis" storageaddress="0x06ECDC" />
         <table type="Y Axis" storageaddress="0x06ECE0" />
     </table>
-    <table name="Ignition 17" storageaddress="0x06ECF0">
-        <table type="X Axis" storageaddress="0x06ECE8" />
-        <table type="Y Axis" storageaddress="0x06ECEC" />
+    <table name="Rough Knock Correction Target - Single Point" category="Knock Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="1" sizey="1" storageaddress="0x6ECF0">
+        <scaling expression="x*0.5-50" to_byte="(x+50)/.5" format="0.000" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x6ECE8">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x6ECEC">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Single-point target of the rough-knock ignition correction.</description>
     </table>
     <table name="Table 3D - 22 " storageaddress="0x06FD50">
         <table type="X Axis" storageaddress="0x06FD10" />
@@ -26758,17 +26853,29 @@
         </table>
         <description>Closed-loop target lambda bank B vs load and RPM.</description>
     </table>
-    <table name="Table 3D - 31 " storageaddress="0x0708BC">
-        <table type="X Axis" storageaddress="0x07065C" />
-        <table type="Y Axis" storageaddress="0x070690" />
+    <table name="O2 Monitor Oscillation Limit C (MAF x RPM) (candidate)" category="Emissions Monitor" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="13" sizey="7" storageaddress="0x708BC">
+        <scaling expression="(x * 0.0001 ) + -1" to_byte="(x - -1) / 0.0001" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7086C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x708A0">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 3D - 32 " storageaddress="0x0709C4">
-        <table type="X Axis" storageaddress="0x070974" />
-        <table type="Y Axis" storageaddress="0x0709A8" />
+    <table name="O2 Monitor Oscillation Limit D (MAF x RPM) (candidate)" category="Emissions Monitor" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="13" sizey="7" storageaddress="0x709C4">
+        <scaling expression="(x * 0.0001 ) + -1" to_byte="(x - -1) / 0.0001" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x70974">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x709A8">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="OL Target - Throttle Tip In" category="Fuel Injection - Open Loop" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="12" sizey="8" storageaddress="0x71944">
         <scaling units="Lambda" expression="1-(x * 0.003906)" to_byte="(1 - x) / 0.003906" format="0.000" />&gt;
-                                <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x718F4">
+        <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x718F4">
             <scaling units="RPM" expression="x" to_byte="x" />
         </table>
         <table name="Throttle Position" type="Y Axis" storagetype="float" endian="big" storageaddress="0x71924">
@@ -26778,7 +26885,7 @@
     </table>
     <table name="OL Target - Main (load x RPM)" category="Fuel Injection - Open Loop" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="21" sizey="19" storageaddress="0x71A44">
         <scaling units="Lambda" expression="1-(x * 0.003906)" to_byte="(1 - x) / 0.003906" format="0.000" />&gt;
-                                <table name="Engine Load" type="X Axis" storagetype="float" endian="big" storageaddress="0x719A4">
+        <table name="Engine Load" type="X Axis" storagetype="float" endian="big" storageaddress="0x719A4">
             <scaling units="g/rev" expression="x" to_byte="x" />
         </table>
         <table name="Engine Speed" type="Y Axis" storagetype="float" endian="big" storageaddress="0x719F8">
@@ -26788,7 +26895,7 @@
     </table>
     <table name="OL Target - Throttle Tip In [Safe Mode]" category="Fuel Injection - Open Loop" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="1" sizey="1" storageaddress="0x71BDC">
         <scaling units="Lambda" expression="1-(x * 0.003906)" to_byte="(1 - x) / 0.003906" format="0.000" />&gt;
-                                <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x71BD4">
+        <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x71BD4">
             <scaling units="RPM" expression="x" to_byte="x" />
         </table>
         <table name="Throttle Position" type="Y Axis" storagetype="float" endian="big" storageaddress="0x71BD8">
@@ -26798,7 +26905,7 @@
     </table>
     <table name="OL Target - Main [Safe Mode]" category="Fuel Injection - Open Loop" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="1" sizey="1" storageaddress="0x71BE8">
         <scaling units="Lambda" expression="1-(x * 0.003906)" to_byte="(1 - x) / 0.003906" format="0.000" />&gt;
-                                <table name="Engine Load" type="X Axis" storagetype="float" endian="big" storageaddress="0x71BE0">
+        <table name="Engine Load" type="X Axis" storagetype="float" endian="big" storageaddress="0x71BE0">
             <scaling units="g/rev" expression="x" to_byte="x" />
         </table>
         <table name="Engine Speed" type="Y Axis" storagetype="float" endian="big" storageaddress="0x71BE4">
@@ -26808,7 +26915,7 @@
     </table>
     <table name="OL Target - Tip In - Coolant Implausible B" category="Fuel Injection - Open Loop" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="12" sizey="8" storageaddress="0x71C3C">
         <scaling units="Lambda" expression="1-(x * 0.003906)" to_byte="(1 - x) / 0.003906" format="0.000" />&gt;
-                                <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x71BEC">
+        <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x71BEC">
             <scaling units="RPM" expression="x" to_byte="x" />
         </table>
         <table name="Throttle Position" type="Y Axis" storagetype="float" endian="big" storageaddress="0x71C1C">
@@ -26838,7 +26945,7 @@
     </table>
     <table name="OL Target - Coolant Implausible - Gear 1-4" category="Fuel Injection - Open Loop" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="21" sizey="19" storageaddress="0x7201C">
         <scaling units="Lambda" expression="1-(x * 0.003906)" to_byte="(1 - x) / 0.003906" format="0.000" />&gt;
-                                <table name="Engine Load" type="X Axis" storagetype="float" endian="big" storageaddress="0x71F7C">
+        <table name="Engine Load" type="X Axis" storagetype="float" endian="big" storageaddress="0x71F7C">
             <scaling units="g/rev" expression="x" to_byte="x" />
         </table>
         <table name="Engine Speed" type="Y Axis" storagetype="float" endian="big" storageaddress="0x71FD0">
@@ -26846,27 +26953,49 @@
         </table>
         <description>Open-loop target lambda for implausible coolant reading, gears 1-4.</description>
     </table>
-    <table name="Trans Requested Torque To Throttle Plate Position Position" storageaddress="0x072850">
-        <table type="X Axis" storageaddress="0x07279C" />
-        <table type="Y Axis" storageaddress="0x072804" />
+    <table name="Trans Requested Torque To Throttle Plate Position" category="Throttle Control" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="26" sizey="19" storageaddress="0x72850">
+        <scaling expression="(x * 0.003052 ) + 0" to_byte="(x - 0) / 0.003052" format="0.00" />
+        <table name="Desired Torque" type="X Axis" storagetype="float" endian="big" storageaddress="0x7279C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Engine Speed" type="Y Axis" storagetype="float" endian="big" storageaddress="0x72804">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Throttle plate position used to deliver the torque requested by the transmission, vs requested torque and engine speed.</description>
     </table>
-    <table name="Throttle Position To Torque" storageaddress="0x072CB4">
-        <table type="X Axis" storageaddress="0x072C2C" />
-        <table type="Y Axis" storageaddress="0x072C64" />
+    <table name="Throttle Position To Torque" category="Torque Control" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="14" sizey="20" storageaddress="0x72CB4">
+        <scaling expression="(x * 0.007812 ) + -256" to_byte="(x - -256) / 0.007812" format="0.00" />
+        <table name="Throttle Position" type="X Axis" storagetype="float" endian="big" storageaddress="0x72C2C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Engine Speed" type="Y Axis" storagetype="float" endian="big" storageaddress="0x72C64">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Torque produced at a given throttle plate position, vs plate position and engine speed.</description>
     </table>
     <table name="Table 3D - 43 " storageaddress="0x072FC8">
         <table type="X Axis" storageaddress="0x072F9C" />
         <table type="Y Axis" storageaddress="0x072FB8" />
     </table>
-    <table name="Table 3D - 44 " storageaddress="0x07302C">
-        <table type="X Axis" storageaddress="0x072FE4" />
-        <table type="Y Axis" storageaddress="0x073008" name="Engine speed rpm (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Purge Flow Load x RPM Factor" category="Evap/Purge" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="9" sizey="9" storageaddress="0x7302C">
+        <scaling expression="(x * 0.005 ) + 0" to_byte="(x - 0) / 0.005" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x72FE4">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x73008">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Load and engine-speed factor of the purge flow model.</description>
     </table>
-    <table name="Table 3D - 45 " storageaddress="0x0730FC">
-        <table type="X Axis" storageaddress="0x073080" name="Manifold relative pressure (inferred)" />
-        <table type="Y Axis" storageaddress="0x0730C0" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Purge Flow Target (Manifold Pressure x Load)" category="Evap/Purge" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="16" sizey="15" storageaddress="0x730FC">
+        <scaling expression="(x * 0.390625 ) + 0" to_byte="(x - 0) / 0.390625" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x73080">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x730C0">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purge flow target, vs manifold pressure and load.</description>
     </table>
     <table name="Table 3D - 46 " storageaddress="0x073524">
         <table type="X Axis" storageaddress="0x073500" />
@@ -26881,21 +27010,45 @@
         <table type="Y Axis" storageaddress="0x073664" />
         <description>Distinct raw/filtered/requested variants are not established.</description>
     </table>
-    <table name="Throttle Pedal to Throttle Plate Request - Gear 1/2" storageaddress="0x073A10">
-        <table type="X Axis" storageaddress="0x073974" />
-        <table type="Y Axis" storageaddress="0x0739C8" />
+    <table name="Throttle Pedal to Throttle Plate Request - Gear 1/2" category="Throttle Control" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="21" sizey="18" storageaddress="0x73A10">
+        <scaling expression="(x * 0.003052 ) + 0" to_byte="(x - 0) / 0.003052" format="0.00" />
+        <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x73974">
+            <scaling units="RPM" expression="x" to_byte="x" />
+        </table>
+        <table name="Throttle Pedal Position" type="Y Axis" storagetype="float" endian="big" storageaddress="0x739C8">
+            <scaling units="%" expression="x" to_byte="x" />
+        </table>
+        <description>Throttle plate request taken from accelerator pedal position, for first and second gear.</description>
     </table>
-    <table name="Throttle Pedal to Throttle Plate Request - Gear Neutral" storageaddress="0x073DA0">
-        <table type="X Axis" storageaddress="0x073D04" />
-        <table type="Y Axis" storageaddress="0x073D58" />
+    <table name="Throttle Pedal to Throttle Plate Request - Gear Neutral" category="Throttle Control" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="21" sizey="18" storageaddress="0x73DA0">
+        <scaling expression="(x * 0.003052 ) + 0" to_byte="(x - 0) / 0.003052" format="0.00" />
+        <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x73D04">
+            <scaling units="RPM" expression="x" to_byte="x" />
+        </table>
+        <table name="Throttle Pedal Position" type="Y Axis" storagetype="float" endian="big" storageaddress="0x73D58">
+            <scaling units="%" expression="x" to_byte="x" />
+        </table>
+        <description>Throttle plate request taken from accelerator pedal position, with the transmission in neutral.</description>
     </table>
-    <table name="Throttle Pedal to Throttle Plate Request - Gear 5/6" storageaddress="0x074130">
-        <table type="X Axis" storageaddress="0x074094" />
-        <table type="Y Axis" storageaddress="0x0740E8" />
+    <table name="Throttle Pedal to Throttle Plate Request - Gear 5/6" category="Throttle Control" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="21" sizey="18" storageaddress="0x74130">
+        <scaling expression="(x * 0.003052 ) + 0" to_byte="(x - 0) / 0.003052" format="0.00" />
+        <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x74094">
+            <scaling units="RPM" expression="x" to_byte="x" />
+        </table>
+        <table name="Throttle Pedal Position" type="Y Axis" storagetype="float" endian="big" storageaddress="0x740E8">
+            <scaling units="%" expression="x" to_byte="x" />
+        </table>
+        <description>Throttle plate request taken from accelerator pedal position, for fifth and sixth gear.</description>
     </table>
-    <table name="Throttle Pedal to Throttle Plate Request - Gear 3/4" storageaddress="0x0744C0">
-        <table type="X Axis" storageaddress="0x074424" />
-        <table type="Y Axis" storageaddress="0x074478" />
+    <table name="Throttle Pedal to Throttle Plate Request - Gear 3/4" category="Throttle Control" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="21" sizey="18" storageaddress="0x744C0">
+        <scaling expression="(x * 0.003052 ) + 0" to_byte="(x - 0) / 0.003052" format="0.00" />
+        <table name="Engine Speed" type="X Axis" storagetype="float" endian="big" storageaddress="0x74424">
+            <scaling units="RPM" expression="x" to_byte="x" />
+        </table>
+        <table name="Throttle Pedal Position" type="Y Axis" storagetype="float" endian="big" storageaddress="0x74478">
+            <scaling units="%" expression="x" to_byte="x" />
+        </table>
+        <description>Throttle plate request taken from accelerator pedal position, for third and fourth gear.</description>
     </table>
     <table name="Alternator Duty Base 3D (Alt Speed x Load)" category="Alternator Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="11" sizey="12" storageaddress="0x74CB0">
         <scaling expression="(x * 0.05 ) + 0" to_byte="(x - 0) / 0.05" format="0.00" />
@@ -27114,22 +27267,45 @@
         <table type="Y Axis" storageaddress="0x07AA60" name="Engine load (inferred)" />
         <description>Distinct raw/filtered/requested variants are not established.</description>
     </table>
-    <table name="Table 3D - 87 " storageaddress="0x07AE7C">
-        <table type="X Axis" storageaddress="0x07AE34" name="Engine load (inferred)" />
-        <table type="Y Axis" storageaddress="0x07AE58" name="Engine speed rpm (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="O2 Monitor Channel Threshold 0 (Load x RPM)" category="Emissions Monitor" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="9" sizey="9" storageaddress="0x7AE7C">
+        <scaling expression="(x * 0.000153 ) + 0" to_byte="(x - 0) / 0.000153" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7AE34">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7AE58">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Threshold of front oxygen sensor monitor channel 0, vs load and engine speed.</description>
     </table>
-    <table name="Table 3D - 88 " storageaddress="0x07AF68">
-        <table type="X Axis" storageaddress="0x07AF20" />
-        <table type="Y Axis" storageaddress="0x07AF44" />
+    <table name="O2 Monitor Channel Threshold 1 (Load x RPM)" category="Emissions Monitor" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="9" sizey="9" storageaddress="0x7AF68">
+        <scaling expression="(x * 0.000153 ) + 0" to_byte="(x - 0) / 0.000153" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7AF20">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7AF44">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Threshold of front oxygen sensor monitor channel 1, vs load and engine speed.</description>
     </table>
-    <table name="Table 3D - 89 " storageaddress="0x07B014">
-        <table type="X Axis" storageaddress="0x07B00C" />
-        <table type="Y Axis" storageaddress="0x07B010" />
+    <table name="O2 Monitor Channel Threshold 2" category="Emissions Monitor" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="1" sizey="1" storageaddress="0x7B014">
+        <scaling expression="(x * 0.000153 ) + -1" to_byte="(x - -1) / 0.000153" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7B00C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7B010">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Constant threshold of front oxygen sensor monitor channel 2.</description>
     </table>
-    <table name="Table 3D - 90 " storageaddress="0x07B020">
-        <table type="X Axis" storageaddress="0x07B018" />
-        <table type="Y Axis" storageaddress="0x07B01C" />
+    <table name="O2 Monitor Channel Threshold 3" category="Emissions Monitor" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="1" sizey="1" storageaddress="0x7B020">
+        <scaling expression="(x * 0.000153 ) + -1" to_byte="(x - -1) / 0.000153" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7B018">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7B01C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Constant threshold of front oxygen sensor monitor channel 3.</description>
     </table>
     <table name="Injection Angle" storageaddress="0x07B4F0">
         <table type="X Axis" storageaddress="0x07B488" name="Engine speed rpm (inferred)" />
@@ -27192,9 +27368,15 @@
         <table type="X Axis" storageaddress="0x070A7C" />
         <table type="Y Axis" storageaddress="0x070AA4" />
     </table>
-    <table name="Table 3D - 109 " storageaddress="0x0736D4" storagetype="uint16">
-        <table type="X Axis" storageaddress="0x0736A0" />
-        <table type="Y Axis" storageaddress="0x0736B8" />
+    <table name="Channel 7D Minimum Running Time (Coolant x Air)" category="Throttle Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="6" sizey="7" storageaddress="0x736D4">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x736A0">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x736B8">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Minimum time the engine must have been running before the channel 7D output is enabled, vs coolant and intake-air temperature.</description>
     </table>
     <table name="Table 3D - 110 " storageaddress="0x075980">
         <table type="X Axis" storageaddress="0x07591C" />
@@ -27204,25 +27386,55 @@
         <table type="X Axis" storageaddress="0x0770AC" />
         <table type="Y Axis" storageaddress="0x0770D0" />
     </table>
-    <table name="Table 3D - 112 " storageaddress="0x0771D4" storagetype="float">
-        <table type="X Axis" storageaddress="0x077198" />
-        <table type="Y Axis" storageaddress="0x0771C0" />
+    <table name="Cruise Set-Speed Ramp A (Speed x Band) (candidate)" category="Cruise Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="10" sizey="5" storageaddress="0x771D4">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x77198">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x771C0">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 3D - 113 " storageaddress="0x0772B8" storagetype="float">
-        <table type="X Axis" storageaddress="0x07729C" />
-        <table type="Y Axis" storageaddress="0x0772A4" />
+    <table name="Cruise Set-Speed Ramp B (Speed x Band) (candidate)" category="Cruise Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="2" sizey="5" storageaddress="0x772B8">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7729C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x772A4">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 3D - 114 " storageaddress="0x0772FC" storagetype="float">
-        <table type="X Axis" storageaddress="0x0772E0" />
-        <table type="Y Axis" storageaddress="0x0772E8" />
+    <table name="Cruise Set-Speed Ramp C (Speed x Band) (candidate)" category="Cruise Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="2" sizey="5" storageaddress="0x772FC">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x772E0">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x772E8">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 3D - 115 " storageaddress="0x07735C" storagetype="float">
-        <table type="X Axis" storageaddress="0x077324" />
-        <table type="Y Axis" storageaddress="0x077348" />
+    <table name="Cruise Set-Speed Ramp D (Speed x Band) (candidate)" category="Cruise Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="9" sizey="5" storageaddress="0x7735C">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x77324">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x77348">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 3D - 116 " storageaddress="0x077438" storagetype="float">
-        <table type="X Axis" storageaddress="0x077410" />
-        <table type="Y Axis" storageaddress="0x077424" />
+    <table name="Cruise Set-Speed Ramp E (Speed x Band) (candidate)" category="Cruise Control" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="5" sizey="5" storageaddress="0x77438">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x77410">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x77424">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Oil Metering By Load" storageaddress="0x078E74">
         <table type="X Axis" storageaddress="0x078DE4" />
@@ -27244,27 +27456,55 @@
         <table type="X Axis" storageaddress="0x07ACAC" />
         <table type="Y Axis" storageaddress="0x07ACD0" />
     </table>
-    <table name="Table 3D - 123 " storageaddress="0x07AD90" storagetype="uint16">
-        <table type="X Axis" storageaddress="0x07AD48" />
-        <table type="Y Axis" storageaddress="0x07AD6C" />
+    <table name="O2 Monitor Window Counter Reload (Load x RPM)" category="Emissions Monitor" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="9" sizey="9" storageaddress="0x7AD90">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7AD48">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7AD6C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Reloads the per-window counter of the front oxygen sensor monitor, vs load and engine speed.</description>
     </table>
-    <table name="Table 3D - 124 " storageaddress="0x07BD74">
-        <table type="X Axis" storageaddress="0x07BD2C" />
-        <table type="Y Axis" storageaddress="0x07BD50" />
+    <table name="Catalyst Monitor Load x RPM Window" category="Emissions Monitor" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="9" sizey="9" storageaddress="0x7BD74">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7BD2C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7BD50">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Load and engine-speed window in which the catalyst monitor runs.</description>
     </table>
-    <table name="Table 3D - 125 " storageaddress="0x07BE10" storagetype="float">
-        <table type="X Axis" storageaddress="0x07BDC8" name="Engine load (inferred)" />
-        <table type="Y Axis" storageaddress="0x07BDEC" name="Engine speed rpm (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Catalyst Monitor Rear/Front Scale (Load x RPM)" category="Emissions Monitor" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="9" sizey="9" storageaddress="0x7BE10">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7BDC8">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7BDEC">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Scales the rear against the front oxygen sensor signal in the catalyst monitor, vs load and engine speed.</description>
     </table>
-    <table name="Table 3D - 126 " storageaddress="0x07BFCC" storagetype="float">
-        <table type="X Axis" storageaddress="0x07BF60" name="Engine load (inferred)" />
-        <table type="Y Axis" storageaddress="0x07BF88" name="Engine speed rpm (inferred)" />
-        <description>Distinct raw/filtered/requested variants are not established.</description>
+    <table name="Misfire Sustained Window Count Scale (Load x RPM)" category="Misfire Detection" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="10" sizey="17" storageaddress="0x7BFCC">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7BF60">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7BF88">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Scales the sustained misfire window count, vs load and engine speed.</description>
     </table>
-    <table name="Table 3D - 127 " storageaddress="0x07C39C">
-        <table type="X Axis" storageaddress="0x07C354" />
-        <table type="Y Axis" storageaddress="0x07C37C" />
+    <table name="Misfire Count Floor (Load x RPM)" category="Misfire Detection" type="3D" storagetype="uint16" endian="big" expression="x" to_byte="x" sizex="10" sizey="8" storageaddress="0x7C39C">
+        <scaling expression="(x * 1 ) + 0" to_byte="(x - 0) / 1" format="0.00" />
+        <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x7C354">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7C37C">
+            <scaling expression="x" to_byte="x" />
+        </table>
+        <description>Lower count limit of the misfire evaluation, vs load and engine speed.</description>
     </table>
     <table name="Ignition Dwell Time " storageaddress="0x07CF58">
         <table type="X Axis" storageaddress="0x07CF10" />
@@ -27900,7 +28140,7 @@
         </table>
         <description>Unlabeled lookup table (no verified purpose).</description>
     </table>
-    <table name="Table 3D - 0x69a98 (unlabeled)" category="Unknown 3D" type="3D" storagetype="float" endian="big" sizex="13" sizey="7" storageaddress="0x706AC">
+    <table name="O2 Monitor Oscillation Limit A (MAF x RPM) (candidate)" category="Emissions Monitor" type="3D" storagetype="float" endian="big" sizex="13" sizey="7" storageaddress="0x706AC">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="X Axis" storagetype="float" endian="big" storageaddress="0x7065C">
             <scaling expression="x" to_byte="x" />
@@ -27908,9 +28148,9 @@
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x70690">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 3D - 0x69aac (unlabeled)" category="Unknown 3D" type="3D" storagetype="float" endian="big" sizex="13" sizey="7" storageaddress="0x707B4">
+    <table name="O2 Monitor Oscillation Limit B (MAF x RPM) (candidate)" category="Emissions Monitor" type="3D" storagetype="float" endian="big" sizex="13" sizey="7" storageaddress="0x707B4">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="X Axis" storagetype="float" endian="big" storageaddress="0x70764">
             <scaling expression="x" to_byte="x" />
@@ -27918,7 +28158,7 @@
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x70798">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Purpose not fully verified (candidate label).</description>
     </table>
     <table name="Table 2D - 0x69f6c (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x7226C">
         <scaling expression="(x * 50.0) + 0.0" to_byte="(x - 0.0) / 50.0" format="0.00" />
@@ -28004,28 +28244,28 @@
         </table>
         <description>Unlabeled lookup table (no verified purpose).</description>
     </table>
-    <table name="Table 2D - 0x6a5e0 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x74D74">
+    <table name="Misfire Threshold A Coolant Correction - Neutral" category="Misfire Detection" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x74D74">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x74D50">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Coolant-temperature correction applied to misfire threshold A with the transmission in neutral.</description>
     </table>
-    <table name="Table 2D - 0x6a5f4 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x74DA4">
+    <table name="Misfire Threshold A Coolant Correction - In Gear" category="Misfire Detection" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x74DA4">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x74D80">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Coolant-temperature correction applied to misfire threshold A with the transmission in gear.</description>
     </table>
-    <table name="Table 2D - 0x6a61c (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x74E04">
+    <table name="Misfire Threshold B Coolant Correction - In Gear" category="Misfire Detection" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x74E04">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x74DE0">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Coolant-temperature correction applied to misfire threshold B with the transmission in gear.</description>
     </table>
-    <table name="Table 3D - 0x6a630 (unlabeled)" category="Unknown 3D" type="3D" storagetype="float" endian="big" sizex="10" sizey="17" storageaddress="0x74E7C">
+    <table name="Misfire Threshold Base A (Load x RPM)" category="Misfire Detection" type="3D" storagetype="float" endian="big" sizex="10" sizey="17" storageaddress="0x74E7C">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="X Axis" storagetype="float" endian="big" storageaddress="0x74E10">
             <scaling expression="x" to_byte="x" />
@@ -28033,9 +28273,9 @@
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x74E38">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Base misfire detection threshold A, vs load and engine speed.</description>
     </table>
-    <table name="Table 3D - 0x6a644 (unlabeled)" category="Unknown 3D" type="3D" storagetype="float" endian="big" sizex="10" sizey="17" storageaddress="0x75190">
+    <table name="Misfire Threshold Base B (Load x RPM)" category="Misfire Detection" type="3D" storagetype="float" endian="big" sizex="10" sizey="17" storageaddress="0x75190">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="X Axis" storagetype="float" endian="big" storageaddress="0x75124">
             <scaling expression="x" to_byte="x" />
@@ -28043,7 +28283,7 @@
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7514C">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Base misfire detection threshold B, vs load and engine speed.</description>
     </table>
     <table name="Table 2D - 0x6a658 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x754C0">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
@@ -28066,12 +28306,12 @@
         </table>
         <description>Unlabeled lookup table (no verified purpose).</description>
     </table>
-    <table name="Table 2D - 0x6a6b8 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x75738">
+    <table name="Misfire Arm Load Floor (RPM)" category="Misfire Detection" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x75738">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x756F4">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Load below which a misfire event is not armed, vs engine speed.</description>
     </table>
     <table name="Injector Manifold Vacuum Multiplier B" category="Fuel Injection" type="2D" storagetype="uint16" endian="big" sizey="0" storageaddress="0x7781C">
         <scaling expression="(x * 9.999999747378752e-05) + 0.0" to_byte="(x - 0.0) / 9.999999747378752e-05" format="0.00" />
@@ -28094,12 +28334,12 @@
         </table>
         <description>Purpose not fully verified (candidate label).</description>
     </table>
-    <table name="Table 2D - 0x6aab0 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x77FA0">
+    <table name="Cranking Pulse Coolant Correction" category="Fuel Injection" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x77FA0">
         <scaling expression="(x * 0.004999999888241291) + 0.0" to_byte="(x - 0.0) / 0.004999999888241291" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x77F84">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Coolant-temperature correction factor of the cranking injection pulse width.</description>
     </table>
     <table name="Table 2D - 0x6aaec (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x78000">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
@@ -28108,19 +28348,19 @@
         </table>
         <description>Unlabeled lookup table (no verified purpose).</description>
     </table>
-    <table name="Table 2D - 0x6ab00 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x78020">
+    <table name="Flood Clear Factor (Throttle Position)" category="Fuel Injection" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x78020">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x78008">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Throttle-position factor that clears a flooded engine during cranking.</description>
     </table>
-    <table name="Table 2D - 0x6ab14 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x78050">
+    <table name="Cranking Pulse Barometric Correction" category="Fuel Injection" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x78050">
         <scaling expression="(x * 0.0078125) + 0.0" to_byte="(x - 0.0) / 0.0078125" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x78028">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Barometric-pressure correction factor of the cranking injection pulse width.</description>
     </table>
     <table name="Table 2D - 0x6ab28 (unlabeled)" category="Unknown 2D" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x78078">
         <scaling expression="x" to_byte="x" format="0.00" />
@@ -28129,12 +28369,12 @@
         </table>
         <description>Unlabeled lookup table (no verified purpose).</description>
     </table>
-    <table name="Table 2D - 0x6ab5c (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint16" endian="big" sizey="0" storageaddress="0x7814C">
+    <table name="Secondary Cranking Pulse Width" category="Fuel Injection" type="2D" storagetype="uint16" endian="big" sizey="0" storageaddress="0x7814C">
         <scaling expression="(x * 5.0) + 0.0" to_byte="(x - 0.0) / 5.0" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x78118">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Second cranking injection pulse width, vs coolant temperature.</description>
     </table>
     <table name="Table 2D - 0x6aba4 (unlabeled)" category="Unknown 2D" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x782C0">
         <scaling expression="x" to_byte="x" format="0.00" />
@@ -28378,33 +28618,33 @@
         </table>
         <description>Knock level map vs load and RPM (variant D).</description>
     </table>
-    <table name="Table 2D - 0x6b9c0 (unlabeled)" category="Unknown 2D" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C2D4">
+    <table name="Misfire 2000-Tick RPM Product" category="Misfire Detection" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C2D4">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7C278">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Reference count for the 2000-tick misfire evaluation, vs engine speed.</description>
     </table>
-    <table name="Table 2D - 0x6b9f4 (unlabeled)" category="Unknown 2D" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C46C">
+    <table name="Misfire RPM Threshold A" category="Misfire Detection" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C46C">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7C43C">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Engine speed limit A of the misfire evaluation, vs engine speed.</description>
     </table>
-    <table name="Table 2D - 0x6ba00 (unlabeled)" category="Unknown 2D" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C4CC">
+    <table name="Misfire RPM Threshold B" category="Misfire Detection" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C4CC">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7C49C">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Engine speed limit B of the misfire evaluation, vs engine speed.</description>
     </table>
-    <table name="Table 2D - 0x6ba24 (unlabeled)" category="Unknown 2D" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C620">
+    <table name="Misfire 400-Tick RPM Product" category="Misfire Detection" type="2D" storagetype="float" endian="big" sizey="0" storageaddress="0x7C620">
         <scaling expression="x" to_byte="x" format="0.00" />
         <table name="Unknown" type="Y Axis" storagetype="float" endian="big" storageaddress="0x7C5C4">
             <scaling expression="x" to_byte="x" />
         </table>
-        <description>Unlabeled lookup table (no verified purpose).</description>
+        <description>Reference count for the 400-tick misfire evaluation, vs engine speed.</description>
     </table>
     <table name="Table 2D - 0x6bb08 (unlabeled)" category="Unknown 2D" type="2D" storagetype="uint8" endian="big" sizey="0" storageaddress="0x7CB40">
         <scaling expression="(x * 0.009999999776482582) + 0.0" to_byte="(x - 0.0) / 0.009999999776482582" format="0.00" />

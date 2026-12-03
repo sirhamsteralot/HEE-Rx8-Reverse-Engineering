@@ -1,346 +1,619 @@
 {
- "file": "data\\definitions\\romraider\\rx8defs-merged-60E15120.xml",
+ "file": "data/definitions/romraider/rx8defs-merged-60E15120.xml",
  "rom_block": "60E15120",
  "pass": "Shared library for the defs relabel pass (2026-11-02).",
  "stats": {
-  "renamed": 47,
-  "regrouped": 47,
+  "renamed": 86,
+  "regrouped": 86,
   "annotated": 0,
   "added": 0,
-  "already_relabeled": 174,
-  "no_label": 366,
+  "already_relabeled": 205,
+  "no_label": 296,
   "block_tables": 975,
   "join_rate": 0.602,
   "preexisting_duplicate_names": []
  },
  "details": [
   {
-   "descriptor": "0x69244",
-   "old": "Table 2D - 10 ",
-   "new": "Idle Air Correction Select 1 (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x69630",
+   "old": "Ignition 4",
+   "new": "Rough Knock Correction Target (Coolant)",
+   "category": "Knock Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69258",
-   "old": "Table 2D - 11 ",
-   "new": "Idle Air Correction Select 2 (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a1b0",
+   "old": "Table 2D - 120 ",
+   "new": "Purge Flow Manifold Pressure Scale",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6926c",
-   "old": "Table 2D - 12 ",
-   "new": "Idle Air Correction Select 3 (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a608",
+   "old": "Table 2D - 156 ",
+   "new": "Misfire Threshold B Coolant Correction - Neutral",
+   "category": "Misfire Detection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69280",
-   "old": "Table 2D - 13 ",
-   "new": "Idle Air Correction Select 4 (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a680",
+   "old": "Table 2D - 157 ",
+   "new": "Misfire Load Floor (RPM)",
+   "category": "Misfire Detection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69294",
-   "old": "Table 2D - 14 ",
-   "new": "Idle Air Correction Select 5 (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a968",
+   "old": "Table 2D - 166 ",
+   "new": "Max Fueling Request - Intake Air Margin (Baro)",
+   "category": "Fuel Injection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x692a8",
-   "old": "Table 2D - 15 ",
-   "new": "Idle Air Correction Select 6 (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a97c",
+   "old": "Table 2D - 167 ",
+   "new": "Max Fueling Request - Battery Compensation A",
+   "category": "Fuel Injection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x692bc",
-   "old": "Table 2D - 16 ",
-   "new": "Idle Air Target Term (Target RPM)",
-   "category": "Idle Control",
+   "descriptor": "0x6a990",
+   "old": "Table 2D - 168 ",
+   "new": "Max Fueling Request - Battery Compensation B",
+   "category": "Fuel Injection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6935c",
-   "old": "Idle Target Filter Factor",
-   "new": "Idle Target Filter Factor (RPM Error)",
-   "category": "Idle Control",
+   "descriptor": "0x6b3f0",
+   "old": "Table 2D - 235 ",
+   "new": "EVAP Test Battery Compensation",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69370",
-   "old": "Idle Target - Base",
-   "new": "Idle Target RPM - Base (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6b4d0",
+   "old": "Table 2D - 245 ",
+   "new": "EVAP Leak Threshold - 0.02 Inch A (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69384",
-   "old": "Idle Target Minimum - Open Loop Conditonal",
-   "new": "Idle Target RPM - Open-Loop Ramp (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6b4e4",
+   "old": "Table 2D - 246 ",
+   "new": "EVAP Purge Phase Threshold - Pressure A (candidate)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x693c0",
-   "old": "Idle Target E",
-   "new": "Idle Target RPM - Cranking (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6b4f8",
+   "old": "Table 2D - 247 ",
+   "new": "EVAP Purge Phase Threshold - Fuel Level A (candidate)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x693d4",
-   "old": "Idle Target F",
-   "new": "Idle Target RPM - Variant F (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6b50c",
+   "old": "Table 2D - 248 ",
+   "new": "EVAP Purge Phase Threshold - Fuel Level B (candidate)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x693e8",
-   "old": "Idle Target G",
-   "new": "Idle Target RPM - Variant G (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6977c",
+   "old": "CLT Sensor Scaling",
+   "new": "CLT Sensor Scaling",
+   "category": "Sensors",
    "action": "renamed"
   },
   {
-   "descriptor": "0x693fc",
-   "old": "Idle Target H",
-   "new": "Idle Target RPM - Variant H (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x697f8",
+   "old": "Table 2D - 299 Check DataType",
+   "new": "O2 Monitor AFR Filter Factor A (MAF)",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69410",
-   "old": "Idle Target - Vehicle Moving - Automatic Transmission Related 1",
-   "new": "Idle Target RPM - Vehicle Moving AT (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x69804",
+   "old": "Table 2D - 300 Check DataType",
+   "new": "O2 Monitor AFR Filter Factor B (MAF)",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69440",
-   "old": "Table 2D - 34 ",
-   "new": "Idle Air Feedback Clamp Min (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x69824",
+   "old": "IAT Sensor Scaling",
+   "new": "IAT Sensor Scaling",
+   "category": "Sensors",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69454",
-   "old": "Table 2D - 35 ",
-   "new": "Idle Air Feedback Clamp Max (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a694",
+   "old": "Table 2D - 332 Check DataType",
+   "new": "Misfire RPM Cell Index",
+   "category": "Misfire Detection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6947c",
-   "old": "Table 2D - 37 ",
-   "new": "Idle Air Feedback Correction A (RPM Error)",
-   "category": "Idle Control",
+   "descriptor": "0x6a6a0",
+   "old": "Table 2D - 333 Check DataType",
+   "new": "Misfire Cell RPM Breakpoints",
+   "category": "Misfire Detection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69490",
-   "old": "Table 2D - 38 ",
-   "new": "Idle Air Feedback Correction B (RPM Error)",
-   "category": "Idle Control",
+   "descriptor": "0x6a6cc",
+   "old": "Table 2D - 334 Check DataType",
+   "new": "Post-Start Blanking Count (Coolant)",
+   "category": "Fuel Injection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x694a4",
-   "old": "Table 2D - 39 ",
-   "new": "Idle Air Cranking Correction (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6b4b0",
+   "old": "Table 2D - 368 Check DataType",
+   "new": "EVAP Leak Test Duration (Fuel Level)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x694b8",
-   "old": "Table 2D - 40 ",
-   "new": "Idle Air Feedback Correction C (RPM Error)",
-   "category": "Idle Control",
+   "descriptor": "0x6b520",
+   "old": "Table 2D - 369 Check DataType",
+   "new": "EVAP Leak Threshold - 0.02 Inch B (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x694cc",
-   "old": "Table 2D - 41 ",
-   "new": "Idle A/C Request Term",
-   "category": "Idle Control",
+   "descriptor": "0x6b52c",
+   "old": "Table 2D - 370 Check DataType",
+   "new": "EVAP Leak Threshold - 0.02 Inch C (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69530",
-   "old": "Table 2D - 46 ",
-   "new": "Idle A/C Load (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6b5c0",
+   "old": "Table 2D - 374 Check DataType",
+   "new": "EVAP Leak Threshold - 0.02 Inch D (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69768",
-   "old": "Off Throttle Fuel Cut - Fuel Resume - In Neutral Threshold7 ",
-   "new": "Fuel Cut Resume Threshold (Knock)",
-   "category": "Idle Control",
+   "descriptor": "0x6b96c",
+   "old": "Table 2D - 378 Check DataType",
+   "new": "Catalyst Monitor Window Floor",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a100",
-   "old": "Table 2D - 114 ",
-   "new": "Idle Air MAF Term A",
-   "category": "Idle Control",
+   "descriptor": "0x6b978",
+   "old": "Table 2D - 379 Check DataType",
+   "new": "Catalyst Monitor Ratio Threshold",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a114",
-   "old": "Table 2D - 115 ",
-   "new": "Idle Air MAF Term B",
-   "category": "Idle Control",
+   "descriptor": "0x6ba0c",
+   "old": "Load Limit A",
+   "new": "Misfire Load Limit A",
+   "category": "Misfire Detection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a128",
-   "old": "Table 2D - 116 ",
-   "new": "Idle Air MAF Term C",
-   "category": "Idle Control",
+   "descriptor": "0x6ba18",
+   "old": "Load Limit B",
+   "new": "Misfire Load Limit B",
+   "category": "Misfire Detection",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a13c",
-   "old": "Table 2D - 117 ",
-   "new": "Idle Air Aux Compensation",
-   "category": "Idle Control",
+   "descriptor": "0x6bac8",
+   "old": "Table 2D - 388 Check DataType",
+   "new": "Post-Cat Trim Threshold A (Enabled Time) (candidate)",
+   "category": "Rear O2 Correction",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a150",
-   "old": "DSC Mode C - Max Throttle Plate Opening Allowed",
-   "new": "DSC Mode C - Max Throttle Plate Opening (RPM)",
+   "descriptor": "0x6bad4",
+   "old": "Table 2D - 389 Check DataType",
+   "new": "Post-Cat Trim Threshold B (Enabled Time) (candidate)",
+   "category": "Rear O2 Correction",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bbe0",
+   "old": "Table 2D - 391 Check DataType",
+   "new": "Cruise Speed Limit A (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bbec",
+   "old": "Table 2D - 392 Check DataType",
+   "new": "Cruise Speed Limit B (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bbf8",
+   "old": "Table 2D - 393 Check DataType",
+   "new": "Cruise Speed Limit C (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc04",
+   "old": "Table 2D - 394 Check DataType",
+   "new": "Cruise Speed Limit D (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc10",
+   "old": "Table 2D - 395 Check DataType",
+   "new": "Cruise Speed Limit E (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc1c",
+   "old": "Table 2D - 396 Check DataType",
+   "new": "Cruise Speed Limit F (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc28",
+   "old": "Table 2D - 397 Check DataType",
+   "new": "Cruise Speed Limit G (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc34",
+   "old": "Table 2D - 398 Check DataType",
+   "new": "Cruise Speed Limit H (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc40",
+   "old": "Table 2D - 399 Check DataType",
+   "new": "Cruise Switch Offset A (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc4c",
+   "old": "Table 2D - 400 Check DataType",
+   "new": "Cruise Switch Offset B (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc58",
+   "old": "Table 2D - 401 Check DataType",
+   "new": "Cruise Switch Offset C (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc64",
+   "old": "Table 2D - 402 Check DataType",
+   "new": "Cruise Switch Offset D (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6bc70",
+   "old": "Table 2D - 403 Check DataType",
+   "new": "Cruise Switch Offset E (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x68fe0",
+   "old": "Table 3D - 2 ",
+   "new": "Limiter Warm-Up Coolant Margin A (candidate)",
+   "category": "Limiters",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x68ffc",
+   "old": "Table 3D - 3 ",
+   "new": "Limiter Warm-Up Coolant Margin B (candidate)",
+   "category": "Limiters",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6974c",
+   "old": "Ignition 17",
+   "new": "Rough Knock Correction Target - Single Point",
+   "category": "Knock Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x69ac0",
+   "old": "Table 3D - 31 ",
+   "new": "O2 Monitor Oscillation Limit C (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x69adc",
+   "old": "Table 3D - 32 ",
+   "new": "O2 Monitor Oscillation Limit D (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a164",
+   "old": "Trans Requested Torque To Throttle Plate Position Position",
+   "new": "Trans Requested Torque To Throttle Plate Position",
+   "category": "Throttle Control",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a180",
+   "old": "Throttle Position To Torque",
+   "new": "Throttle Position To Torque",
    "category": "Torque Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a218",
-   "old": "Table 2D - 121 ",
-   "new": "Idle Air Output Base (Air Demand)",
-   "category": "Idle Control",
+   "descriptor": "0x6a1e0",
+   "old": "Table 3D - 44 ",
+   "new": "Purge Flow Load x RPM Factor",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a22c",
-   "old": "Table 2D - 122 ",
-   "new": "Idle Air Output Clamp Min (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a1fc",
+   "old": "Table 3D - 45 ",
+   "new": "Purge Flow Target (Manifold Pressure x Load)",
+   "category": "Evap/Purge",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a240",
-   "old": "Table 2D - 123 ",
-   "new": "Idle Air Output Clamp Max (Coolant)",
-   "category": "Idle Control",
+   "descriptor": "0x6a458",
+   "old": "Throttle Pedal to Throttle Plate Request - Gear 1/2",
+   "new": "Throttle Pedal to Throttle Plate Request - Gear 1/2",
+   "category": "Throttle Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a524",
-   "old": "Battery Temperature Model - Decay Amount",
-   "new": "Battery Temp Model - Speed Decay",
-   "category": "Alternator Control",
+   "descriptor": "0x6a474",
+   "old": "Throttle Pedal to Throttle Plate Request - Gear Neutral",
+   "new": "Throttle Pedal to Throttle Plate Request - Gear Neutral",
+   "category": "Throttle Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a54c",
-   "old": "Alternator Duty Cycle Max",
-   "new": "Alternator Field Drive Target vs Alt Speed",
-   "category": "Alternator Control",
+   "descriptor": "0x6a490",
+   "old": "Throttle Pedal to Throttle Plate Request - Gear 5/6",
+   "new": "Throttle Pedal to Throttle Plate Request - Gear 5/6",
+   "category": "Throttle Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a560",
-   "old": "Alternator Diagnostic Voltage Delta to DC",
-   "new": "Alternator Duty To Percent Scale",
-   "category": "Alternator Control",
+   "descriptor": "0x6a4ac",
+   "old": "Throttle Pedal to Throttle Plate Request - Gear 3/4",
+   "new": "Throttle Pedal to Throttle Plate Request - Gear 3/4",
+   "category": "Throttle Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a59c",
-   "old": "Table 2D - 154 ",
-   "new": "Charging Voltage Target - Alt Mode",
-   "category": "Alternator Control",
+   "descriptor": "0x6b680",
+   "old": "Table 3D - 87 ",
+   "new": "O2 Monitor Channel Threshold 0 (Load x RPM)",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a5b0",
-   "old": "Table 2D - 155 ",
-   "new": "Charging Voltage Target vs Battery Temp",
-   "category": "Alternator Control",
+   "descriptor": "0x6b69c",
+   "old": "Table 3D - 88 ",
+   "new": "O2 Monitor Channel Threshold 1 (Load x RPM)",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a790",
-   "old": "Alternator Max Torque",
-   "new": "Alternator Drag Torque vs Alt Speed (candidate)",
-   "category": "Alternator Control",
+   "descriptor": "0x6b6b8",
+   "old": "Table 3D - 89 ",
+   "new": "O2 Monitor Channel Threshold 2",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a830",
-   "old": "Table 2D - 163 ",
-   "new": "Idle Air IAT Compensation",
-   "category": "Idle Control",
+   "descriptor": "0x6b6d4",
+   "old": "Table 3D - 90 ",
+   "new": "O2 Monitor Channel Threshold 3",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6af18",
-   "old": "Table 2D - 204 ",
-   "new": "Idle Ratio Calc C (candidate)",
-   "category": "Idle Control",
+   "descriptor": "0x6a340",
+   "old": "Table 3D - 109 ",
+   "new": "Channel 7D Minimum Running Time (Coolant x Air)",
+   "category": "Throttle Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6af40",
-   "old": "Table 2D - 206 ",
-   "new": "Idle Ratio Calc D (candidate)",
-   "category": "Idle Control",
+   "descriptor": "0x6a8d0",
+   "old": "Table 3D - 112 ",
+   "new": "Cruise Set-Speed Ramp A (Speed x Band) (candidate)",
+   "category": "Cruise Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6b318",
-   "old": "Table 2D - 228 ",
-   "new": "Idle Ratio Calc A (candidate)",
-   "category": "Idle Control",
+   "descriptor": "0x6a8e4",
+   "old": "Table 3D - 113 ",
+   "new": "Cruise Set-Speed Ramp B (Speed x Band) (candidate)",
+   "category": "Cruise Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6b32c",
-   "old": "Table 2D - 229 ",
-   "new": "Idle Ratio Calc B (candidate)",
-   "category": "Idle Control",
+   "descriptor": "0x6a8f8",
+   "old": "Table 3D - 114 ",
+   "new": "Cruise Set-Speed Ramp C (Speed x Band) (candidate)",
+   "category": "Cruise Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69424",
-   "old": "Table 3D - 12 ",
-   "new": "Idle Trim Ramp Floor 3D (Coolant x Baro)",
-   "category": "Idle Control",
+   "descriptor": "0x6a90c",
+   "old": "Table 3D - 115 ",
+   "new": "Cruise Set-Speed Ramp D (Speed x Band) (candidate)",
+   "category": "Cruise Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x69544",
-   "old": "Table 3D - 13 ",
-   "new": "Idle A/C Load 3D (Coolant x Catalyst)",
-   "category": "Idle Control",
+   "descriptor": "0x6a920",
+   "old": "Table 3D - 116 ",
+   "new": "Cruise Set-Speed Ramp E (Speed x Band) (candidate)",
+   "category": "Cruise Control",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a5c4",
-   "old": "Alternator Voltage Delta - Diagnostic Request",
-   "new": "Alternator Duty Base 3D (Alt Speed x Load)",
-   "category": "Alternator Control",
+   "descriptor": "0x6b66c",
+   "old": "Table 3D - 123 ",
+   "new": "O2 Monitor Window Counter Reload (Load x RPM)",
+   "category": "Emissions Monitor",
    "action": "renamed"
   },
   {
-   "descriptor": "0x6a814",
-   "old": "Table 3D - 63 ",
-   "new": "Idle Air Baro Compensation 3D",
-   "category": "Idle Control",
+   "descriptor": "0x6b984",
+   "old": "Table 3D - 124 ",
+   "new": "Catalyst Monitor Load x RPM Window",
+   "category": "Emissions Monitor",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6b998",
+   "old": "Table 3D - 125 ",
+   "new": "Catalyst Monitor Rear/Front Scale (Load x RPM)",
+   "category": "Emissions Monitor",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6b9ac",
+   "old": "Table 3D - 126 ",
+   "new": "Misfire Sustained Window Count Scale (Load x RPM)",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6b9e0",
+   "old": "Table 3D - 127 ",
+   "new": "Misfire Count Floor (Load x RPM)",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x69a98",
+   "old": "Table 3D - 0x69a98 (unlabeled)",
+   "new": "O2 Monitor Oscillation Limit A (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x69aac",
+   "old": "Table 3D - 0x69aac (unlabeled)",
+   "new": "O2 Monitor Oscillation Limit B (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a5e0",
+   "old": "Table 2D - 0x6a5e0 (unlabeled)",
+   "new": "Misfire Threshold A Coolant Correction - Neutral",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a5f4",
+   "old": "Table 2D - 0x6a5f4 (unlabeled)",
+   "new": "Misfire Threshold A Coolant Correction - In Gear",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a61c",
+   "old": "Table 2D - 0x6a61c (unlabeled)",
+   "new": "Misfire Threshold B Coolant Correction - In Gear",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a630",
+   "old": "Table 3D - 0x6a630 (unlabeled)",
+   "new": "Misfire Threshold Base A (Load x RPM)",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a644",
+   "old": "Table 3D - 0x6a644 (unlabeled)",
+   "new": "Misfire Threshold Base B (Load x RPM)",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6a6b8",
+   "old": "Table 2D - 0x6a6b8 (unlabeled)",
+   "new": "Misfire Arm Load Floor (RPM)",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6aab0",
+   "old": "Table 2D - 0x6aab0 (unlabeled)",
+   "new": "Cranking Pulse Coolant Correction",
+   "category": "Fuel Injection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6ab00",
+   "old": "Table 2D - 0x6ab00 (unlabeled)",
+   "new": "Flood Clear Factor (Throttle Position)",
+   "category": "Fuel Injection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6ab14",
+   "old": "Table 2D - 0x6ab14 (unlabeled)",
+   "new": "Cranking Pulse Barometric Correction",
+   "category": "Fuel Injection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6ab5c",
+   "old": "Table 2D - 0x6ab5c (unlabeled)",
+   "new": "Secondary Cranking Pulse Width",
+   "category": "Fuel Injection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6b9c0",
+   "old": "Table 2D - 0x6b9c0 (unlabeled)",
+   "new": "Misfire 2000-Tick RPM Product",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6b9f4",
+   "old": "Table 2D - 0x6b9f4 (unlabeled)",
+   "new": "Misfire RPM Threshold A",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6ba00",
+   "old": "Table 2D - 0x6ba00 (unlabeled)",
+   "new": "Misfire RPM Threshold B",
+   "category": "Misfire Detection",
+   "action": "renamed"
+  },
+  {
+   "descriptor": "0x6ba24",
+   "old": "Table 2D - 0x6ba24 (unlabeled)",
+   "new": "Misfire 400-Tick RPM Product",
+   "category": "Misfire Detection",
    "action": "renamed"
   }
  ]

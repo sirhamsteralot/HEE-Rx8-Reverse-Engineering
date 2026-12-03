@@ -245,16 +245,19 @@ def audit_defs(new_root, pin, rename_map):
             up = nb.get(blk.lower())
             if up is None:
                 continue
+            # address keys are compared numerically: our relabel pass writes
+            # unpadded addresses (0x709C4) while the upstream snapshot pads
+            # (0x0709c4), and the alias would silently vanish on a string match
             up_by_addr = defaultdict(list)
             for t in up.findall("table"):
-                sa = (t.get("storageaddress") or "").lower()
+                sa = (t.get("storageaddress") or "").strip()
                 if sa:
-                    up_by_addr[sa].append(t.get("name"))
+                    up_by_addr[int(sa, 16)].append(t.get("name"))
             for t in rom.findall("table"):
                 sa = (t.get("storageaddress") or "").lower()
                 name = t.get("name")
-                if sa and sa in up_by_addr:
-                    for up_name in sorted(set(up_by_addr[sa])):
+                if sa and int(sa, 16) in up_by_addr:
+                    for up_name in sorted(set(up_by_addr[int(sa, 16)])):
                         if up_name in rename_targets and up_name != name:
                             aliases.append({
                                 "pin": pin, "file": rel,

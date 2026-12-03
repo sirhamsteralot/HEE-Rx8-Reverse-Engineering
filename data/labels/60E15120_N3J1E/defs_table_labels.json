@@ -1594,13 +1594,873 @@
    "source": "docs/investigations/60E15120_N3J1E/dsc_can_arbitration_report.md §2/§4; reverse-engineered/decompiled/60E15120_N3J1E/functions/000218c4_ref_throttlePlateControl_Related.c",
    "confidence": "high",
    "alias": null
+  },
+  "0x6a164": {
+   "name": "Trans Requested Torque To Throttle Plate Position",
+   "category": "Throttle Control",
+   "note": "3D 26x19 u16, x torque 0-250 @0x7279c, y rpm 500-9000 @0x72804, data 0x72850; 0x21970 stores the plate request to 0xffffb2e4, 0x218c4 the DSC-clamped value to 0xffffb2b8.",
+   "desc": "Throttle plate position used to deliver the torque requested by the transmission, vs requested torque and engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/throttle_dbw_control_report.md §2.6/§4; reviews/throttle_dbw/rawbin_reverify_log.txt",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a180": {
+   "name": "Throttle Position To Torque",
+   "category": "Torque Control",
+   "note": "3D 14x20 u16, x plate 0-84 @0x72c2c, y rpm 0-9000 @0x72c64, data 0x72cb4; read by 0x21970/0x21a80.",
+   "desc": "Torque produced at a given throttle plate position, vs plate position and engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/throttle_dbw_control_report.md §2.6/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a458": {
+   "name": "Throttle Pedal to Throttle Plate Request - Gear 1/2",
+   "category": "Throttle Control",
+   "note": "3D 21x18 u16, x rpm 0-9000 @0x73974, y pedal 0-100 @0x739c8, data 0x73a10; taken by throttle_pedal_to_plate_request_map 0x228dc, which selects it through the descriptor pool 0x229dc-0x229e8 (gear flags 0xffffb2cc/b2cd/b2ce).",
+   "desc": "Throttle plate request taken from accelerator pedal position, for first and second gear.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/throttle_dbw_control_report.md §2.7/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a474": {
+   "name": "Throttle Pedal to Throttle Plate Request - Gear Neutral",
+   "category": "Throttle Control",
+   "note": "3D 21x18 u16, x rpm @0x73d04, y pedal @0x73d58, data 0x73da0; neutral branch (pool entry 0x229e0) of throttle_pedal_to_plate_request_map 0x228dc.",
+   "desc": "Throttle plate request taken from accelerator pedal position, with the transmission in neutral.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/throttle_dbw_control_report.md §2.7/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a490": {
+   "name": "Throttle Pedal to Throttle Plate Request - Gear 5/6",
+   "category": "Throttle Control",
+   "note": "3D 21x18 u16, x rpm @0x74094, y pedal @0x740e8, data 0x74130; fifth/sixth gear branch (pool entry 0x229e4) of 0x228dc.",
+   "desc": "Throttle plate request taken from accelerator pedal position, for fifth and sixth gear.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/throttle_dbw_control_report.md §2.7/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a4ac": {
+   "name": "Throttle Pedal to Throttle Plate Request - Gear 3/4",
+   "category": "Throttle Control",
+   "note": "3D 21x18 u16, x rpm @0x74424, y pedal @0x74478, data 0x744c0; third/fourth gear branch and all-zero-flag fall-through (pool entry 0x229e8) of 0x228dc, result clamped to [0, 84.0] by 0x7372c.",
+   "desc": "Throttle plate request taken from accelerator pedal position, for third and fourth gear.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/throttle_dbw_control_report.md §2.7/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a340": {
+   "name": "Channel 7D Minimum Running Time (Coolant x Air)",
+   "category": "Throttle Control",
+   "note": "3D 6x7 float, x 0-100 @0x736a0, y -40..20 C @0x736b8, data 0x736d4; u16 result in 0xffffb386 compared against running timer 0xffffa424 in 0x22574 (ch7d_pwm_enable_condition).",
+   "desc": "Minimum time the engine must have been running before the channel 7D output is enabled, vs coolant and intake-air temperature.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/throttle_dbw_control_report.md §2.8/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a630": {
+   "name": "Misfire Threshold Base A (Load x RPM)",
+   "category": "Misfire Detection",
+   "note": "3D 10x17 float, x load @0x74e10, y rpm @0x74e38, data 0x74e7c (3.75-45.86); primary threshold base of 0x2853c, multiplied by the coolant correction.",
+   "desc": "Base misfire detection threshold A, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a644": {
+   "name": "Misfire Threshold Base B (Load x RPM)",
+   "category": "Misfire Detection",
+   "note": "3D 10x17 float, x load @0x75124, y rpm @0x7514c, data 0x75190 (6-125); secondary threshold base of 0x28648.",
+   "desc": "Base misfire detection threshold B, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a5e0": {
+   "name": "Misfire Threshold A Coolant Correction - Neutral",
+   "category": "Misfire Detection",
+   "note": "9 u8, coolant axis @0x74d50, data 0x74d74 (128 = x1.0); neutral branch of the coolant correction in 0x2853c.",
+   "desc": "Coolant-temperature correction applied to misfire threshold A with the transmission in neutral.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a5f4": {
+   "name": "Misfire Threshold A Coolant Correction - In Gear",
+   "category": "Misfire Detection",
+   "note": "9 u8, coolant axis @0x74d80, data 0x74da4; in-gear branch of the coolant correction in 0x2853c.",
+   "desc": "Coolant-temperature correction applied to misfire threshold A with the transmission in gear.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a608": {
+   "name": "Misfire Threshold B Coolant Correction - Neutral",
+   "category": "Misfire Detection",
+   "note": "9 u8, coolant axis @0x74db0, data 0x74dd4; neutral branch of the coolant correction in 0x28648.",
+   "desc": "Coolant-temperature correction applied to misfire threshold B with the transmission in neutral.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a61c": {
+   "name": "Misfire Threshold B Coolant Correction - In Gear",
+   "category": "Misfire Detection",
+   "note": "9 u8, coolant axis @0x74de0, data 0x74e04; in-gear branch of the coolant correction in 0x28648.",
+   "desc": "Coolant-temperature correction applied to misfire threshold B with the transmission in gear.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a680": {
+   "name": "Misfire Load Floor (RPM)",
+   "category": "Misfire Detection",
+   "note": "18 u8, rpm axis 1000-9000 @0x75530, data 0x75578 (raw 20-71); load floor 0xffffb698 from 0x26d5c.",
+   "desc": "Load below which the misfire monitor does not run, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a6b8": {
+   "name": "Misfire Arm Load Floor (RPM)",
+   "category": "Misfire Detection",
+   "note": "17 u8, rpm axis 700-8500 @0x756f4, data 0x75738; arm load floor 0xffffba28 in 0x27fb4.",
+   "desc": "Load below which a misfire event is not armed, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a694": {
+   "name": "Misfire RPM Cell Index",
+   "category": "Misfire Detection",
+   "note": "17 cells, rpm axis @0x755dc (0, 1125 ... 8750), data 0x75620 = u16 identity 0..16; the descriptor declares float32 but 0x2711a reads the cells with rx8_lookup_2d_raw_u16.",
+   "desc": "Maps engine speed to the misfire cell index used by the learned correction table.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1; eeprom_content_map_report.md §4 (cell-index function)",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a6a0": {
+   "name": "Misfire Cell RPM Breakpoints",
+   "category": "Misfire Detection",
+   "note": "17 float, cell axis 0..16 @0x75644, data 0x75688 = 750-9000 rpm breakpoints; read by 0x271b0/0x28198.",
+   "desc": "Engine speed at each misfire cell boundary.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b9ac": {
+   "name": "Misfire Sustained Window Count Scale (Load x RPM)",
+   "category": "Misfire Detection",
+   "note": "3D 10x17 float, x load @0x7bf60, y rpm @0x7bf88, data 0x7bfcc (5-79.7); cb64 in 0x4441e.",
+   "desc": "Scales the sustained misfire window count, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b9c0": {
+   "name": "Misfire 2000-Tick RPM Product",
+   "category": "Misfire Detection",
+   "note": "23 float, rpm axis 400-9200 @0x7c278, data 0x7c2d4; raw-u16 product used by misfire_dtc_evaluate 0x445ba.",
+   "desc": "Reference count for the 2000-tick misfire evaluation, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b9e0": {
+   "name": "Misfire Count Floor (Load x RPM)",
+   "category": "Misfire Detection",
+   "note": "3D 10x8 float, x load @0x7c354, y rpm @0x7c37c, data 0x7c39c; cb84 = minimum over the window in 0x4499c.",
+   "desc": "Lower count limit of the misfire evaluation, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b9f4": {
+   "name": "Misfire RPM Threshold A",
+   "category": "Misfire Detection",
+   "note": "12 float, rpm axis 780-8500 @0x7c43c, data 0x7c46c; 0xffffcb8c in 0x44a78.",
+   "desc": "Engine speed limit A of the misfire evaluation, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6ba00": {
+   "name": "Misfire RPM Threshold B",
+   "category": "Misfire Detection",
+   "note": "12 float, rpm axis @0x7c49c, data 0x7c4cc; 0xffffcb90 in 0x44a78.",
+   "desc": "Engine speed limit B of the misfire evaluation, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6ba0c": {
+   "name": "Misfire Load Limit A",
+   "category": "Misfire Detection",
+   "note": "12 float, rpm axis @0x7c4fc, data 0x7c52c (0.3-0.75 load); 0xffffcb94 in 0x44a9e.",
+   "desc": "Load limit A of the misfire evaluation, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6ba18": {
+   "name": "Misfire Load Limit B",
+   "category": "Misfire Detection",
+   "note": "12 float, rpm axis @0x7c55c, data 0x7c58c (0.6-0.95 load); 0xffffcb98 in 0x44a9e.",
+   "desc": "Load limit B of the misfire evaluation, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6ba24": {
+   "name": "Misfire 400-Tick RPM Product",
+   "category": "Misfire Detection",
+   "note": "23 float, rpm axis 400-9200 @0x7c5c4, data 0x7c620; raw-u16 product of misfire_dtc_evaluate_400 0x44b46, x 0.5.",
+   "desc": "Reference count for the 400-tick misfire evaluation, vs engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/misfire_detection_report.md §2/§4.1",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b978": {
+   "name": "Catalyst Monitor Ratio Threshold",
+   "category": "Emissions Monitor",
+   "note": "5 float, ratio axis 0.1-0.3 @0x7bd04, data 0x7bd18 (all 1.0); decision threshold of catalyst_efficiency_evaluate 0x43e64.",
+   "desc": "Ratio threshold of the catalyst monitor, vs the rear/front oxygen sensor ratio.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b998": {
+   "name": "Catalyst Monitor Rear/Front Scale (Load x RPM)",
+   "category": "Emissions Monitor",
+   "note": "3D 9x9 float, x load @0x7bdc8, y rpm @0x7bdec, data 0x7be10 (all 24.0); rear/front ratio scale of catalyst_efficiency_evaluate 0x43e64.",
+   "desc": "Scales the rear against the front oxygen sensor signal in the catalyst monitor, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b96c": {
+   "name": "Catalyst Monitor Window Floor",
+   "category": "Emissions Monitor",
+   "note": "7 float, axis @0x7bccc, data 0x7bce8 (all 0.0); window floor of catalyst_efficiency_evaluate 0x43e64.",
+   "desc": "Lower limit of the catalyst monitor window.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b984": {
+   "name": "Catalyst Monitor Load x RPM Window",
+   "category": "Emissions Monitor",
+   "note": "3D 9x9, x load @0x7bd2c, y rpm @0x7bd50, data 0x7bd74 (36 of 81 bytes = 0x80, the 6x6 mid block); the descriptor declares float32 but catalyst_monitor_enable_calc 0x43c08 tests the bytes >= 128.",
+   "desc": "Load and engine-speed window in which the catalyst monitor runs.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a1fc": {
+   "name": "Purge Flow Target (Manifold Pressure x Load)",
+   "category": "Evap/Purge",
+   "note": "3D 16x15 u16, x manifold pressure 0-75 @0x73080, y 0-0.7 @0x730c0, data 0x730fc; target 0xffffb31c in 0x21c14.",
+   "desc": "Purge flow target, vs manifold pressure and load.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a1b0": {
+   "name": "Purge Flow Manifold Pressure Scale",
+   "category": "Evap/Purge",
+   "note": "16 u16, manifold-pressure axis 0-75 @0x72f3c, data 0x72f7c; 2-D term of the purge flow model in 0x21efc.",
+   "desc": "Manifold-pressure term of the purge flow model.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a1e0": {
+   "name": "Purge Flow Load x RPM Factor",
+   "category": "Evap/Purge",
+   "note": "3D 9x9 u8, x @0x72fe4, y 600-2200 rpm @0x73008, data 0x7302c; load x rpm term of the purge flow model in 0x21efc.",
+   "desc": "Load and engine-speed factor of the purge flow model.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b3f0": {
+   "name": "EVAP Test Battery Compensation",
+   "category": "Evap/Purge",
+   "note": "8 u16, battery-voltage axis 10.6-15.0 @0x7d688, data 0x7d6a8; battery compensation integrated by 0x4f444.",
+   "desc": "Battery-voltage compensation applied to the fuel-tank pressure sensor.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b4b0": {
+   "name": "EVAP Leak Test Duration (Fuel Level)",
+   "category": "Evap/Purge",
+   "note": "9 float, fuel-level axis 10-90 % @0x7d8e8, data 0x7d90c; test duration compared against elapsed time in 0x50018.",
+   "desc": "Duration of the EVAP leak test, vs fuel level.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b4d0": {
+   "name": "EVAP Leak Threshold - 0.02 Inch A (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
+   "note": "9 u8, fuel-level axis @0x7d988, data 0x7d9ac; one of the four threshold tables read by evap_p0456_evaluate 0x5104a (with 0x6b5c0/0x6b520/0x6b52c); which of the four holds the pass/fail threshold is not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6b4e4": {
+   "name": "EVAP Purge Phase Threshold - Pressure A (candidate)",
+   "category": "Evap/Purge",
+   "note": "16 u16, pressure axis 0.002-0.011 @0x7d9b8, data 0x7d9f8; prepared by evap_purge_threshold_calc 0x50b58 for the purge phase (with 0x6b4f8/0x6b50c); individual roles not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6b4f8": {
+   "name": "EVAP Purge Phase Threshold - Fuel Level A (candidate)",
+   "category": "Evap/Purge",
+   "note": "9 u16, fuel-level axis @0x7da18, data 0x7da3c; purge-phase threshold table of 0x50b58.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6b50c": {
+   "name": "EVAP Purge Phase Threshold - Fuel Level B (candidate)",
+   "category": "Evap/Purge",
+   "note": "9 u16, fuel-level axis @0x7da50, data 0x7da74; purge-phase threshold table of 0x50b58.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6b520": {
+   "name": "EVAP Leak Threshold - 0.02 Inch B (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
+   "note": "9 float, fuel-level axis @0x7da88, data 0x7daac; read by evap_p0456_evaluate 0x5104a.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6b52c": {
+   "name": "EVAP Leak Threshold - 0.02 Inch C (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
+   "note": "9 float, fuel-level axis @0x7dac0, data 0x7dae4; read by evap_p0456_evaluate 0x5104a.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6b5c0": {
+   "name": "EVAP Leak Threshold - 0.02 Inch D (Fuel Level) (candidate)",
+   "category": "Evap/Purge",
+   "note": "9 float, fuel-level axis @0x7dd3c, data 0x7dd60; read by evap_p0456_evaluate 0x5104a.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bac8": {
+   "name": "Post-Cat Trim Threshold A (Enabled Time) (candidate)",
+   "category": "Rear O2 Correction",
+   "note": "5 float, enabled-time axis 20000-500000 @0x7ca68, data 0x7ca7c; threshold pair of post_cat_trim_threshold_calc 0x4a770; which of the pair is the A/B threshold is not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bad4": {
+   "name": "Post-Cat Trim Threshold B (Enabled Time) (candidate)",
+   "category": "Rear O2 Correction",
+   "note": "5 float, enabled-time axis @0x7ca90, data 0x7caa4; second threshold of 0x4a770.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/emissions_monitor_framework_report.md §2/§4",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6b66c": {
+   "name": "O2 Monitor Window Counter Reload (Load x RPM)",
+   "category": "Emissions Monitor",
+   "note": "3D 9x9, x load 0.125-0.625 @0x7ad48, y rpm 500-4500 @0x7ad6c, data 0x7ad90; type byte 0 but consumed as raw u16 (rx8_lookup_3d_raw_u16) by 0x3fb9e -> 0xffffc7b2.",
+   "desc": "Reloads the per-window counter of the front oxygen sensor monitor, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2/§3",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b680": {
+   "name": "O2 Monitor Channel Threshold 0 (Load x RPM)",
+   "category": "Emissions Monitor",
+   "note": "3D 9x9 u16 (typ 8), x load @0x7ae34, y rpm @0x7ae58, data 0x7ae7c, mult 0.000152587890625 (@+20); threshold of channel 0 -> 0xffffc6f8 in 0x4128e.",
+   "desc": "Threshold of front oxygen sensor monitor channel 0, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2/§3",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b69c": {
+   "name": "O2 Monitor Channel Threshold 1 (Load x RPM)",
+   "category": "Emissions Monitor",
+   "note": "3D 9x9 u16 (typ 8), x load @0x7af20, y rpm @0x7af44, data 0x7af68; threshold of channel 1 -> 0xffffc6fc in o2_response_monitor_evaluate 0x4128e.",
+   "desc": "Threshold of front oxygen sensor monitor channel 1, vs load and engine speed.",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2/§3",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b6b8": {
+   "name": "O2 Monitor Channel Threshold 2",
+   "category": "Emissions Monitor",
+   "note": "3D 1x1 u16 constant row, axes 0.125/500 @0x7b00c/0x7b010, data 0x7b014 with mult 0.000152587890625 and offset -1.0 -> constant -1.0; channel 2 -> 0xffffc798 in 0x4128e.",
+   "desc": "Constant threshold of front oxygen sensor monitor channel 2.",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §3",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6b6d4": {
+   "name": "O2 Monitor Channel Threshold 3",
+   "category": "Emissions Monitor",
+   "note": "3D 1x1 u16 constant row, axes @0x7b018/0x7b01c, data 0x7b020 (mult 0.000152587890625, off -1.0) -> constant -1.0; channel 3 -> 0xffffc79c in 0x4128e.",
+   "desc": "Constant threshold of front oxygen sensor monitor channel 3.",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §3",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x697f8": {
+   "name": "O2 Monitor AFR Filter Factor A (MAF)",
+   "category": "Emissions Monitor",
+   "note": "16 float, MAF axis 0-204.8 @0x6f280, data 0x6f2c0; MAF-indexed factor of the diagnostic AFR word filter in 0x1aa98.",
+   "desc": "Sets how strongly the diagnostic air/fuel signal is filtered, vs mass air flow (factor A).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x69804": {
+   "name": "O2 Monitor AFR Filter Factor B (MAF)",
+   "category": "Emissions Monitor",
+   "note": "16 float, MAF axis @0x6f300, data 0x6f340; second factor of the AFR word filter in 0x1aa98.",
+   "desc": "Sets how strongly the diagnostic air/fuel signal is filtered, vs mass air flow (factor B).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x69a98": {
+   "name": "O2 Monitor Oscillation Limit A (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "note": "3D 13x7 float, x MAF 1.28-61.44 @0x7065c, y rpm 800-5600 @0x70690, data 0x706ac; one of the four expected period/amplitude lookups of 0x1d1ca (with 0x69aac/0x69ac0/0x69adc); the individual role of each of the four is not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x69aac": {
+   "name": "O2 Monitor Oscillation Limit B (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "note": "3D 13x7 float, x MAF @0x70764, y rpm @0x70798, data 0x707b4; expected oscillation lookup of 0x1d1ca.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x69ac0": {
+   "name": "O2 Monitor Oscillation Limit C (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "note": "3D 13x7 u16, x MAF @0x7086c, y rpm @0x708a0, data 0x708bc; expected oscillation lookup of 0x1d1ca.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x69adc": {
+   "name": "O2 Monitor Oscillation Limit D (MAF x RPM) (candidate)",
+   "category": "Emissions Monitor",
+   "note": "3D 13x7 u16, x MAF @0x70974, y rpm @0x709a8, data 0x709c4; expected oscillation lookup of 0x1d1ca.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/o2_sensor_monitor_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6a6cc": {
+   "name": "Post-Start Blanking Count (Coolant)",
+   "category": "Fuel Injection",
+   "note": "6 float, coolant axis -30..20 C @0x757c8, data 0x757e0 (4 in every cell); post-start blanking count primed by ref_getEngineCrankingState__ 0x1481c.",
+   "desc": "Number of passes the post-start blanking lasts, vs coolant temperature.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/starting_cranking_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6ab5c": {
+   "name": "Secondary Cranking Pulse Width",
+   "category": "Fuel Injection",
+   "note": "13 u16, coolant axis -30..80 C @0x78118, data 0x7814c (all zero in this calibration); second cranking pulse 0xffffbe8c in 0x30274.",
+   "desc": "Second cranking injection pulse width, vs coolant temperature.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/starting_cranking_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6aab0": {
+   "name": "Cranking Pulse Coolant Correction",
+   "category": "Fuel Injection",
+   "note": "7 u8, coolant axis -40..80 C @0x77f84, data 0x77fa0; coolant correction factor 0xffffbe7c in 0x300e4.",
+   "desc": "Coolant-temperature correction factor of the cranking injection pulse width.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/starting_cranking_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6ab14": {
+   "name": "Cranking Pulse Barometric Correction",
+   "category": "Fuel Injection",
+   "note": "10 u8, barometric axis 50-140 kPa @0x78028, data 0x78050; barometric correction factor 0xffffbe80 in 0x303f2.",
+   "desc": "Barometric-pressure correction factor of the cranking injection pulse width.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/starting_cranking_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6ab00": {
+   "name": "Flood Clear Factor (Throttle Position)",
+   "category": "Fuel Injection",
+   "note": "6 u8, throttle axis 21.02-100 % @0x78008, data 0x78020, scale 1/128; candidate_cranking_throttle_factor 0x303a8 returns 1.0 below 21.02 % and 0.0 above 22.52 % in this calibration.",
+   "desc": "Throttle-position factor that clears a flooded engine during cranking.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/starting_cranking_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a968": {
+   "name": "Max Fueling Request - Intake Air Margin (Baro)",
+   "category": "Fuel Injection",
+   "note": "8 u8, barometric axis 65.8-101.3 kPa @0x775dc, data 0x775fc; stored to 0xffffbdd0 and scaled by 200.0 (0x775c4) / 190.0 (0x775c8) in ref_calculateFuelingRequestMaxForOBDControl 0x2f9fc.",
+   "desc": "Intake-air margin of the maximum fueling request, vs barometric pressure.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/fuel_pump_control_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a97c": {
+   "name": "Max Fueling Request - Battery Compensation A",
+   "category": "Fuel Injection",
+   "note": "7 u16, battery-voltage axis 11.55-15.0 @0x77604, data 0x77620; else-branch lookup of ref_calculateFuelingRequestMaxForOBDControl 0x2f9fc -> 0xffffbdc4 (also read by 0x2fb20).",
+   "desc": "Battery-voltage compensation of the maximum fueling request (variant A).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/fuel_pump_control_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6a990": {
+   "name": "Max Fueling Request - Battery Compensation B",
+   "category": "Fuel Injection",
+   "note": "7 u16, battery-voltage axis @0x77630, data 0x7764c; taken when intake air is at or below the 190.0 margin in 0x2f9fc (also read by 0x2fb20).",
+   "desc": "Battery-voltage compensation of the maximum fueling request (variant B).",
+   "evidence": "",
+   "source": "docs/subsystem-logic/fuel_pump_control_report.md §2",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6977c": {
+   "name": "CLT Sensor Scaling",
+   "category": "Sensors",
+   "note": "32 float, voltage axis 0.224-4.839 V @0x6ed9c, data 0x6ee1c; read by clt_sensor_scaling_fault 0x73a0.",
+   "desc": "Converts the coolant sensor voltage to the modelled coolant signal.",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/os_scheduling_deep_dive_report.md §14",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x69824": {
+   "name": "IAT Sensor Scaling",
+   "category": "Sensors",
+   "note": "16 float, voltage axis 0.213-4.758 V @0x6f488, data 0x6f4c8; read by iat_sensor_scaling_fault 0x7298.",
+   "desc": "Converts the intake air sensor voltage to the modelled intake air signal.",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/os_scheduling_deep_dive_report.md §14",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x69630": {
+   "name": "Rough Knock Correction Target (Coolant)",
+   "category": "Knock Control",
+   "note": "12 u8, coolant axis -15..40 C @0x6ec0c, data 0x6ec3c; rough-knock correction targets read by knock_rough_correction_targets 0x13034 (RX8Defs Ignition 4..17 family).",
+   "desc": "Target of the rough-knock ignition correction, vs coolant temperature.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/knock_control_report.md §4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x6974c": {
+   "name": "Rough Knock Correction Target - Single Point",
+   "category": "Knock Control",
+   "note": "3D 1x1 u8, single-point axes @0x6ece8/0x6ecec, data 0x6ecf0; last member of the rough-knock target family read by 0x13034.",
+   "desc": "Single-point target of the rough-knock ignition correction.",
+   "evidence": "",
+   "source": "docs/subsystem-logic/knock_control_report.md §4",
+   "confidence": "high",
+   "alias": null
+  },
+  "0x68fe0": {
+   "name": "Limiter Warm-Up Coolant Margin A (candidate)",
+   "category": "Limiters",
+   "note": "3D 16x6 u8, x coolant -40..110 C @0x6c5c4, y 1-6 @0x6c604, data 0x6c61c; coolant-margin table of the limiter decision 0xe910 (with 0x68ffc); the y axis meaning and the split between the two tables are not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/reviews/limiter/README.md",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x68ffc": {
+   "name": "Limiter Warm-Up Coolant Margin B (candidate)",
+   "category": "Limiters",
+   "note": "3D 16x6 u8, x coolant @0x6c67c, y 1-6 @0x6c6bc, data 0x6c6d4; second coolant-margin table of 0xe910.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/reviews/limiter/README.md",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bbe0": {
+   "name": "Cruise Speed Limit A (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vehicle-speed axis 0-200 km/h @0x7d0e8, data 0x7d110; one of the eight 2-D speed tables 0x6bbe0-0x6bc34 read by 0x4d4a6/0x4d700 as per-channel min/max and threshold; the per-table role is not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bbec": {
+   "name": "Cruise Speed Limit B (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d138, data 0x7d160; per-channel threshold table of cruise_switch_plausibility_timers 0x4d700.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bbf8": {
+   "name": "Cruise Speed Limit C (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d188, data 0x7d1b0; member of the 0x6bbe0-0x6bc34 speed-table group read by 0x4d4a6.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc04": {
+   "name": "Cruise Speed Limit D (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d1d8, data 0x7d200; per-channel threshold table of cruise_switch_plausibility_timers 0x4d700.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc10": {
+   "name": "Cruise Speed Limit E (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d228, data 0x7d250; member of the 0x6bbe0-0x6bc34 speed-table group read by 0x4d4a6.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc1c": {
+   "name": "Cruise Speed Limit F (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d278, data 0x7d2a0; per-channel threshold table of 0x4d700.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc28": {
+   "name": "Cruise Speed Limit G (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d2c8, data 0x7d2f0; member of the 0x6bbe0-0x6bc34 speed-table group read by 0x4d4a6.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc34": {
+   "name": "Cruise Speed Limit H (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d318, data 0x7d340; per-channel threshold table of 0x4d700.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc40": {
+   "name": "Cruise Switch Offset A (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis 0-200 km/h @0x7d368, data 0x7d390; one of the five per-switch error-offset tables 0x6bc40-0x6bc70 read by 0x4ca7e; the switch assignment of each table is not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc4c": {
+   "name": "Cruise Switch Offset B (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d3b8, data 0x7d3e0; per-switch error offset read by cruise_speed_error_filter_stage 0x4ca7e.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc58": {
+   "name": "Cruise Switch Offset C (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d408, data 0x7d430; per-switch error offset read by 0x4ca7e.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc64": {
+   "name": "Cruise Switch Offset D (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d458, data 0x7d480; per-switch error offset read by 0x4ca7e.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6bc70": {
+   "name": "Cruise Switch Offset E (Vehicle Speed) (candidate)",
+   "category": "Cruise Control",
+   "note": "10 float, vss axis @0x7d4a8, data 0x7d4d0; last member of the 0x6bc40-0x6bc70 offset group read by 0x4ca7e.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6a8d0": {
+   "name": "Cruise Set-Speed Ramp A (Speed x Band) (candidate)",
+   "category": "Cruise Control",
+   "note": "3D 10x5 float, x vehicle speed 20-200 km/h @0x77198, y band 2-6 @0x771c0, data 0x771d4; one of the five 3-D set-speed ramp/step tables of 0x2d83c (with 0x6a8e4/0x6a8f8/0x6a90c/0x6a920); the individual role of each is not established.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6a8e4": {
+   "name": "Cruise Set-Speed Ramp B (Speed x Band) (candidate)",
+   "category": "Cruise Control",
+   "note": "3D 2x5 float, x speed 20-40 @0x7729c, y band @0x772a4, data 0x772b8; member of the 0x2d83c ramp group.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6a8f8": {
+   "name": "Cruise Set-Speed Ramp C (Speed x Band) (candidate)",
+   "category": "Cruise Control",
+   "note": "3D 2x5 float, x speed 20-40 @0x772e0, y band @0x772e8, data 0x772fc; member of the 0x2d83c ramp group.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6a90c": {
+   "name": "Cruise Set-Speed Ramp D (Speed x Band) (candidate)",
+   "category": "Cruise Control",
+   "note": "3D 9x5 float, x speed 20-180 @0x77324, y band @0x77348, data 0x7735c; member of the 0x2d83c ramp group.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
+  },
+  "0x6a920": {
+   "name": "Cruise Set-Speed Ramp E (Speed x Band) (candidate)",
+   "category": "Cruise Control",
+   "note": "3D 5x5 float, x 0-200 @0x77410, y band @0x77424, data 0x77438; last member of the 0x2d83c ramp group.",
+   "desc": "Purpose not fully verified (candidate label).",
+   "evidence": "",
+   "source": "docs/investigations/60E15120_N3J1E/cruise_control_report.md §2/§3",
+   "confidence": "candidate",
+   "alias": null
   }
  },
  "counts": {
-  "total": 159,
-  "high": 131,
-  "candidate": 28,
-  "categorized": 159
+  "total": 245,
+  "high": 184,
+  "candidate": 61,
+  "categorized": 245
  },
  "scalar_entries": {
   "stoich_afr": {
