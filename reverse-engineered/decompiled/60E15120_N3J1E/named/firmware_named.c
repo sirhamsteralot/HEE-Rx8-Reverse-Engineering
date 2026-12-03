@@ -7811,9 +7811,13 @@ void FUN_0000566c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * atu_ch4_pwm_isr [high]: ATU-II ch4 software-PWM ISR (IVT 0x204): services struct 0xffff9f38 (period/counter/duty/phase), writes compare GR4B 0xfffff4c4 (pool @0x57fc), reads TCNT4 0xfffff4c0, pokes TIOR4A 0xfffff4cb (0x5718-0x5744). Output TIO4B = PA9 (pkg pin 136); harness terminal 2P (purge solenoid) is the documented connection, chip-pin hop board-level.
+ * RAM 0xffff9f38 pwm_ch4_period (u16): ATU-II ch4 software-PWM channel struct: period u16 @0xffff9f38 (init 0x61a8 = 25000 by boot 0x2508c), duty u16 @+4 = 0xffff9f3c, serviced by ISR 0x567a writing GR4B 0xfffff4c4.
+ */
 /* ROM address: 0x0000567a; body bytes: 234; decompiled */
 
-void FUN_0000567a(void)
+void atu_ch4_pwm_isr(void)
 
 {
   short sVar1;
@@ -7825,17 +7829,17 @@ void FUN_0000567a(void)
   
   ATUII_TSR3_W = 0x7fbf;
   if (DAT_ffff9f41 == '\x01') {
-    if (DAT_ffff9f3c < 0x7e) {
+    if (pwm_ch4_duty_ffff9f3c < 0x7e) {
       DAT_ffff9f3a = 0;
-      DAT_ffff9f3e = DAT_ffff9f38;
+      DAT_ffff9f3e = pwm_ch4_period_ffff9f38;
     }
-    else if ((ushort)(DAT_ffff9f38 - DAT_ffff9f3c) < 0x7e) {
-      DAT_ffff9f3a = DAT_ffff9f38;
+    else if ((ushort)(pwm_ch4_period_ffff9f38 - pwm_ch4_duty_ffff9f3c) < 0x7e) {
+      DAT_ffff9f3a = pwm_ch4_period_ffff9f38;
       DAT_ffff9f3e = 0;
     }
     else {
-      DAT_ffff9f3a = DAT_ffff9f3c;
-      DAT_ffff9f3e = DAT_ffff9f38 - DAT_ffff9f3c;
+      DAT_ffff9f3a = pwm_ch4_duty_ffff9f3c;
+      DAT_ffff9f3e = pwm_ch4_period_ffff9f38 - pwm_ch4_duty_ffff9f3c;
     }
   }
   sVar2 = ATUII_GR4B_W;
@@ -9433,12 +9437,15 @@ undefined4 ref_interruptSetup___(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * task8_entry [high]: task[8] entry (task table 0x4990 rec[8] u32 entry @0x4a18 = 0x648e): vehicle_inputs_sticky_update, 0x759e, 0xb3aa, ref_readECMVoltage__, ref_getRearO2Voltage, 0x114d0, tail jmp ref_taskEndRoutine_.
+ */
 /* ROM address: 0x0000648e; body bytes: 44; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0000648e (44 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0000648e(void)
+void task8_entry(void)
 
 {
   vehicle_inputs_sticky_update();
@@ -9446,7 +9453,7 @@ void FUN_0000648e(void)
   FUN_0000b3aa();
   ref_readECMVoltage__();
   ref_getRearO2Voltage();
-  FUN_000114d0();
+  task8_sub_batch();
   ref_taskEndRoutine_();
   return;
 }
@@ -9507,15 +9514,18 @@ void FUN_000064f6(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * task11_entry [high]: task[11] entry (task table 0x4990 rec[11] u32 entry @0x4a48 = 0x6584): jsr pool @0x66b8 = 0x117ac slow_task_batch_main, then tail jmp pool @0x66bc = 0x3d58 ref_taskEndRoutine_.
+ */
 /* ROM address: 0x00006584; body bytes: 14; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006584 (14 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00006584(void)
+void task11_entry(void)
 
 {
-  FUN_000117ac();
+  slow_task_batch_main();
   ref_taskEndRoutine_();
   return;
 }
@@ -9870,7 +9880,7 @@ void adc_scan_sweep_all_channels(void)
   adc6_raw_apv_position_ffff9ef0 = ADDR6H_B;
   DAT_ffff9ef2 = ADDR7H_B;
   DAT_ffff9ef4 = ADDR8H_B;
-  DAT_ffff9ef6 = ADDR9H_B;
+  adc_an9_raw_ffff9ef6 = ADDR9H_B;
   knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
   DAT_ffff9efa = ADDR11H_B;
   DAT_ffff9efc = ADDR12H_B;
@@ -10044,7 +10054,7 @@ uint FUN_00006b94(void)
   if (uVar1 == 0xc) {
     DAT_ffff9efa = ADDR11H_B;
     knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
-    DAT_ffff9ef6 = ADDR9H_B;
+    adc_an9_raw_ffff9ef6 = ADDR9H_B;
     DAT_ffff9ef4 = ADDR8H_B;
 LAB_00006be0:
     DAT_ffff9ef2 = ADDR7H_B;
@@ -18183,7 +18193,7 @@ uint FUN_0000dfb2(void)
   if ((uVar1 == 1) && (uVar1 = 1, engine_stopped_latch_ffffb578 != '\x01')) {
     if ((DAT_ffffc4b8 == '\0') &&
        (((DAT_ffffa408 == '\0' && (cVar2 = ref_getFaultStatus__(0x82), cVar2 == '\0')) &&
-        (uVar1 = (uint)DAT_ffffcd0c, (uVar1 & 0x80) == 0)))) {
+        (uVar1 = (uint)monitor_support_status_ffffcd0c, (uVar1 & 0x80) == 0)))) {
       DAT_ffffa404 = 1;
     }
     else {
@@ -21187,8 +21197,8 @@ void FUN_0001102a(void)
   FUN_0002e58c();
   FUN_00019632();
   FUN_00019640();
-  FUN_0005a020();
-  FUN_0005a0a2();
+  readiness_supported_byte_update();
+  readiness_mask_byte_update();
   FUN_00055cae();
   FUN_0005b9e0();
   FUN_0005df50();
@@ -21356,13 +21366,16 @@ void FUN_000114b0(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * task8_sub_batch [high]: task[8] sub-batch called from 0x648e: 0x19950, 0x38e12 evap_pressure_frontend_batch, 0x1447a, alternator_control_main_batch, 0x2374e, ref_CANHandler, immo_eeprom_key_read_kick, 0x5e5f4, candidate_immo_diag_bit_check, 0x38082.
+ */
 /* ROM address: 0x000114d0; body bytes: 62; decompiled */
 
-void FUN_000114d0(void)
+void task8_sub_batch(void)
 
 {
   FUN_00019950();
-  FUN_00038e12();
+  evap_pressure_frontend_batch();
   FUN_0001447a();
   alternator_control_main_batch();
   FUN_0002374e();
@@ -21462,9 +21475,12 @@ void FUN_00011744(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * slow_task_batch_main [high]: task[11] body (entry 0x6584, task table 0x4990 rec[11]; jsr at 0x6588, pool @0x66b8 = 0x117ac): 32-call slow batch hosting FUN_000390fc (jsr at 0x1180a, pool @0x119f0 = 0x390fc), ref_evapRelated 0x21b8a (purge actuator), fueling_slow_task, fan_control_task, ref_acCompressorControlMain___ etc.
+ */
 /* ROM address: 0x000117ac; body bytes: 212; decompiled */
 
-void FUN_000117ac(void)
+void slow_task_batch_main(void)
 
 {
   FUN_00019ae8();
@@ -21482,7 +21498,7 @@ void FUN_000117ac(void)
   FUN_00059e90();
   FUN_00059fe0();
   FUN_00059408();
-  FUN_000390fc();
+  slow_monitor_eval_batch();
   fueling_slow_task();
   FUN_0001465e();
   FUN_00023076();
@@ -21540,7 +21556,7 @@ void dtc_fault_service_batch(void)
 
 {
   FUN_00019d24();
-  FUN_0003957c();
+  evap_monitor_eval_batch();
   FUN_00021bc6();
   FUN_00021434();
   knock_rough_correction_update();
@@ -21548,11 +21564,11 @@ void dtc_fault_service_batch(void)
   FUN_00028966();
   ref_setOBDCANTXVars();
   ref_someOBDFunctionCaller();
-  FUN_0005a020();
-  FUN_0005a0a2();
+  readiness_supported_byte_update();
+  readiness_mask_byte_update();
   FUN_0005912c();
   ref_faultSomething0x1();
-  FUN_0005a188();
+  dtc_distance_mil_accumulator();
   FUN_0005a274();
   FUN_0005a2f4();
   FUN_000559dc();
@@ -29431,7 +29447,7 @@ void FUN_0001ae40(void)
 
 {
   DAT_ffffad28 = rx8_decode_u16_affine(0x38a00000,0,(int)inferred_o2s2_ffffad1c_ffffad1c);
-  DAT_ffffad20 = DAT_ffffad28;
+  rear_o2_voltage_scaled_ffffad20 = DAT_ffffad28;
   return;
 }
 
@@ -29473,19 +29489,19 @@ undefined4 FUN_0001ae74(void)
   float extraout_fr0_00;
   
   uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)inferred_o2s2_ffffad1c_ffffad1c);
-  DAT_ffffad20 = extraout_fr0;
+  rear_o2_voltage_scaled_ffffad20 = extraout_fr0;
   DAT_ffffad28 = extraout_fr0;
   if ((engine_running_ffffa428 == '\0') || (uVar1 = 1, DAT_ffffcdb8 == '\x01')) {
     DAT_ffffad24 = 0;
   }
   else {
     uVar1 = lookup_2d_descriptor_scaled(inferred_coolant_temperature_catalyst_temp_model_ffffa998,&tbl_off_throttle_fuel_cut_fuel_resume_in_neutral_threshold9_00069810);
-    if (((0.45 <= DAT_ffffad20) && (uVar1 = 0x20, 0x1f < DAT_ffffad2c)) ||
+    if (((0.45 <= rear_o2_voltage_scaled_ffffad20) && (uVar1 = 0x20, 0x1f < DAT_ffffad2c)) ||
        (extraout_fr0_00 <= DAT_ffffb334)) {
       DAT_ffffad24 = 1;
     }
   }
-  if (DAT_ffffad20 < 0.45) {
+  if (rear_o2_voltage_scaled_ffffad20 < 0.45) {
     DAT_ffffad2c = 0;
   }
   else {
@@ -30797,7 +30813,7 @@ undefined4 FUN_0001ce6c(void)
     DAT_ffffb069 = '\x01';
   }
   uVar6 = mass_air_flow_ffffa9ec;
-  fVar7 = DAT_ffffad20;
+  fVar7 = rear_o2_voltage_scaled_ffffad20;
   fVar8 = inferred_coolant_temperature_ffffa98c;
   if (cranking_active_ffffaa62_ffffaa62 == '\x01') {
     if (DAT_ffffb53a == '\x01') {
@@ -31176,7 +31192,7 @@ undefined4 ref_getRearO2FilteredValue(void)
   undefined4 extraout_r0;
   undefined4 uVar1;
   
-  DAT_ffffb080 = rx8_first_order_filter(DAT_ffffad20,DAT_ffffb080,0.25,1e-05);
+  DAT_ffffb080 = rx8_first_order_filter(rear_o2_voltage_scaled_ffffad20,DAT_ffffb080,0.25,1e-05);
   uVar1 = extraout_r0;
   if (DAT_ffffb080 < DAT_ffffb078) {
     if (DAT_ffffb080 < DAT_ffffb078 - 0.0) {
@@ -34362,11 +34378,11 @@ void ref_evapRelated(void)
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_0004b374();
   FUN_00021cde();
-  FUN_00021d8a();
+  candidate_purge_enable_calc();
   FUN_00021efc();
   candidate_fuel_open_loop_condition();
-  FUN_00021c14();
-  FUN_00025120();
+  candidate_purge_flow_target_calc();
+  purge_pwm_duty_write();
   ref_setSR(uVar1);
   return;
 }
@@ -34393,12 +34409,15 @@ void FUN_00021bc6(void)
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006a1fc: Table 3D - 45 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * purge_flow_target_calc [medium]: Purge flow target 0xffffb31c from 3D tbl 0x6a1fc by (MRP 0xffffbe08, 0xffffb1dc) when enabled, else 0; then 0xffffb2f0 = FUN_0005c0f0(b31c) = commanded purge duty %; called from ref_evapRelated 0x21b8a.
+ */
 /* ROM address: 0x00021c14; body bytes: 184; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00022580 (184 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00021c14(void)
+void candidate_purge_flow_target_calc(void)
 
 {
   char cVar1;
@@ -34482,9 +34501,12 @@ undefined2 * FUN_00021cde(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * purge_enable_calc [medium]: Purge enable 0xffffb2f6 = 1 iff warm-up flag 0xffffb318 (set by 0x21cde from coolant >= 65.0 C @pool 0x21d3c and the engine-on-time timer 0xffffb32c), closed loop 0xffffae1f, not EVAP-test-in-progress (0xffffd040/0xffffd0a8), not (rpm >= 4500 && load < 10), not cranking at speed; ramp counter 0xffffb328; called from ref_evapRelated 0x21b8a.
+ */
 /* ROM address: 0x00021d8a; body bytes: 270; decompiled */
 
-uint FUN_00021d8a(void)
+uint candidate_purge_enable_calc(void)
 
 {
   char cVar1;
@@ -34499,7 +34521,7 @@ uint FUN_00021d8a(void)
   else {
     DAT_ffffb32d = 0;
   }
-  if ((((DAT_ffffd040 == '\x01') || (DAT_ffffd0a8 == '\x01')) ||
+  if ((((evap_test_running_ffffd040 == '\x01') || (DAT_ffffd0a8 == '\x01')) ||
       ((4500.0 <= engine_speed_rpm_ffffb548 && (DAT_ffffbe00 < 10.0)))) ||
      ((4.0 < vehicle_speed_ffffbbb4 && (cranking_active_ffffaa62_ffffaa62 == '\x01')))) {
     DAT_ffffb2f6 = 0;
@@ -36835,8 +36857,8 @@ void FUN_0002508c(void)
   
   uStack_14 = rx8_mul_s32_shift16_saturate(0,ref_mainInit__);
   ref_setSR_PARAM(&local_18,0xe0);
-  DAT_ffff9f3c = uStack_14;
-  DAT_ffff9f38 = 25000;
+  pwm_ch4_duty_ffff9f3c = uStack_14;
+  pwm_ch4_period_ffff9f38 = 25000;
   DAT_ffff9f42 = 0;
   DAT_ffff9f40 = 0;
   DAT_ffff9f41 = 1;
@@ -36861,12 +36883,16 @@ void FUN_0002508c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * purge_pwm_duty_write [high]: Writes the software-PWM duty: u16[0xffff9f3c] = sat_mul_shift16(int(clamp(0xffffb2f0,0,100)/100*65536.0) (f32 @pool 0x25194, 100.0 @0x2518c), u16[0xffff9f38]) into the ch4 channel struct at 0xffff9f38 (period u16 @0xffff9f38, init 0x61a8 = 25000 by 0x2508c); called from ref_evapRelated 0x21b8a.
+ * RAM 0xffff9f3c pwm_ch4_duty (u16): Purge PWM duty: written by 0x25120 = sat_mul_shift16(clamp(0xffffb2f0,0,100)/100*65536.0, period 0xffff9f38); drives GR4B -> TIO4B/PA9 (terminal 2P purge solenoid).
+ */
 /* ROM address: 0x00025120; body bytes: 68; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000259a8 (68 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00025120(void)
+void purge_pwm_duty_write(void)
 
 {
   float fVar1;
@@ -36874,7 +36900,7 @@ void FUN_00025120(void)
   
   fVar2 = 100.0;
   fVar1 = rx8_clamp_float(inferred_ram_b2f0_ffffb2f0_ffffb2f0,0.0,100.0);
-  DAT_ffff9f3c = rx8_mul_s32_shift16_saturate((int)((fVar1 / fVar2) * 65536.0),DAT_ffff9f38);
+  pwm_ch4_duty_ffff9f3c = rx8_mul_s32_shift16_saturate((int)((fVar1 / fVar2) * 65536.0),pwm_ch4_period_ffff9f38);
   return;
 }
 
@@ -45676,7 +45702,7 @@ int FUN_0002e0b6(void)
 {
   int iVar1;
   
-  iVar1 = -((((int)DAT_ffffcd0c & 0x80U) == 0) - 1);
+  iVar1 = -((((int)monitor_support_status_ffffcd0c & 0x80U) == 0) - 1);
   DAT_ffffbd49 = iVar1 == 1;
   return iVar1;
 }
@@ -46688,7 +46714,7 @@ char fan_low_speed_decision(void)
          ((engine_running_flag_ffffaa68 == '\0' &&
           ((((DAT_ffffbda0 == '\x01' && (DAT_ffffccc6 == '\0')) && (DAT_ffffa8ea == '\0')) &&
            (apv_target_state_ffffbf8d == '\0')))))) || ((ac_clutch_relay_drive_ffffbd68 == '\x01' || (DAT_ffffbd6a == '\x01')))) &&
-       ((DAT_ffffd040 == '\0' && (cVar1 = '\0', DAT_ffffd0a8 == '\0')))) ||
+       ((evap_test_running_ffffd040 == '\0' && (cVar1 = '\0', DAT_ffffd0a8 == '\0')))) ||
       ((cVar1 = '\x01', DAT_ffffd264 == '\x01' || (cVar1 = DAT_ffffd269, DAT_ffffd269 == '\x01'))))
      && (DAT_ffffd263 == '\0')) {
     fan_low_speed_cmd_ffffbda1 = 1;
@@ -48443,7 +48469,7 @@ uint FUN_000317a8(void)
     fVar3 = intake_air_temperature_ffffaddc;
     fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(coolant_temperature_ffff9f70,&DAT_ffff8060);
     DAT_ffffbf74 = fVar2 - snapshot_inferred_coolant_temperature_ffffa98c;
-    if (((((DAT_ffffc4c2 < 0x169) || (((int)DAT_ffffcd0c & 0x80U) != 0)) &&
+    if (((((DAT_ffffc4c2 < 0x169) || (((int)monitor_support_status_ffffcd0c & 0x80U) != 0)) &&
          ((20.0 < DAT_ffffbf74 ||
           (fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(inferred_coolant_temperature_catalyst_temp_model_ffffa998,&DAT_ffff8710),
           350.0 < fVar2)))) && ((DAT_ffffbf74 <= 20.0 && (35.0 < fuel_correction_sum_ffffc644_ffffc644)))) ||
@@ -49589,12 +49615,12 @@ int FUN_00032c6e(void)
 {
   int iVar1;
   
-  if (((int)(char)DAT_ffffcd0c & 0x80U) == 0) {
-    if ((DAT_ffffcd0c & 0x10) == 0) {
-      if ((DAT_ffffcd0c & 0x20) == 0) {
-        if ((DAT_ffffcd0c & 8) == 0) {
-          if ((DAT_ffffcd0c & 2) == 0) {
-            iVar1 = -(((DAT_ffffcd0c & 4) == 0) - 1);
+  if (((int)(char)monitor_support_status_ffffcd0c & 0x80U) == 0) {
+    if ((monitor_support_status_ffffcd0c & 0x10) == 0) {
+      if ((monitor_support_status_ffffcd0c & 0x20) == 0) {
+        if ((monitor_support_status_ffffcd0c & 8) == 0) {
+          if ((monitor_support_status_ffffcd0c & 2) == 0) {
+            iVar1 = -(((monitor_support_status_ffffcd0c & 4) == 0) - 1);
             if (iVar1 == 1) {
               DAT_ffffbff3 = 6;
             }
@@ -55008,7 +55034,7 @@ void FUN_00038a18(void)
   FUN_0004e72c();
   FUN_0004e7aa();
   FUN_0004e7da();
-  FUN_0004e802();
+  ftp_adc_to_volts();
   FUN_0004e784();
   FUN_0004e8c6();
   FUN_0004f300();
@@ -55124,9 +55150,12 @@ void FUN_00038dca(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_pressure_frontend_batch [high]: 210-byte SR-masked batch in task[8] (0x648e -> 0x114d0 -> jsr 0x38e12): hosts the tank-pressure front-end 0x4e802, 0x4f444, 0x4f510, 0x4f59a, 0x4f640, 0x52890, 0x4f730, 0x4f79e, 0x4e7aa, 0x4e828, 0x4ede2, ... and the purge-circuit monitor 0x3b1b2; also sensor-fault checks 0x4591a/tp_correlation_fault_check/0x45d90/0x45e96/0x45b3c/0x45c42.
+ */
 /* ROM address: 0x00038e12; body bytes: 210; decompiled */
 
-void FUN_00038e12(void)
+void evap_pressure_frontend_batch(void)
 
 {
   undefined4 uVar1;
@@ -55141,10 +55170,10 @@ void FUN_00038e12(void)
   FUN_00045c42();
   ref_setSR(uVar1);
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  FUN_0004e802();
-  ref_interestingFunc1();
-  FUN_0004f510();
-  FUN_0004f59a();
+  ftp_adc_to_volts();
+  candidate_ftp_battery_comp_integrator();
+  candidate_ftp_pressure_filter();
+  candidate_ftp_pressure_latch_min();
   FUN_0004f640();
   FUN_00052890();
   FUN_0004f730();
@@ -55158,9 +55187,9 @@ void FUN_00038e12(void)
   FUN_0003ae70();
   FUN_0003aeae();
   FUN_0003af10();
-  FUN_0003b02c();
+  candidate_purge_feedback_debounce();
   FUN_0003b110();
-  FUN_0003b1b2();
+  purge_circuit_dtc_set();
   FUN_000415e4();
   FUN_0004162e();
   FUN_00045030();
@@ -55236,9 +55265,12 @@ void knock_sensor_monitor_task(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * slow_monitor_eval_batch [high]: 634-byte SR-masked (0x3920/0x3934, mask 0x10) monitor evaluation batch in 4 sections, called from 0x117ac. Section 1 hosts the post-cat-trim chain (0x4a1fa, 0x4a356, 0x4a3fc, 0x4a5aa, 0x4a770, 0x4a7fa, 0x4a84e, jsr at 0x391f4); section 3 hosts the catalyst chain (0x3ec48, 0x3ec88, 0x3eefc, 0x3f11e, 0x3f210, 0x4220c, 0x42270, 0x4228e, 0x43b2c, 0x43ba6, 0x43c08, 0x43e64, jsr at 0x392d8, pool @0x39480 = 0x43e64).
+ */
 /* ROM address: 0x000390fc; body bytes: 634; decompiled */
 
-void FUN_000390fc(void)
+void slow_monitor_eval_batch(void)
 
 {
   undefined4 uVar1;
@@ -55253,7 +55285,7 @@ void FUN_000390fc(void)
   FUN_0004f840();
   FUN_00050a18();
   FUN_000512c2();
-  FUN_0004fb54();
+  evap_test_start();
   FUN_0005138a();
   FUN_00051474();
   FUN_000514c8();
@@ -55277,13 +55309,13 @@ void FUN_000390fc(void)
   FUN_000529a0();
   FUN_0004e4e8();
   FUN_0003a152();
-  FUN_0004a1fa();
-  FUN_0004a356();
-  FUN_0004a3fc();
-  FUN_0004a5aa();
-  FUN_0004a770();
-  FUN_0004a7fa();
-  FUN_0004a84e();
+  candidate_post_cat_trim_enable_calc();
+  candidate_post_cat_trim_filter();
+  candidate_post_cat_trim_lean_latch();
+  candidate_post_cat_trim_rich_latch();
+  candidate_post_cat_trim_threshold_calc();
+  candidate_post_cat_trim_fault_aggregate();
+  post_cat_trim_dtc_set();
   FUN_0003a1d4();
   FUN_0003a282();
   FUN_0003a53c();
@@ -55319,10 +55351,10 @@ void FUN_000390fc(void)
   ref_lambdaRelated();
   FUN_00042270();
   FUN_0004228e();
-  FUN_00043b2c();
-  FUN_00043ba6();
-  FUN_00043c08();
-  FUN_00043e64();
+  candidate_catalyst_monitor_latch_calc();
+  candidate_catalyst_temp_steady_calc();
+  catalyst_monitor_enable_calc();
+  catalyst_efficiency_evaluate();
   ref_setSR(uVar1);
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_00049c5a();
@@ -55374,9 +55406,12 @@ void FUN_000394ee(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_monitor_eval_batch [high]: SR-masked EVAP monitor sequencing batch (0x3920 mask 0x10) called from dtc_fault_service_batch 0x118d0 (task[13] 0x65b2): hosts the tank-pressure leak test 0x4e398-0x541f0 (0x4fb54 test start, 0x50c8c band timestamps, 0x50d98 decay rates, 0x50018 total drop, 0x50b58 thresholds, 0x5104a/0x50250/0x504e0/0x522bc/0x5243a/0x518c4/0x517ce per-code evaluators, 0x52476 FTP plausibility) plus readiness publishers 0x537d4/0x53b34 and the DTC dispatcher 0x541f0.
+ */
 /* ROM address: 0x0003957c; body bytes: 1044; decompiled */
 
-void FUN_0003957c(void)
+void evap_monitor_eval_batch(void)
 
 {
   undefined4 uVar1;
@@ -55394,7 +55429,7 @@ void FUN_0003957c(void)
   FUN_0004e55c();
   FUN_0004e60a();
   FUN_0004e622();
-  FUN_0004e692();
+  fuel_level_window_flags();
   FUN_00053620();
   cranking_in_progress_calc();
   FUN_0004f28a();
@@ -55407,22 +55442,22 @@ void FUN_0003957c(void)
   FUN_000531ae();
   FUN_00052ff2();
   FUN_0004fcaa();
-  FUN_00050b58();
+  candidate_evap_purge_threshold_calc();
   FUN_00050c4c();
-  FUN_00050c8c();
-  FUN_00050d98();
+  candidate_evap_pressure_band_timestamps();
+  candidate_evap_decay_rate_calc();
   FUN_0004f22e();
   ref_setSR(uVar1);
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_00050f54();
-  FUN_0005104a();
+  evap_p0456_evaluate();
   FUN_0004fce0();
   ref_fuelLevelSomething();
-  FUN_00050018();
+  candidate_evap_pressure_drop_calc();
   FUN_000500b0();
-  FUN_00050250();
+  evap_p0455_evaluate();
   FUN_00050308();
-  FUN_000504e0();
+  evap_p0442_evaluate();
   FUN_000505c0();
   FUN_00050668();
   FUN_0005074c();
@@ -55430,9 +55465,9 @@ void FUN_0003957c(void)
   FUN_00051688();
   FUN_000516ba();
   FUN_00051744();
-  FUN_000517ce();
+  candidate_evap_p0441_confirmed();
   FUN_0005182e();
-  FUN_000518c4();
+  evap_p0441_pending();
   FUN_00051a08();
   FUN_00051b20();
   FUN_00051c28();
@@ -55445,8 +55480,8 @@ void FUN_0003957c(void)
   FUN_00051e5c();
   FUN_00051eae();
   FUN_00052090();
-  FUN_000522bc();
-  FUN_00052476();
+  evap_p0446_vent_evaluate();
+  candidate_evap_ftp_plausibility();
   FUN_0005272e();
   FUN_000527ae();
   ref_setSR(uVar1);
@@ -55454,7 +55489,7 @@ void FUN_0003957c(void)
   FUN_0004e398();
   FUN_000540d2();
   FUN_00054184();
-  FUN_000541f0();
+  evap_dtc_dispatch();
   FUN_00058790();
   FUN_000588ce();
   FUN_00058a16();
@@ -55571,7 +55606,7 @@ void FUN_00039b08(void)
   FUN_00050950();
   FUN_00051982();
   FUN_00052256();
-  FUN_0005243a();
+  candidate_evap_p0446_vent_check();
   FUN_000526d8();
   FUN_0004e566();
   FUN_0005187c();
@@ -56709,9 +56744,12 @@ uint FUN_0003af10(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * purge_feedback_debounce [medium]: Derives 0xffffc584-0xffffc589 from debounce counters 0xffffc57c-0xffffc580 (> 0xfa = 250); counters incremented in 0x3aeae/0x3af10 when commanded purge duty 0xffffb2f0 (bands 92.0/8.0, pools 0x3af80/0x3af84) disagrees with the output feedback read from PADR 0xfffff726 bit 0x800 (PA11/TIO4D) at 0x3ae52/0x3ae72 -> 0xffffd18c/d18d -> 0xffffc583; called from 0x38e12 chain.
+ */
 /* ROM address: 0x0003b02c; body bytes: 208; decompiled */
 
-undefined1 * FUN_0003b02c(void)
+undefined1 * candidate_purge_feedback_debounce(void)
 
 {
   undefined1 *puVar1;
@@ -56772,9 +56810,12 @@ char FUN_0003b110(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * purge_circuit_dtc_set [high]: P0443 (purge valve circuit, id 0x2f -> slot 0x2e): reads flags 0xffffc581/0xffffc582, queries ref_getFaultStatus__ 0x66a00 with mov #0x2f,r4 in the delay slots 0x3b160/0x3b198 and calls dtc_set_fault_x0 0x5fd38 with mov #0x2f,r4 in the delay slots 0x3b1c4/0x3b1d8 (r5 = 1|2); called from 0x38e12.
+ */
 /* ROM address: 0x0003b1b2; body bytes: 44; decompiled */
 
-uint FUN_0003b1b2(void)
+uint purge_circuit_dtc_set(void)
 
 {
   uint uVar1;
@@ -57111,7 +57152,7 @@ uint FUN_0003b6a0(void)
   
   uVar4 = 0;
   snapshot_DAT_ffffcf90 = DAT_ffffcf90;
-  fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   if (fVar2 < 100.0) {
     if (fVar2 < 99.9) {
       DAT_ffffc5bf = '\0';
@@ -59269,7 +59310,7 @@ int ref_readValue_8bit_ADDRESS_VAL(byte *param_1,byte param_2)
     param_2 = *param_1;
   }
   else {
-    FUN_0003de68();
+    checksum_cell_change_dispatch();
   }
   ref_setSR(uVar1);
   return (int)(char)param_2;
@@ -59291,7 +59332,7 @@ int ref_readValue_16bit_ADDRESS_VAL(ushort *param_1,ushort param_2)
     param_2 = *param_1;
   }
   else {
-    FUN_0003de68();
+    checksum_cell_change_dispatch();
   }
   ref_setSR(uVar1);
   return (int)(short)param_2;
@@ -59314,7 +59355,7 @@ undefined4 ref_readValue_32bit_ADDRESS_VAL(short *param_1,undefined4 param_2)
     param_2 = *(undefined4 *)param_1;
   }
   else {
-    FUN_0003de68();
+    checksum_cell_change_dispatch();
   }
   ref_setSR(uVar1);
   return param_2;
@@ -59337,7 +59378,7 @@ undefined4 ref_readValue_float_DEFAULTVAL_ADDRESS(undefined4 param_1,short *para
     param_1 = *(undefined4 *)param_2;
   }
   else {
-    FUN_0003de68();
+    checksum_cell_change_dispatch();
   }
   ref_setSR(uVar1);
   return param_1;
@@ -59527,12 +59568,16 @@ undefined4 ref_validateAddressCopy_float_ADDRESS__(undefined4 *param_1)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * checksum_cell_change_dispatch [high]: 8-byte body: mov.w @(0x3df84,pc),r2 -> r2 = 0xffffc63c (word @0x3df84 = 0xc63c sign-extended); mov #0x1,r3; rts; mov.b r3,@r2. Sets 0xffffc63c = 1 and returns 1; called by the atomic cell reader 0x3db54 (jsr pool @0x3dd9c) when byte@cell != ~byte@(cell+1).
+ * RAM 0xffffc63c checksum_error_flag (u8): Set to 1 by 0x3de68 (mov.b #1 -> [0x3df84] = 0xffffc63c) whenever a checksummed cell read (0x3db54) finds byte@cell != ~byte@(cell+1).
+ */
 /* ROM address: 0x0003de68; body bytes: 8; decompiled */
 
-void FUN_0003de68(void)
+void checksum_cell_change_dispatch(void)
 
 {
-  DAT_ffffc63c = 1;
+  checksum_error_flag_ffffc63c = 1;
   return;
 }
 
@@ -59546,9 +59591,9 @@ uint FUN_0003de70(void)
   uint uVar2;
   
   ref_readValue_16bit_ADDRESS_VAL(&DAT_ffff8704,0);
-  if (DAT_ffffc63c == 1) {
+  if (checksum_error_flag_ffffc63c == 1) {
     uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-    DAT_ffffc63c = 0;
+    checksum_error_flag_ffffc63c = 0;
     ref_updateMemoryAtAddress_16bit_ADDR_VAL(&DAT_ffff8704,0);
     FUN_00060318();
     jump_to_candidate_shutdown_e2_flag_clear();
@@ -59587,7 +59632,7 @@ uint FUN_0003de70(void)
     uVar2 = ref_setSR(uVar1);
     return uVar2;
   }
-  return (uint)DAT_ffffc63c;
+  return (uint)checksum_error_flag_ffffc63c;
 }
 
 
@@ -59660,7 +59705,7 @@ undefined4 FUN_0003e020(void)
   if ((DAT_ffffc63d == '\x01') || (bVar1)) {
     DAT_ffffc63d = '\0';
     uVar4 = 1;
-    DAT_ffffc63c = 0;
+    checksum_error_flag_ffffc63c = 0;
     ref_updateMemoryAtAddress_16bit_ADDR_VAL(&DAT_ffff8704,0);
   }
   return uVar4;
@@ -60332,15 +60377,15 @@ void FUN_0003ec48(void)
 
 {
   if ((DAT_ffffb334 < 10000.0) || (DAT_ffffd1c5 == '\x01')) {
-    DAT_ffffc6c4 = DAT_ffffad20;
-    DAT_ffffc6c0 = DAT_ffffad20;
+    DAT_ffffc6c4 = rear_o2_voltage_scaled_ffffad20;
+    DAT_ffffc6c0 = rear_o2_voltage_scaled_ffffad20;
   }
   else {
-    if (DAT_ffffc6c4 < DAT_ffffad20) {
-      DAT_ffffc6c4 = DAT_ffffad20;
+    if (DAT_ffffc6c4 < rear_o2_voltage_scaled_ffffad20) {
+      DAT_ffffc6c4 = rear_o2_voltage_scaled_ffffad20;
     }
-    if (DAT_ffffad20 <= DAT_ffffc6c0) {
-      DAT_ffffc6c0 = DAT_ffffad20;
+    if (rear_o2_voltage_scaled_ffffad20 <= DAT_ffffc6c0) {
+      DAT_ffffc6c0 = rear_o2_voltage_scaled_ffffad20;
     }
   }
   return;
@@ -60366,10 +60411,10 @@ void FUN_0003ec88(void)
   cVar2 = DAT_ffffd1c5;
   cVar1 = DAT_ffffb07d;
   snapshot_mass_air_flow_ffffa9ec = mass_air_flow_ffffa9ec;
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
   snapshot_inferred_ltft_bank1_ffffb0d0_ffffb0d0 = inferred_ltft_bank1_ffffb0d0_ffffb0d0;
   snapshot_inferred_lambda_actual_ffffadec_ffffadec = inferred_lambda_actual_ffffadec_ffffadec;
-  if ((((0.4 <= DAT_ffffad20) || ((inferred_lambda_actual_ffffadec_ffffadec < 0.8 && (0x9b < DAT_ffffc6ce)))) ||
+  if ((((0.4 <= rear_o2_voltage_scaled_ffffad20) || ((inferred_lambda_actual_ffffadec_ffffadec < 0.8 && (0x9b < DAT_ffffc6ce)))) ||
       ((1.2 <= inferred_lambda_actual_ffffadec_ffffadec && (0x9b < DAT_ffffc6d0)))) ||
      (((inferred_ltft_bank1_ffffb0d0_ffffb0d0 < -0.5 || (0.5 <= inferred_ltft_bank1_ffffb0d0_ffffb0d0)) || (DAT_ffffd1c5 == '\x01')))) {
     DAT_ffffc6c8 = 0;
@@ -60623,7 +60668,7 @@ undefined ** FUN_0003f288(void)
   snapshot_inferred_coolant_temperature_ffffa98c = inferred_coolant_temperature_ffffa98c;
   snapshot_mass_air_flow_ffffa9ec = mass_air_flow_ffffa9ec;
   snapshot_inferred_trim_b074_ffffb074_ffffb074 = inferred_trim_b074_ffffb074_ffffb074;
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
   fVar6 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8720);
   fVar7 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8718);
   cVar5 = rx8_is_outside_tolerance_band(inferred_ram_b2f0_ffffb2f0_ffffb2f0,0,0x3727c5ac);
@@ -60692,7 +60737,7 @@ uint FUN_0003f510(void)
   float snapshot_inferred_trim_b074_ffffb074_ffffb074;
   
   uVar4 = 0;
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
   snapshot_inferred_trim_b074_ffffb074_ffffb074 = inferred_trim_b074_ffffb074_ffffb074;
   fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8720);
   fVar2 = fVar2 - 0.0003;
@@ -60737,7 +60782,7 @@ uint FUN_0003f5e0(void)
   float snapshot_inferred_trim_b074_ffffb074_ffffb074;
   
   uVar4 = 0;
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
   snapshot_inferred_trim_b074_ffffb074_ffffb074 = inferred_trim_b074_ffffb074_ffffb074;
   fVar2 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8720);
   fVar2 = fVar2 - 0.0003;
@@ -61829,7 +61874,7 @@ undefined4 * o2_response_monitor_evaluate(void)
       }
     }
     puVar1 = &DAT_000415e0;
-    DAT_ffffc6ec = (o2_monitor_ratio_ch0_ffffc6f0 + o2_monitor_ratio_ch1_ffffc6f4) * 0.5;
+    o2_ratio_threshold_index_ffffc6ec = (o2_monitor_ratio_ch0_ffffc6f0 + o2_monitor_ratio_ch1_ffffc6f4) * 0.5;
   }
   return puVar1;
 }
@@ -64131,6 +64176,9 @@ void FUN_00043b10(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * catalyst_monitor_latch_calc [medium]: Computes latch cb3a from 0xffffb0ca / 0xffffb07c (rear-O2 front-end flags) and a 313-count (u16 @0x7bc7e) dwell; called from 0x390fc section 3 before 0x43c08.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
@@ -64140,7 +64188,7 @@ void FUN_00043b10(void)
 /* Unique exact-byte match to related 60E0FC00 function at 00043360 (122 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-uint FUN_00043b2c(void)
+uint candidate_catalyst_monitor_latch_calc(void)
 
 {
   byte snapshot_DAT_ffffb07c;
@@ -64170,9 +64218,12 @@ uint FUN_00043b2c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * catalyst_temp_steady_calc [medium]: Reads catalyst temperature model 0xffffc648 into 0xffffcad0 and tracks delta rpm (0xffffcab8) / delta load (0xffffcabc); called from 0x390fc section 3 before 0x43c08.
+ */
 /* ROM address: 0x00043ba6; body bytes: 10; decompiled */
 
-void FUN_00043ba6(void)
+void candidate_catalyst_temp_steady_calc(void)
 
 {
   DAT_ffffcad0 = DAT_ffffc648;
@@ -64199,13 +64250,16 @@ void FUN_00043bb0(void)
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006b984: Table 3D - 124 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * catalyst_monitor_enable_calc [high]: Catalyst monitor enable: computes cac8 = 1 only if P0420 not stored (getFaultStatus 0x66a00 with r4=0x2c, jsr at 0x43c7c), latch cb3a, closed-loop 0xffffb07d, coolant 0xffffa98c >= 70.0 (f32 @0x7bc90), cat temp 0xffffc648 in [400,1200) (f32 @0x7bc94/0x7bc98), |lambda err| < 0.0996 (f32 @0x7bc9c) for cb56 >= 31 (u16 @0x7bc80), speed >= 0, load/rpm window tbl 0x6b984 >= 128, steady state |dRPM| < 50, |dLoad| < 0.05, O2 monitor OK 0xffffc702, 0xffffcacc == 0, 0xffffd1c5 == 0; then cac9 = cac8 && cb58 >= 38 (u16 @0x7bc84) written to 0xffffcac9 at 0x43e1e/0x43e2a.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x00043c08; body bytes: 466; decompiled */
 
-uint FUN_00043c08(void)
+uint catalyst_monitor_enable_calc(void)
 
 {
   char cVar1;
@@ -64234,7 +64288,7 @@ uint FUN_00043c08(void)
        (((1200.0 <= snapshot_DAT_ffffcad0 || ((0.0996 <= fVar5 || (DAT_ffffcb56 < 0x1f)))) || (vehicle_speed_ffffbbb4 < 0.0)))
        ) || ((((DAT_ffffcb38 < 0x80 || (50.0 <= fVar6)) || (0.05 <= fVar7)) ||
              (((0.42 <= fVar8 || (DAT_ffffc702 != '\x01')) ||
-              ((DAT_ffffcacc != '\0' || (cVar1 != '\0')))))))) ||
+              ((catalyst_test_done_latch_ffffcacc != '\0' || (cVar1 != '\0')))))))) ||
      ((cVar3 != '\0' && (DAT_ffffb2f4 < 0x271)))) {
     DAT_ffffcac8 = 0;
   }
@@ -64250,13 +64304,13 @@ uint FUN_00043c08(void)
   uVar2 = (uint)DAT_ffffcac8;
   if (uVar2 == 1) {
     if (0x25 < DAT_ffffcb58) {
-      DAT_ffffcac9 = 1;
+      catalyst_monitor_active_ffffcac9 = 1;
     }
     uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffcb58,1);
     DAT_ffffcb58 = (ushort)uVar2;
   }
   else {
-    DAT_ffffcac9 = 0;
+    catalyst_monitor_active_ffffcac9 = 0;
     DAT_ffffcb58 = 0;
   }
   return uVar2;
@@ -64267,9 +64321,16 @@ uint FUN_00043c08(void)
  * Descriptor 0x0006b978: Table 2D - 379 Check DataType (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006b998: Table 3D - 125 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * catalyst_efficiency_evaluate [high]: P0420 evaluate (DTC id 0x2c -> slot 0x2b -> code 0x0420): filters front AFR word 0xffffaa6c -> 0xffffcad4 and rear O2 0xffffad20 -> 0xffffcae0 (k=0.25, jsr 0x23b0 at 0x43e94/0x43eac); accumulates front/rear amplitudes every 2nd run; per 938-count window (u16 @0x7bc8c = 0x3aa) computes time-weighted ratio cac4 = sum(caf0[i]*32*cb20[i])/(32*cb1c) (0x44296-0x442f4, helper 0x3db24); threshold cb50 = lookup_2d(0xffffc6ec, tbl 0x6b978, data all 1.0) at 0x4431a; fcmp/gt at 0x44326: ratio >= thr -> jsr 0x5fd38 at 0x4434a (delay slot 0x4434c mov #0x2c,r4, r5=1), ratio < thr -> jsr at 0x4439c (delay slot 0x4439e mov #0x2c,r4, r5=2). Sets 0xffffcacc = 1 (test-done) at 0x442fc.
+ * RAM 0xffffcacc catalyst_test_done_latch (u8): Catalyst test-done latch: set to 1 at 0x442fc when the weighted ratio 0xffffcac4 is computed; blocks re-arming (0x43c08 requires cacc == 0 at 0x43db0); read by 0x43e64 at 0x43ec4/0x44308.
+ * RAM 0xffffcac9 catalyst_monitor_active (u8): Catalyst monitor-active gate: written by 0x43c08 at 0x43e1e/0x43e2a (cac9 = cac8 && cb58 >= 38); read by 0x43e64 at 0x43e7c (pool @0x43f3a).
+ * RAM 0xffffad20 rear_o2_voltage_scaled (float): Rear O2 (sensor 2) scaled voltage: decode_u16_affine(7.63e-5, raw 0xffffad1c) produced by 0x1ae40; filtered by 0x43e64 into 0xffffcae0 (k=0.25) as the catalyst monitor's rear-sensor input.
+ * RAM 0xffffc6ec o2_ratio_threshold_index (float): Threshold index for the catalyst compare: = (o2_monitor_ratio_ch0 0xffffc6f0 + ch1 0xffffc6f4) * 0.5, written by the O2 response monitor 0x4128e at 0x41590-0x41594 (f32 0.5 @pool 0x415e0); indexes tbl 0x6b978 in 0x43e64 at 0x4431a.
+ */
 /* ROM address: 0x00043e64; body bytes: 1054; decompiled */
 
-undefined4 * FUN_00043e64(void)
+undefined4 * catalyst_efficiency_evaluate(void)
 
 {
   short sVar1;
@@ -64294,9 +64355,9 @@ undefined4 * FUN_00043e64(void)
   float fVar20;
   float fStack_38;
   
-  cVar2 = DAT_ffffcac9;
+  cVar2 = catalyst_monitor_active_ffffcac9;
   DAT_ffffcad4 = rx8_first_order_filter(diag_afr_word_a_ffffaa6c,DAT_ffffcad4,0.25,1e-05);
-  DAT_ffffcae0 = rx8_first_order_filter(DAT_ffffad20,DAT_ffffcae0,0.25,1e-05);
+  DAT_ffffcae0 = rx8_first_order_filter(rear_o2_voltage_scaled_ffffad20,DAT_ffffcae0,0.25,1e-05);
   uVar3 = DAT_ffffcb1e;
   fVar20 = 0.0;
   if (DAT_ffffd1c5 == '\x01') {
@@ -64310,7 +64371,7 @@ undefined4 * FUN_00043e64(void)
     DAT_ffffcb1c = 0;
     DAT_ffffcb1e = 0;
     DAT_ffffcb39 = 0;
-    DAT_ffffcacc = '\0';
+    catalyst_test_done_latch_ffffcacc = '\0';
     DAT_ffffcacb = '\0';
     puVar7 = &DAT_ffffcaf0;
     DAT_ffffcaca = 0;
@@ -64411,7 +64472,7 @@ undefined4 * FUN_00043e64(void)
       fVar20 = fVar15;
     }
     fVar16 = DAT_ffffcac4;
-    if (((0x3a9 < DAT_ffffcb1c) && (DAT_ffffcacc == '\0')) && (fVar16 = fVar20, DAT_ffffcb1c != 0))
+    if (((0x3a9 < DAT_ffffcb1c) && (catalyst_test_done_latch_ffffcacc == '\0')) && (fVar16 = fVar20, DAT_ffffcb1c != 0))
     {
       pfVar11 = (float *)&DAT_ffffcaf0;
       bVar8 = 0;
@@ -64428,11 +64489,11 @@ undefined4 * FUN_00043e64(void)
       } while (bVar8 < 10);
       uVar14 = rx8_decode_u16_affine(0x42000000,fVar20,(int)(short)DAT_ffffcb1c);
       fVar16 = (float)rx8_divide_with_zero_fallback(fStack_38,uVar14);
-      DAT_ffffcacc = '\x01';
+      catalyst_test_done_latch_ffffcacc = '\x01';
     }
     DAT_ffffcac4 = fVar16;
-    if (DAT_ffffcacc == '\x01') {
-      DAT_ffffcb50 = (float)lookup_2d_descriptor_scaled(DAT_ffffc6ec,&PTR_PTR_0006b978);
+    if (catalyst_test_done_latch_ffffcacc == '\x01') {
+      DAT_ffffcb50 = (float)lookup_2d_descriptor_scaled(o2_ratio_threshold_index_ffffc6ec,&PTR_PTR_0006b978);
       if (DAT_ffffcac4 < DAT_ffffcb50) {
         DAT_ffffcaca = 1;
       }
@@ -68379,7 +68440,7 @@ uint engine_stop_conditions_eval(void)
   }
   if ((((((DAT_ffffccec == '\0') && (DAT_ffffcced == '\x01')) && (shutdown_allowed_ffffccc1 == '\x01')) &&
        ((cVar10 == '\x01' && (cVar4 == '\0')))) && (plate_tp2_source_select_ffffcc98 == '\0')) &&
-     ((limp_home_request_ffffcc99 == '\0' && (DAT_ffffc63c == '\0')))) {
+     ((limp_home_request_ffffcc99 == '\0' && (checksum_error_flag_ffffc63c == '\0')))) {
     bVar1 = true;
   }
   else {
@@ -69055,27 +69116,27 @@ void ref_getSpeedLimitCal_(void)
   
   cVar1 = FUN_00049584();
   uVar2 = 0x80;
-  DAT_ffffcd0c = uVar2;
+  monitor_support_status_ffffcd0c = uVar2;
   if (cVar1 != '\n') {
     if (cVar1 == '\x01') {
-      DAT_ffffcd0c = 0x40;
+      monitor_support_status_ffffcd0c = 0x40;
     }
     else if (cVar1 == '\x02') {
-      DAT_ffffcd0c = 0x20;
+      monitor_support_status_ffffcd0c = 0x20;
     }
     else if (cVar1 == '\x06') {
-      DAT_ffffcd0c = 0x10;
+      monitor_support_status_ffffcd0c = 0x10;
     }
     else if (cVar1 == -0xf) {
-      DAT_ffffcd0c = 8;
+      monitor_support_status_ffffcd0c = 8;
     }
     else if (cVar1 == -0x10) {
-      DAT_ffffcd0c = 4;
+      monitor_support_status_ffffcd0c = 4;
     }
     else {
-      DAT_ffffcd0c = 0;
+      monitor_support_status_ffffcd0c = 0;
       if (cVar1 == '\x05') {
-        DAT_ffffcd0c = 2;
+        monitor_support_status_ffffcd0c = 2;
       }
     }
   }
@@ -69262,7 +69323,7 @@ void FUN_000497b8(void)
 
 {
   DAT_ffffcd3f = DAT_ffffb0cd;
-  DAT_ffffcd38 = DAT_ffffad20;
+  DAT_ffffcd38 = rear_o2_voltage_scaled_ffffad20;
   return;
 }
 
@@ -69314,7 +69375,7 @@ void FUN_00049836(void)
   else if (DAT_ffffae20 == '\x01') {
     DAT_ffffcd32 = rx8_add_u16_saturate((int)DAT_ffffcd32,1);
   }
-  else if (DAT_ffffad20 < 0.5) {
+  else if (rear_o2_voltage_scaled_ffffad20 < 0.5) {
     DAT_ffffcd32 = 0;
   }
   return;
@@ -69402,21 +69463,21 @@ undefined2 * FUN_00049964(void)
     puVar2 = (undefined2 *)(uint)DAT_ffffcd34;
     if ((((puVar2 != (undefined2 *)0x0) &&
          (puVar1 = (undefined2 *)(int)DAT_ffffcd1e, puVar1 != (undefined2 *)&UNK_ffffffff)) &&
-        ((DAT_ffffad20 < 0.3 || ((5.0 <= DAT_ffffcd2c && (DAT_ffffcd2c < 150.0)))))) &&
-       ((DAT_ffffad20 < 0.3 || ((0.6 <= DAT_ffffad20 || (0.05 <= DAT_ffffad20 - DAT_ffffcd38)))))) {
+        ((rear_o2_voltage_scaled_ffffad20 < 0.3 || ((5.0 <= DAT_ffffcd2c && (DAT_ffffcd2c < 150.0)))))) &&
+       ((rear_o2_voltage_scaled_ffffad20 < 0.3 || ((0.6 <= rear_o2_voltage_scaled_ffffad20 || (0.05 <= rear_o2_voltage_scaled_ffffad20 - DAT_ffffcd38)))))) {
       if (puVar2 != (undefined2 *)((int)&vector_Poweron_Reset + 1U)) {
-        DAT_ffffcd38 = DAT_ffffad20;
+        DAT_ffffcd38 = rear_o2_voltage_scaled_ffffad20;
         return puVar2;
       }
-      if (0.6 <= DAT_ffffad20) {
+      if (0.6 <= rear_o2_voltage_scaled_ffffad20) {
         if (DAT_ffffcd1e == -1) {
-          DAT_ffffcd38 = DAT_ffffad20;
+          DAT_ffffcd38 = rear_o2_voltage_scaled_ffffad20;
           return &DAT_0007c9cc;
         }
         DAT_ffffcd34 = 0;
         DAT_ffffcd20 = 0;
         fVar3 = DAT_ffffcd2c;
-        snapshot_DAT_ffffad20 = DAT_ffffad20;
+        snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
         DAT_ffffcd30 = rx8_add_u16_saturate((int)DAT_ffffcd30,1);
         DAT_ffffcd1e = rx8_add_u16_saturate((int)DAT_ffffcd1e,1);
         puVar1 = (undefined2 *)rx8_lookup_2d_raw_u16(fVar3,&tbl_table_2d_387_check_datatype_0006babc);
@@ -69433,15 +69494,15 @@ undefined2 * FUN_00049964(void)
         DAT_ffffcd38 = snapshot_DAT_ffffad20;
         return puVar1;
       }
-      if (DAT_ffffad20 < 0.3) {
-        DAT_ffffcd38 = DAT_ffffad20;
+      if (rear_o2_voltage_scaled_ffffad20 < 0.3) {
+        DAT_ffffcd38 = rear_o2_voltage_scaled_ffffad20;
         return puVar2;
       }
-      if (DAT_ffffad20 - DAT_ffffcd38 < 0.05) {
-        DAT_ffffcd38 = DAT_ffffad20;
+      if (rear_o2_voltage_scaled_ffffad20 - DAT_ffffcd38 < 0.05) {
+        DAT_ffffcd38 = rear_o2_voltage_scaled_ffffad20;
         return puVar2;
       }
-      fVar3 = DAT_ffffad20;
+      fVar3 = rear_o2_voltage_scaled_ffffad20;
       puVar1 = (undefined2 *)rx8_add_u16_saturate((int)DAT_ffffcd30,1);
       DAT_ffffcd30 = (short)puVar1;
       DAT_ffffcd38 = fVar3;
@@ -69451,7 +69512,7 @@ undefined2 * FUN_00049964(void)
   }
   DAT_ffffcd30 = 0;
   DAT_ffffcd20 = 0;
-  DAT_ffffcd38 = DAT_ffffad20;
+  DAT_ffffcd38 = rear_o2_voltage_scaled_ffffad20;
   return puVar1;
 }
 
@@ -69515,7 +69576,7 @@ void FUN_00049bf0(void)
   }
   else {
     cVar1 = rx8_is_outside_tolerance_band(DAT_ffffcd2c,0,0x3727c5ac);
-    if ((cVar1 != '\0') && (0.3 <= DAT_ffffad20)) {
+    if ((cVar1 != '\0') && (0.3 <= rear_o2_voltage_scaled_ffffad20)) {
       DAT_ffffcd2c = mass_air_flow_ffffa9ec;
     }
   }
@@ -69528,7 +69589,7 @@ void FUN_00049bf0(void)
 void FUN_00049c50(void)
 
 {
-  DAT_ffffcd54 = DAT_ffffad20;
+  DAT_ffffcd54 = rear_o2_voltage_scaled_ffffad20;
   return;
 }
 
@@ -69573,7 +69634,7 @@ uint FUN_00049cd6(void)
   uint uVar1;
   float snapshot_DAT_ffffad20;
   
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
   if (DAT_ffffd1c5 == 1) {
     DAT_ffffcd42 = 0;
     DAT_ffffcd50 = 0;
@@ -69586,14 +69647,14 @@ uint FUN_00049cd6(void)
     }
     uVar1 = (uint)DAT_ffffcd52;
     if ((((uVar1 == 0) || (4 < DAT_ffffcd42)) ||
-        ((DAT_ffffad20 < 0.4 && ((0.3 <= DAT_ffffad20 && (0.05 <= DAT_ffffad20 - DAT_ffffcd54))))))
-       || ((DAT_ffffcd58 == '\0' && (DAT_ffffad20 < 0.4)))) {
+        ((rear_o2_voltage_scaled_ffffad20 < 0.4 && ((0.3 <= rear_o2_voltage_scaled_ffffad20 && (0.05 <= rear_o2_voltage_scaled_ffffad20 - DAT_ffffcd54))))))
+       || ((DAT_ffffcd58 == '\0' && (rear_o2_voltage_scaled_ffffad20 < 0.4)))) {
       DAT_ffffcd52 = 0;
       DAT_ffffcd50 = 0;
       uVar1 = (uint)DAT_ffffd1c5;
     }
     else if (uVar1 == 1) {
-      if (DAT_ffffad20 < 0.3) {
+      if (rear_o2_voltage_scaled_ffffad20 < 0.3) {
         if (DAT_ffffcd42 < 5) {
           DAT_ffffcd52 = 0;
           DAT_ffffcd50 = rx8_add_u16_saturate((int)(short)DAT_ffffcd50,1);
@@ -69605,7 +69666,7 @@ uint FUN_00049cd6(void)
           DAT_ffffcd50 = 0;
         }
       }
-      else if (DAT_ffffad20 < 0.4) {
+      else if (rear_o2_voltage_scaled_ffffad20 < 0.4) {
         uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffcd50,1);
         DAT_ffffcd50 = (ushort)uVar1;
       }
@@ -69851,13 +69912,16 @@ void FUN_0004a1f0(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_enable_calc [medium]: Post-cat-trim monitor enable 0xffffcd9c: requires P2096/P2097 not stored, 0xffffb108 == 1, coolant in [70,120), IAT < 110, warm-up counter 0xffffcda8 >= 126 (0x7e), not cranking, 0xffffd1c5 == 0; called from 0x390fc section 1.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0004a1fa; body bytes: 306; decompiled */
 
-undefined1 * FUN_0004a1fa(void)
+undefined1 * candidate_post_cat_trim_enable_calc(void)
 
 {
   char cVar1;
@@ -69907,12 +69971,15 @@ undefined1 * FUN_0004a1fa(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_filter [medium]: While enabled: 0xffffcd78 = first_order_filter(0xffffb074 inferred_trim_b074, 0xffffcd78, k = 0.03) (jsr 0x23b0); counts enabled time 0xffffcd88; called from 0x390fc section 1.
+ */
 /* ROM address: 0x0004a356; body bytes: 84; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00049312 (84 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-uint FUN_0004a356(void)
+uint candidate_post_cat_trim_filter(void)
 
 {
   uint uVar1;
@@ -69920,7 +69987,7 @@ uint FUN_0004a356(void)
   DAT_ffffcdb2 = DAT_ffffcd8a;
   uVar1 = (uint)DAT_ffffcd9c;
   if (uVar1 == 1) {
-    DAT_ffffcd78 = rx8_first_order_filter(inferred_trim_b074_ffffb074_ffffb074,DAT_ffffcd78,0.03,1e-05);
+    post_cat_trim_filtered_ffffcd78 = rx8_first_order_filter(inferred_trim_b074_ffffb074_ffffb074,post_cat_trim_filtered_ffffcd78,0.03,1e-05);
     DAT_ffffcd88 = rx8_add_u16_saturate((int)DAT_ffffcd88,1);
     uVar1 = rx8_add_u16_saturate((int)DAT_ffffcd8a,1);
     DAT_ffffcd8a = (short)uVar1;
@@ -69932,16 +69999,19 @@ uint FUN_0004a356(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_lean_latch [medium]: Lean-side latch: if 0xffffcd78 > -0.034 (f32 @0x7ca60) for > 469 counts (u16 @0x7ca42) clears 0xffffcd7c/0xffffcd7d, else two-stage latch (0xffffcd8c > 312 -> cd7d, then cdaa > 312 && 0xffffb2f6 == 0 -> cd7c); called from 0x390fc section 1.
+ */
 /* ROM address: 0x0004a3fc; body bytes: 360; decompiled */
 
-undefined1 * FUN_0004a3fc(void)
+undefined1 * candidate_post_cat_trim_lean_latch(void)
 
 {
   undefined1 *puVar1;
   
   if (DAT_ffffd1c5 == '\0') {
     if (DAT_ffffcd9c == '\x01') {
-      if (-0.034 < DAT_ffffcd78) {
+      if (-0.034 < post_cat_trim_filtered_ffffcd78) {
         DAT_ffffcdae = rx8_add_u16_saturate((int)(short)DAT_ffffcdae,1);
         if (0x9b < DAT_ffffcdb2) {
           DAT_ffffcd94 = DAT_ffffcd8c;
@@ -70012,16 +70082,19 @@ undefined1 * FUN_0004a3fc(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_rich_latch [medium]: Mirror of 0x4a3fc on the rich side with +0.034 (f32 @0x7ca64) setting 0xffffcd7e; called from 0x390fc section 1.
+ */
 /* ROM address: 0x0004a5aa; body bytes: 360; decompiled */
 
-undefined1 * FUN_0004a5aa(void)
+undefined1 * candidate_post_cat_trim_rich_latch(void)
 
 {
   undefined1 *puVar1;
   
   if (DAT_ffffd1c5 == '\0') {
     if (DAT_ffffcd9c == '\x01') {
-      if (DAT_ffffcd78 < 0.034) {
+      if (post_cat_trim_filtered_ffffcd78 < 0.034) {
         DAT_ffffcdb0 = rx8_add_u16_saturate((int)(short)DAT_ffffcdb0,1);
         if (0x9b < DAT_ffffcdb2) {
           DAT_ffffcd98 = DAT_ffffcd90;
@@ -70096,6 +70169,10 @@ undefined1 * FUN_0004a5aa(void)
  * Descriptor 0x0006bac8: Table 2D - 388 Check DataType (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006bad4: Table 2D - 389 Check DataType (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_threshold_calc [medium]: Time-indexed thresholds: cda0 = lookup_2d(32*cd88, tbl 0x6bac8), cda4 = lookup_2d(·, tbl 0x6bad4); fcmp at 0x4a7b2/0x4a7be: cd78 < cda0 -> 0xffffcd80 = 1, cd78 >= cda4 -> 0xffffcd81 = 1; called from 0x390fc section 1.
+ * RAM 0xffffcd78 post_cat_trim_filtered (float): Filtered post-catalyst (rear-O2) fuel trim: 0x4a356 writes first_order_filter(0xffffb074 inferred_trim_b074, 0xffffcd78, k=0.03); compared against time-indexed thresholds by 0x4a770 (fcmp at 0x4a7b2/0x4a7be).
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
@@ -70105,14 +70182,14 @@ undefined1 * FUN_0004a5aa(void)
 /* Unique exact-byte match to related 60E0FC00 function at 0004972c (138 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0004a770(void)
+void candidate_post_cat_trim_threshold_calc(void)
 
 {
   undefined4 uVar1;
   float snapshot_DAT_ffffcd78;
   
   if (DAT_ffffd1c5 == '\0') {
-    snapshot_DAT_ffffcd78 = DAT_ffffcd78;
+    snapshot_DAT_ffffcd78 = post_cat_trim_filtered_ffffcd78;
     uVar1 = rx8_decode_u16_affine(0x42000000,0,(int)DAT_ffffcd88);
     DAT_ffffcda0 = (float)lookup_2d_descriptor_scaled(uVar1,&PTR_PTR_0006bac8);
     DAT_ffffcda4 = (float)lookup_2d_descriptor_scaled(uVar1,&PTR_PTR_0006bad4);
@@ -70135,12 +70212,15 @@ void FUN_0004a770(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_fault_aggregate [medium]: Aggregates cd83 = cd7d|cd7f, cd84 = cd7c|cd7e; called from 0x390fc section 1 before 0x4a84e.
+ */
 /* ROM address: 0x0004a7fa; body bytes: 84; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000497b6 (84 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0004a7fa(void)
+void candidate_post_cat_trim_fault_aggregate(void)
 
 {
   if (DAT_ffffd1c5 == '\0') {
@@ -70165,9 +70245,12 @@ void FUN_0004a7fa(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * post_cat_trim_dtc_set [high]: P2096/P2097 setter (ids 0x59/0x5a -> slots 0x53/0x54): jsr 0x5fd38 with mov #0x59,r4 in delay slots 0x4a864/0x4a8b4 and mov #0x5a,r4 in 0x4a8c6/0x4a8dc (r5 = 1 fail / 2 pass); called from 0x390fc section 1 (jsr at 0x391f4).
+ */
 /* ROM address: 0x0004a84e; body bytes: 92; decompiled */
 
-uint FUN_0004a84e(void)
+uint post_cat_trim_dtc_set(void)
 
 {
   uint uVar1;
@@ -71174,7 +71257,7 @@ undefined1 * FUN_0004b808(void)
   if (((DAT_ffffce52 == '\0') &&
       (puVar1 = (undefined1 *)(uint)DAT_ffffc4c0, puVar1 == (undefined1 *)0x1)) &&
      (DAT_ffffce51 == '\0')) {
-    puVar1 = (undefined1 *)(int)DAT_ffffcd0c;
+    puVar1 = (undefined1 *)(int)monitor_support_status_ffffcd0c;
     if (((uint)puVar1 & 0x80) == 0) {
       DAT_ffffce44 = DAT_ffffc4c2;
     }
@@ -72977,7 +73060,7 @@ undefined4 * FUN_0004e398(void)
   undefined4 *puVar2;
   undefined4 uVar3;
   
-  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   puVar1 = (undefined4 *)rx8_lookup_2d_raw_u16(uVar3,&tbl_table_2d_366_check_datatype_0006b3bc);
   DAT_ffffcf78 = DAT_ffffd26f;
   if (DAT_ffffd26f == 0) {
@@ -73000,13 +73083,13 @@ undefined4 * FUN_0004e398(void)
     puVar2 = (undefined4 *)0x1;
     if ((DAT_ffffcf7a == '\x01') ||
        ((puVar2 = (undefined4 *)(uint)DAT_ffffd26f, puVar2 == (undefined4 *)0x1 &&
-        (((((puVar2 = (undefined4 *)0x1, DAT_ffffd045 == '\x01' ||
-            (puVar2 = (undefined4 *)0x1, DAT_ffffd042 == '\x01')) ||
+        (((((puVar2 = (undefined4 *)0x1, evap_p0442_pending_ffffd045 == '\x01' ||
+            (puVar2 = (undefined4 *)0x1, evap_p0455_pending_ffffd042 == '\x01')) ||
            ((puVar2 = (undefined4 *)0x1, DAT_ffffd10f == '\x01' ||
             ((puVar2 = (undefined4 *)0x1, DAT_ffffd110 == '\x01' ||
              (puVar2 = (undefined4 *)0x1, DAT_ffffd112 == '\x01')))))) ||
           (puVar2 = (undefined4 *)0x1, DAT_ffffd113 == '\x01')) ||
-         (((puVar2 = (undefined4 *)0x1, DAT_ffffd115 == '\x01' ||
+         (((puVar2 = (undefined4 *)0x1, evap_p0446_pending_ffffd115 == '\x01' ||
            (puVar2 = (undefined4 *)0x1, DAT_ffffd117 == '\x01')) ||
           (puVar2 = (undefined4 *)(uint)DAT_ffffd119, puVar2 == (undefined4 *)0x1)))))))) {
       DAT_ffffcf79 = 1;
@@ -73105,7 +73188,7 @@ void FUN_0004e5f0(void)
 void FUN_0004e5fa(void)
 
 {
-  ref_validateAddressCopy_float_ADDRESS__(&DAT_ffff867c);
+  ref_validateAddressCopy_float_ADDRESS__(&fuel_level_e2ram_cell_ffff867c);
   return;
 }
 
@@ -73115,7 +73198,7 @@ void FUN_0004e5fa(void)
 void FUN_0004e602(void)
 
 {
-  ref_updateMemoryAtAddress_float_VAL_ADDR(0,&DAT_ffff867c);
+  ref_updateMemoryAtAddress_float_VAL_ADDR(0,&fuel_level_e2ram_cell_ffff867c);
   return;
 }
 
@@ -73154,25 +73237,28 @@ uint FUN_0004e622(void)
   uVar1 = (uint)DAT_ffffcfb5;
   if ((((uVar1 & 0x80) == 0) && (uVar1 = (uint)bVar2, uVar1 == 1)) &&
      (uVar1 = (uint)DAT_ffffcf96, uVar1 == 1)) {
-    uVar1 = ref_updateMemoryAtAddress_float_VAL_ADDR(DAT_ffffcf90,&DAT_ffff867c);
+    uVar1 = ref_updateMemoryAtAddress_float_VAL_ADDR(DAT_ffffcf90,&fuel_level_e2ram_cell_ffff867c);
   }
   DAT_ffffcf96 = bVar2;
   return uVar1;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * fuel_level_window_flags [high]: EVAP enable window: 0xffffcf94 = fuel level >= 15 %, 0xffffcf95 = level >= 85 % (hysteresis 14.608 / 84.608 on 0xffffcf90, filtered from u8@0xffffc000 * 0.390625 by 0x4e60a/0x4e622); called from 0x3957c.
+ */
 /* ROM address: 0x0004e692; body bytes: 80; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0004c166 (80 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined4 FUN_0004e692(void)
+undefined4 fuel_level_window_flags(void)
 
 {
   undefined4 uVar1;
   float extraout_fr0;
   
-  uVar1 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar1 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   if (extraout_fr0 < 15.0) {
     if (extraout_fr0 < 14.6079) {
       DAT_ffffcf94 = 0;
@@ -73283,12 +73369,16 @@ bool FUN_0004e7da(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * ftp_adc_to_volts [high]: Fuel tank pressure ADC scale: 0xffffcfa4 = 0xffff9ef6 >> 6 (10-bit, AN9 raw from the 0x6884 sweep ADDR9H -> 0xffff9ee4+18), 0xffffcfa0 = cfa4 * 0.0048828125 (f32 0x3ba00000 @pool 0x4e894 = 5/1024 per count; the >>6 is three shlr2 at 0x4e810-0x4e814); called from 0x38e12.
+ * RAM 0xffff9ef6 adc_an9_raw (u16): AN9 raw ADC result: 0x6884 sweep copies ADDR9H -> 0xffff9ee4+18 = 0xffff9ef6; consumed by 0x4e802 as the fuel-tank-pressure input (>>6, *0.0048828125 = 5/1024). Wiring of AN9 is not documented in pcm_connections.tsv - inferred from dataflow.
+ */
 /* ROM address: 0x0004e802; body bytes: 38; decompiled */
 
-void FUN_0004e802(void)
+void ftp_adc_to_volts(void)
 
 {
-  DAT_ffffcfa4 = DAT_ffff9ef6 >> 6;
+  DAT_ffffcfa4 = adc_an9_raw_ffff9ef6 >> 6;
   DAT_ffffcfa0 = rx8_decode_u16_affine(0x3ba00000,0,DAT_ffffcfa4);
   return;
 }
@@ -73374,7 +73464,7 @@ char FUN_0004e928(void)
   char cVar1;
   
   cVar1 = '\x01';
-  if ((DAT_ffffd040 == '\x01') || (cVar1 = DAT_ffffd0a8, DAT_ffffd0a8 == '\x01')) {
+  if ((evap_test_running_ffffd040 == '\x01') || (cVar1 = DAT_ffffd0a8, DAT_ffffd0a8 == '\x01')) {
     DAT_ffffcfc6 = 1;
   }
   else {
@@ -73881,7 +73971,7 @@ ushort FUN_0004f1f8(void)
   ushort uVar2;
   undefined4 uVar3;
   
-  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   uVar2 = rx8_lookup_2d_raw_u16(uVar3,&tbl_table_2d_366_check_datatype_0006b3bc);
   DAT_ffffcfcc = uVar2;
   bVar1 = DAT_ffffcfaa < uVar2;
@@ -73985,7 +74075,7 @@ void FUN_0004f31a(void)
   
   cVar4 = DAT_ffffd0f2;
   cVar3 = DAT_ffffd0a8;
-  cVar2 = DAT_ffffd040;
+  cVar2 = evap_test_running_ffffd040;
   cVar1 = DAT_ffffcf85;
   uVar5 = sh_raise_interrupt_mask_return_previous(0x10);
   if (DAT_ffffcfbe == '\0') {
@@ -74031,12 +74121,15 @@ uint FUN_0004f3c2(void)
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006b3f0: Table 2D - 235 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ftp_battery_comp_integrator [medium]: ref_interestingFunc1: integrates 0xffffcfd8 += cfa0 * cffc/33/4 where cffc = lookup_2d(battery 0xffffb590, tbl 0x6b3f0); after 10 samples (0xffffcff9) averages into 0xffffcfdc; called from 0x38e12.
+ */
 /* ROM address: 0x0004f444; body bytes: 204; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0004d004 (204 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined1 * ref_interestingFunc1(void)
+undefined1 * candidate_ftp_battery_comp_integrator(void)
 
 {
   undefined1 *puVar1;
@@ -74069,9 +74162,12 @@ undefined1 * ref_interestingFunc1(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * ftp_pressure_filter [medium]: When sealed (0xffffcfbe == 1) && 10 samples done: 0xffffcfe0 = first_order_filter(0xffffcfdc, 0xffffcfe0, 0.03125/0.07422); the filtered tank pressure; called from 0x38e12.
+ */
 /* ROM address: 0x0004f510; body bytes: 80; decompiled */
 
-uint FUN_0004f510(void)
+uint candidate_ftp_pressure_filter(void)
 
 {
   uint uVar1;
@@ -74093,12 +74189,15 @@ uint FUN_0004f510(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * ftp_pressure_latch_min [medium]: Same gate: 0xffffcfe4 = latched sample of 0xffffcfe0, 0xffffcfe8 = running minimum; called from 0x38e12.
+ */
 /* ROM address: 0x0004f59a; body bytes: 122; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0004d15a (122 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0004f59a(void)
+void candidate_ftp_pressure_latch_min(void)
 
 {
   if ((DAT_ffffcfbe == 1) && (DAT_ffffcff9 == '\n')) {
@@ -74397,9 +74496,13 @@ void FUN_0004faae(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_test_start [high]: Sets 0xffffd040 = EVAP test running when enable conditions hold (0xffffcfb5 & 0x80 clear, 0xffffd00e == 1, 0xffffd010 == 0, shadow bytes 0xffff86a4/0xffff86a6/0xffff86a0 == 0, 0xffffcfb1 != 0, 0xffffd0a8); on 0->1 edge clears P0455/P0442 latches (0xffffd042/d043/d045/d046) and floats 0xffff8684/0x868c/0x8694; called from 0x3957c.
+ * RAM 0xffffd040 evap_test_running (u8): EVAP leak-test-running flag: set by 0x4fb54 when enable conditions hold; on 0->1 edge clears the P0455/P0442 latches and resets floats 0xffff8684/0x868c/0x8694; gates purge enable (0x21d8a).
+ */
 /* ROM address: 0x0004fb54; body bytes: 304; decompiled */
 
-uint FUN_0004fb54(void)
+uint evap_test_start(void)
 
 {
   char cVar1;
@@ -74408,7 +74511,7 @@ uint FUN_0004fb54(void)
   undefined4 uVar4;
   
   uVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff869c,0);
-  cVar1 = DAT_ffffd040;
+  cVar1 = evap_test_running_ffffd040;
   if ((((((((int)DAT_ffffcfb5 & 0x80U) != 0) && (DAT_ffffd00e == '\x01')) && (DAT_ffffd010 == '\0'))
        && ((DAT_ffffccc6 == '\0' && (DAT_ffffa8ea == '\0')))) && (DAT_ffffbda0 == '\0')) ||
      (uVar3 = (uint)DAT_ffffcf78, uVar3 == 1)) {
@@ -74431,21 +74534,21 @@ LAB_0004fc1a:
             uVar3 = (uint)DAT_ffffd0a8;
             if (uVar3 != 1) goto LAB_0004fc5c;
           }
-          DAT_ffffd040 = 1;
+          evap_test_running_ffffd040 = 1;
           goto LAB_0004fc5e;
         }
       }
     }
   }
 LAB_0004fc5c:
-  DAT_ffffd040 = 0;
+  evap_test_running_ffffd040 = 0;
 LAB_0004fc5e:
-  if ((cVar1 == '\0') && (uVar3 = (uint)DAT_ffffd040, uVar3 == 1)) {
+  if ((cVar1 == '\0') && (uVar3 = (uint)evap_test_running_ffffd040, uVar3 == 1)) {
     uVar4 = 0;
-    DAT_ffffd042 = 0;
-    DAT_ffffd043 = 0;
-    DAT_ffffd045 = 0;
-    DAT_ffffd046 = 0;
+    evap_p0455_pending_ffffd042 = 0;
+    evap_p0455_confirmed_ffffd043 = 0;
+    evap_p0442_pending_ffffd045 = 0;
+    evap_p0442_confirmed_ffffd046 = 0;
     ref_updateMemoryAtAddress_float_VAL_ADDR(0,&DAT_ffff8684);
     ref_updateMemoryAtAddress_float_VAL_ADDR(uVar4,&DAT_ffff868c);
     uVar3 = ref_updateMemoryAtAddress_float_VAL_ADDR(uVar4,&DAT_ffff8694);
@@ -74483,7 +74586,7 @@ uint FUN_0004fce0(void)
 {
   uint uVar1;
   
-  uVar1 = (uint)DAT_ffffd040;
+  uVar1 = (uint)evap_test_running_ffffd040;
   if ((((uVar1 == 1) && (uVar1 = (uint)DAT_ffffcfaa, 0x4e < uVar1)) &&
       (uVar1 = (uint)DAT_ffffd07f, uVar1 != 0)) && (DAT_ffffcff8 == '\0')) {
     DAT_ffffd047 = 1;
@@ -74520,7 +74623,7 @@ char ref_fuelLevelSomething(void)
   float fVar3;
   
   fVar3 = 0.0;
-  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd04c = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_236_0006b404);
   DAT_ffffd050 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_237_0006b418);
   DAT_ffffd054 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_238_0006b42c);
@@ -74561,6 +74664,10 @@ char ref_fuelLevelSomething(void)
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006b4b0: Table 2D - 368 Check DataType (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_pressure_drop_calc [medium]: When test running && elapsed >= lookup_2d(fuel level 0xffff867c, tbl 0x6b4b0) && 0xffffcf85 < 0x28: 0xffff8684 = 0xffffcfe0 - 0xffffcfe8 (total pressure drop during the sealed test); called from 0x3957c.
+ * RAM 0xffff867c fuel_level_e2ram_cell (floatpair): E2RAM-backed checksummed float cell holding filtered fuel level %: written from 0xffffcf90 when (0xffffcfb5 & 0x80) == 0 by 0x4e60a/0x4e622; X axis of the leak thresholds (0x50018 tbl 0x6b4b0, 0x50b58, 0x5104a, ...).
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
@@ -74570,7 +74677,7 @@ char ref_fuelLevelSomething(void)
 /* Unique exact-byte match to related 60E0FC00 function at 0004dc34 (152 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined1 * FUN_00050018(void)
+undefined1 * candidate_evap_pressure_drop_calc(void)
 
 {
   ushort snapshot_DAT_ffffcfaa;
@@ -74580,13 +74687,13 @@ undefined1 * FUN_00050018(void)
   
   snapshot_DAT_ffffcfaa = DAT_ffffcfaa;
   uVar4 = 0;
-  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd078 = rx8_lookup_2d_raw_u16(uVar3,&tbl_table_2d_368_check_datatype_0006b4b0);
   if (DAT_ffffd1c5 == '\x01') {
     puVar2 = (undefined1 *)ref_updateMemoryAtAddress_float_VAL_ADDR(uVar4,&DAT_ffff8684);
     return puVar2;
   }
-  if (((DAT_ffffd040 != '\x01') || (DAT_ffffd078 < snapshot_DAT_ffffcfaa)) &&
+  if (((evap_test_running_ffffd040 != '\x01') || (DAT_ffffd078 < snapshot_DAT_ffffcfaa)) &&
      ((DAT_ffffcf85 < 0x28 || ((snapshot_DAT_ffffcfaa <= DAT_ffffcfa8 || (DAT_ffffcff8 != '\0')))))) {
     return &DAT_0007dd8d;
   }
@@ -74618,16 +74725,16 @@ uint FUN_000500b0(void)
   snapshot_DAT_ffffcfaa = DAT_ffffcfaa;
   uVar5 = 0;
   fVar4 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8684);
-  uVar5 = ref_readValue_float_DEFAULTVAL_ADDRESS(uVar5,&DAT_ffff867c);
+  uVar5 = ref_readValue_float_DEFAULTVAL_ADDRESS(uVar5,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd070 = rx8_lookup_2d_raw_u16(uVar5,&tbl_table_2d_367_check_datatype_0006b4a4);
   DAT_ffffd07a = rx8_lookup_2d_raw_u16(uVar5,&tbl_table_2d_368_check_datatype_0006b4b0);
-  snapshot_DAT_ffffd040 = DAT_ffffd040;
+  snapshot_DAT_ffffd040 = evap_test_running_ffffd040;
   DAT_ffffd048 = 0;
   DAT_ffffd049 = 0;
   if ((DAT_ffffd1c5 == '\x01') || (DAT_ffffd03f == '\x01')) {
     DAT_ffffd041 = '\0';
   }
-  else if (((snapshot_DAT_ffffcfaa == DAT_ffffd070) && (fVar4 < DAT_ffffd020)) && (DAT_ffffd040 == 1)) {
+  else if (((snapshot_DAT_ffffcfaa == DAT_ffffd070) && (fVar4 < DAT_ffffd020)) && (evap_test_running_ffffd040 == 1)) {
     DAT_ffffd041 = '\x01';
   }
   if ((DAT_ffffd1c5 == '\x01') || (DAT_ffffd03f == '\x01')) {
@@ -74636,10 +74743,10 @@ uint FUN_000500b0(void)
   }
   else {
     if (((snapshot_DAT_ffffcfaa == DAT_ffffd07a) && (fVar4 < DAT_ffffd024)) && (DAT_ffffd041 == '\x01')) {
-      if (DAT_ffffd040 != 1) {
+      if (evap_test_running_ffffd040 != 1) {
         DAT_ffffd048 = 0;
         DAT_ffffd049 = 0;
-        return (uint)DAT_ffffd040;
+        return (uint)evap_test_running_ffffd040;
       }
       ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86a0,1);
       DAT_ffffd048 = 1;
@@ -74657,23 +74764,26 @@ uint FUN_000500b0(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_p0455_evaluate [high]: P0455 (large leak, id 0x31 -> slot 0x30): shadow bytes 0xffff86a0/0xffff86a2 -> pending 0xffffd042 / confirmed 0xffffd043; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x502bc/0x502e8/0x50a84; called from 0x3957c.
+ */
 /* ROM address: 0x00050250; body bytes: 146; decompiled */
 
-uint FUN_00050250(void)
+uint evap_p0455_evaluate(void)
 
 {
   uint uVar1;
   char cVar2;
   
   if (DAT_ffffd03d == '\x01') {
-    DAT_ffffd042 = 0;
-    DAT_ffffd043 = 0;
+    evap_p0455_pending_ffffd042 = 0;
+    evap_p0455_confirmed_ffffd043 = 0;
     uVar1 = 1;
   }
   else if ((DAT_ffffd039 == '\x01') || (uVar1 = (uint)DAT_ffffcf78, uVar1 == 1)) {
     cVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a0,0);
     if ((cVar2 == '\x01') && (cVar2 = ref_getFaultStatus__(0x31), cVar2 == '\0')) {
-      DAT_ffffd042 = 1;
+      evap_p0455_pending_ffffd042 = 1;
       ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86a0,0);
     }
     uVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a2,0);
@@ -74682,7 +74792,7 @@ uint FUN_00050250(void)
       uVar1 = ref_getFaultStatus__(0x31);
       uVar1 = uVar1 & 0xff;
       if (uVar1 == 0) {
-        DAT_ffffd043 = 1;
+        evap_p0455_confirmed_ffffd043 = 1;
         uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86a2,0);
         return uVar1;
       }
@@ -74715,16 +74825,16 @@ uint FUN_00050308(void)
   snapshot_DAT_ffffcfaa = DAT_ffffcfaa;
   uVar6 = 0;
   fVar5 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8684);
-  uVar6 = ref_readValue_float_DEFAULTVAL_ADDRESS(uVar6,&DAT_ffff867c);
+  uVar6 = ref_readValue_float_DEFAULTVAL_ADDRESS(uVar6,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd072 = rx8_lookup_2d_raw_u16(uVar6,&tbl_table_2d_367_check_datatype_0006b4a4);
   DAT_ffffd07c = rx8_lookup_2d_raw_u16(uVar6,&tbl_table_2d_368_check_datatype_0006b4b0);
-  snapshot_DAT_ffffd040 = DAT_ffffd040;
+  snapshot_DAT_ffffd040 = evap_test_running_ffffd040;
   DAT_ffffd04a = 0;
   DAT_ffffd04b = 0;
   if ((DAT_ffffd1c5 == '\x01') || (DAT_ffffd03f == '\x01')) {
     DAT_ffffd044 = '\0';
   }
-  else if (((snapshot_DAT_ffffcfaa == DAT_ffffd072) && (fVar5 < DAT_ffffd018)) && (DAT_ffffd040 == 1)) {
+  else if (((snapshot_DAT_ffffcfaa == DAT_ffffd072) && (fVar5 < DAT_ffffd018)) && (evap_test_running_ffffd040 == 1)) {
     DAT_ffffd044 = '\x01';
   }
   if ((DAT_ffffd1c5 == '\x01') || (DAT_ffffd03f == '\x01')) {
@@ -74733,10 +74843,10 @@ uint FUN_00050308(void)
   }
   else {
     if (((snapshot_DAT_ffffcfaa == DAT_ffffd07c) && (fVar5 < DAT_ffffd01c)) && (DAT_ffffd044 == '\x01')) {
-      if (DAT_ffffd040 != 1) {
+      if (evap_test_running_ffffd040 != 1) {
         DAT_ffffd04a = 0;
         DAT_ffffd04b = 0;
-        return (uint)DAT_ffffd040;
+        return (uint)evap_test_running_ffffd040;
       }
       cVar4 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a0,0);
       if (cVar4 == '\0') {
@@ -74757,9 +74867,12 @@ uint FUN_00050308(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_p0442_evaluate [high]: P0442 (small leak, id 0x2e -> slot 0x2d): shadow 0xffff86a4/0xffff86a6 -> pending 0xffffd045 / confirmed 0xffffd046; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x50536/0x5057a/0x50974; called from 0x3957c.
+ */
 /* ROM address: 0x000504e0; body bytes: 194; decompiled */
 
-uint FUN_000504e0(void)
+uint evap_p0442_evaluate(void)
 
 {
   char cVar1;
@@ -74772,16 +74885,16 @@ uint FUN_000504e0(void)
     uVar2 = 0;
   }
   if (DAT_ffffd03e == '\x01') {
-    DAT_ffffd045 = 0;
+    evap_p0442_pending_ffffd045 = 0;
   }
   else if (((uVar2 == 1) &&
            (cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a4,0), cVar1 == '\x01')) &&
           (cVar1 = ref_getFaultStatus__(0x2e), cVar1 == '\0')) {
-    DAT_ffffd045 = 1;
+    evap_p0442_pending_ffffd045 = 1;
     ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86a4,0);
   }
   if (DAT_ffffd03d == '\x01') {
-    DAT_ffffd046 = 0;
+    evap_p0442_confirmed_ffffd046 = 0;
     uVar2 = 1;
   }
   else if (uVar2 == 1) {
@@ -74791,7 +74904,7 @@ uint FUN_000504e0(void)
       uVar2 = ref_getFaultStatus__(0x2e);
       uVar2 = uVar2 & 0xff;
       if (uVar2 == 0) {
-        DAT_ffffd046 = 1;
+        evap_p0442_confirmed_ffffd046 = 1;
         uVar2 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86a6,0);
         return uVar2;
       }
@@ -74821,7 +74934,7 @@ undefined1 * FUN_000505c0(void)
   bVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a4,0);
   bVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a6,0);
   uVar5 = 0;
-  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd074 = rx8_lookup_2d_raw_u16(uVar4,&tbl_table_2d_367_check_datatype_0006b4a4);
   if (DAT_ffffd1c5 == '\x01') {
     puVar1 = (undefined1 *)ref_updateMemoryAtAddress_float_VAL_ADDR(uVar5,&DAT_ffff868c);
@@ -74866,7 +74979,7 @@ undefined1 * FUN_00050668(void)
   bVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a0,0);
   bVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86a2,0);
   uVar5 = 0;
-  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd076 = rx8_lookup_2d_raw_u16(uVar4,&tbl_table_2d_367_check_datatype_0006b4a4);
   if (DAT_ffffd1c5 == '\x01') {
     puVar1 = (undefined1 *)ref_updateMemoryAtAddress_float_VAL_ADDR(uVar5,&DAT_ffff8694);
@@ -75035,7 +75148,7 @@ uint FUN_00050950(void)
     uVar1 = ref_getFaultStatus__(0x2e);
     uVar1 = uVar1 & 0xff;
     if (uVar1 == 0) {
-      DAT_ffffd045 = 1;
+      evap_p0442_pending_ffffd045 = 1;
     }
   }
   return uVar1;
@@ -75124,9 +75237,12 @@ LAB_00050b0e:
  * Descriptor 0x0006b4f8: Table 2D - 247 (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006b50c: Table 2D - 248 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_purge_threshold_calc [medium]: Thresholds from fuel level: 0xffffd0bc = 2d(0x6b4f8), 0xffffd0c0 = 2d(0x6b50c), 0xffffd0b8 = 2d(0xffffd014, 0x6b4e4); during purge (0xffffd0a8) writes 0xffff86b8 = d0b8*d0bc and 0xffffd09c = d0b8*d0c0; called from 0x3957c.
+ */
 /* ROM address: 0x00050b58; body bytes: 170; decompiled */
 
-uint FUN_00050b58(void)
+uint candidate_evap_purge_threshold_calc(void)
 
 {
   char cVar1;
@@ -75135,7 +75251,7 @@ uint FUN_00050b58(void)
   float fVar4;
   
   fVar4 = 0.0;
-  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd0bc = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_247_0006b4f8);
   DAT_ffffd0c0 = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_248_0006b50c);
   DAT_ffffd0b8 = (float)lookup_2d_descriptor_scaled(DAT_ffffd014,&tbl_table_2d_246_0006b4e4);
@@ -75177,9 +75293,12 @@ undefined2 * FUN_00050c4c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_pressure_band_timestamps [medium]: During the sealed phase (0xffffd0ab) records counter 0xffffcfaa timestamps when filtered pressure 0xffffcfe4 crosses bands cfe4-0.00035 / cfe4-0.0007 into 0xffffd08c/0xffffd090/0xffffd0a0/0xffffd0a6/0xffffd0a2/0xffffd0a4; called from 0x3957c.
+ */
 /* ROM address: 0x00050c8c; body bytes: 220; decompiled */
 
-undefined2 * FUN_00050c8c(void)
+undefined2 * candidate_evap_pressure_band_timestamps(void)
 
 {
   undefined2 *puVar1;
@@ -75227,9 +75346,12 @@ undefined2 * FUN_00050c8c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_decay_rate_calc [medium]: Computes decay rates 0.35/dt into E2RAM floats 0xffff86a8/0xffff86b0 and percent ratio 0xffffd094 = rate1/rate2*100; called from 0x3957c.
+ */
 /* ROM address: 0x00050d98; body bytes: 388; decompiled */
 
-char FUN_00050d98(void)
+char candidate_evap_decay_rate_calc(void)
 
 {
   char cVar1;
@@ -75351,13 +75473,16 @@ undefined4 * FUN_00050f54(void)
  * Descriptor 0x0006b52c: Table 2D - 370 Check DataType (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006b5c0: Table 2D - 374 Check DataType (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_p0456_evaluate [high]: P0456 (0.02-inch leak, id 0x32 -> slot 0x31): thresholds 2d(0x6b5c0)/2d(0x6b4d0)/raw 2d(0x6b520)/raw 2d(0x6b52c) on fuel level; sets shadow 0xffff86c0/0xffff86c2 and pending/confirmed 0xffffd0a9/0xffffd0aa; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51270/0x5129a (jsr at 0x5126e/0x51298); called from 0x3957c.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0005104a; body bytes: 490; decompiled */
 
-uint FUN_0005104a(void)
+uint evap_p0456_evaluate(void)
 
 {
   ushort snapshot_DAT_ffffd0a4;
@@ -75370,7 +75495,7 @@ uint FUN_0005104a(void)
   
   snapshot_DAT_ffffd0a4 = DAT_ffffd0a4;
   uVar7 = 0;
-  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   fVar5 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(uVar7,&DAT_ffff86a8);
   DAT_ffffd0c4 = (float)lookup_2d_descriptor_scaled(uVar4,&tbl_table_2d_374_check_datatype_0006b5c0);
   DAT_ffffd0c8 = (float)lookup_2d_descriptor_scaled(uVar4,&tbl_table_2d_245_0006b4d0);
@@ -75398,14 +75523,14 @@ uint FUN_0005104a(void)
   }
   FUN_00052f44();
   if (DAT_ffffd03d == '\x01') {
-    DAT_ffffd0a9 = 0;
-    DAT_ffffd0aa = 0;
+    evap_p0456_pending_ffffd0a9 = 0;
+    evap_p0456_confirmed_ffffd0aa = 0;
     uVar2 = 1;
   }
   else if ((DAT_ffffd039 == '\x01') || (uVar2 = (uint)DAT_ffffcf78, uVar2 == 1)) {
     cVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c0,0);
     if ((cVar3 == '\x01') && (cVar3 = ref_getFaultStatus__(0x32), cVar3 == '\0')) {
-      DAT_ffffd0a9 = 1;
+      evap_p0456_pending_ffffd0a9 = 1;
       ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c0,0);
     }
     uVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c2,0);
@@ -75414,7 +75539,7 @@ uint FUN_0005104a(void)
       uVar2 = ref_getFaultStatus__(0x32);
       uVar2 = uVar2 & 0xff;
       if (uVar2 == 0) {
-        DAT_ffffd0aa = 1;
+        evap_p0456_confirmed_ffffd0aa = 1;
         uVar2 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c2,0);
       }
     }
@@ -75437,8 +75562,8 @@ uint FUN_000512c2(void)
   uVar1 = (uint)DAT_ffffcfb5;
   bVar2 = -(((uVar1 & 0x80) == 0) + -1);
   if ((DAT_ffffd0d5 == '\0') && (uVar1 = (uint)bVar2, uVar1 == 1)) {
-    DAT_ffffd0a9 = 0;
-    DAT_ffffd0aa = 0;
+    evap_p0456_pending_ffffd0a9 = 0;
+    evap_p0456_confirmed_ffffd0aa = 0;
   }
   DAT_ffffd0d5 = bVar2;
   return uVar1;
@@ -75603,7 +75728,7 @@ undefined4 * FUN_000514c8(void)
       puVar4 = (undefined4 *)(uVar3 & 0xff);
       if ((((((puVar4 != (undefined4 *)(uVar2 & 0xff)) &&
              (puVar4 = (undefined4 *)(int)DAT_ffffd10e, puVar4 == (undefined4 *)0x0)) &&
-            (DAT_ffffcac9 == '\0')) &&
+            (catalyst_monitor_active_ffffcac9 == '\0')) &&
            ((puVar4 = (undefined4 *)&DAT_ffffcf78, DAT_ffffcf78 == '\0' && (DAT_ffffcf85 == '\0'))))
           && (DAT_ffffd240 == 0)) && (DAT_ffffcd74 == '\0')) {
         puVar4 = (undefined4 *)0x1;
@@ -75703,9 +75828,12 @@ undefined4 * FUN_00051744(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_p0441_confirmed [medium]: P0441 confirm: 0xffffd0f2 == 1 && 0xffffcfaa > 0x3e && 0xffffcfe0 <= 0xffffd0dc and no stored fault -> 0xffffd0f5 = 1 (confirmed), 0xffffd0fb = 1; called from 0x3957c.
+ */
 /* ROM address: 0x000517ce; body bytes: 96; decompiled */
 
-undefined1 * FUN_000517ce(void)
+undefined1 * candidate_evap_p0441_confirmed(void)
 
 {
   undefined1 *puVar1;
@@ -75713,8 +75841,8 @@ undefined1 * FUN_000517ce(void)
   
   DAT_ffffd0fb = 0;
   if (DAT_ffffd1c5 == '\x01') {
-    puVar1 = &DAT_ffffd0f5;
-    DAT_ffffd0f5 = 0;
+    puVar1 = &evap_p0441_confirmed_ffffd0f5;
+    evap_p0441_confirmed_ffffd0f5 = 0;
   }
   else {
     puVar1 = (undefined1 *)(uint)DAT_ffffd0f2;
@@ -75724,7 +75852,7 @@ undefined1 * FUN_000517ce(void)
       uVar2 = ref_getFaultStatus__(0x2d);
       puVar1 = (undefined1 *)(uVar2 & 0xff);
       if (puVar1 == (undefined1 *)0x0) {
-        DAT_ffffd0f5 = 1;
+        evap_p0441_confirmed_ffffd0f5 = 1;
         DAT_ffffd0fb = 1;
       }
     }
@@ -75747,11 +75875,11 @@ uint FUN_0005182e(void)
   else {
     uVar1 = (uint)DAT_ffffd0f2;
     if (((uVar1 == 1) && (uVar1 = (uint)DAT_ffffcfaa, uVar1 == 0x88)) ||
-       ((DAT_ffffd106 == '\0' && (uVar1 = (uint)DAT_ffffd0f5, uVar1 == 1)))) {
+       ((DAT_ffffd106 == '\0' && (uVar1 = (uint)evap_p0441_confirmed_ffffd0f5, uVar1 == 1)))) {
       DAT_ffffd0e0 = DAT_ffffcfe0;
     }
   }
-  DAT_ffffd106 = DAT_ffffd0f5;
+  DAT_ffffd106 = evap_p0441_confirmed_ffffd0f5;
   return uVar1;
 }
 
@@ -75768,9 +75896,12 @@ char FUN_0005187c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_p0441_pending [high]: P0441 (incorrect purge flow, id 0x2d -> slot 0x2c): when purge phase flag 0xffffd0f2 == 1 && counter 0xffffcfaa == 0x88 && flow deviation |d0ec - d0e8| < 10.0098 and P0441 not stored -> 0xffffd0f4 = 1 (pending), 0xffffd0fa = 1; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slots 0x51814/0x51968 (jsr at 0x51812/0x51966); called from 0x3957c.
+ */
 /* ROM address: 0x000518c4; body bytes: 190; decompiled */
 
-uint FUN_000518c4(void)
+uint evap_p0441_pending(void)
 
 {
   uint uVar1;
@@ -75782,7 +75913,7 @@ uint FUN_000518c4(void)
   DAT_ffffd0fa = 0;
   if ((DAT_ffffd1c5 == '\x01') || (DAT_ffffd03b == '\x01')) {
     uVar1 = 1;
-    DAT_ffffd0f4 = 0;
+    evap_p0441_pending_ffffd0f4 = 0;
   }
   else {
     uVar1 = (uint)DAT_ffffd0f2;
@@ -75794,7 +75925,7 @@ uint FUN_000518c4(void)
         uVar1 = ref_getFaultStatus__(0x2d);
         uVar1 = uVar1 & 0xff;
         if (uVar1 == 0) {
-          DAT_ffffd0f4 = 1;
+          evap_p0441_pending_ffffd0f4 = 1;
           DAT_ffffd0fa = 1;
         }
       }
@@ -75817,7 +75948,7 @@ char FUN_00051982(void)
   if ((DAT_ffffcf86 == '\x01') && ((DAT_ffffcfe8 + fVar2) - DAT_ffffd0e0 < 0.0003)) {
     cVar1 = ref_getFaultStatus__(0x2d);
     if (cVar1 == '\0') {
-      DAT_ffffd0f4 = 1;
+      evap_p0441_pending_ffffd0f4 = 1;
     }
   }
   return cVar1;
@@ -75847,16 +75978,16 @@ uint FUN_00051a08(void)
   bVar5 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86dc,4);
   cVar6 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c2,0);
   cVar7 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c0,0);
-  snapshot_DAT_ffffd0f5 = DAT_ffffd0f5;
-  snapshot_DAT_ffffd0f4 = DAT_ffffd0f4;
+  snapshot_DAT_ffffd0f5 = evap_p0441_confirmed_ffffd0f5;
+  snapshot_DAT_ffffd0f4 = evap_p0441_pending_ffffd0f4;
   if (((((bVar5 < DAT_ffffd102) || ((DAT_ffffd108 == '\0' && (cVar6 == '\x01')))) ||
        ((DAT_ffffd107 == '\0' && (cVar7 == '\x01')))) &&
       ((DAT_ffffcf78 == '\0' && (DAT_ffffcf85 == '\0')))) ||
      (uVar3 = (uint)DAT_ffffd1c5, uVar3 == 1)) {
     uVar3 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c6,0);
   }
-  else if (((DAT_ffffd104 == '\0') && (uVar3 = (uint)DAT_ffffd0f4, uVar3 == 1)) ||
-          ((DAT_ffffd105 == '\0' && (uVar3 = (uint)DAT_ffffd0f5, uVar3 == 1)))) {
+  else if (((DAT_ffffd104 == '\0') && (uVar3 = (uint)evap_p0441_pending_ffffd0f4, uVar3 == 1)) ||
+          ((DAT_ffffd105 == '\0' && (uVar3 = (uint)evap_p0441_confirmed_ffffd0f5, uVar3 == 1)))) {
     uVar4 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff869c,0);
     uVar3 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c6,uVar4);
   }
@@ -75885,7 +76016,7 @@ uint FUN_00051b20(void)
   uVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c4,0x17);
   uVar3 = uVar2;
   if (DAT_ffffd1c5 == '\0') {
-    if ((DAT_ffffd0f4 == '\x01') || (uVar3 = (uint)DAT_ffffd0f5, uVar3 == 1)) {
+    if ((evap_p0441_pending_ffffd0f4 == '\x01') || (uVar3 = (uint)evap_p0441_confirmed_ffffd0f5, uVar3 == 1)) {
       uVar3 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff86c4,0);
     }
     else if ((((DAT_ffffd100 == 0x1e) && (sVar1 == 0x1f)) &&
@@ -75931,8 +76062,8 @@ undefined1 * FUN_00051c28(void)
   cVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86c4,0x17);
   puVar1 = (undefined1 *)0x0;
   if ((cVar2 == '\0') ||
-     ((((DAT_ffffd0f2 == '\x01' && (DAT_ffffcfaa == 0x88)) && (DAT_ffffd0f4 == '\0')) &&
-      (puVar1 = &DAT_ffffd0f5, DAT_ffffd0f5 == '\0')))) {
+     ((((DAT_ffffd0f2 == '\x01' && (DAT_ffffcfaa == 0x88)) && (evap_p0441_pending_ffffd0f4 == '\0')) &&
+      (puVar1 = &evap_p0441_confirmed_ffffd0f5, evap_p0441_confirmed_ffffd0f5 == '\0')))) {
     DAT_ffffd0f3 = 1;
   }
   else {
@@ -76018,8 +76149,8 @@ uint FUN_00051d58(undefined4 param_1,undefined4 param_2,undefined4 param_3,undef
     DAT_ffffd112 = 0;
     DAT_ffffd113 = 0;
     DAT_ffffd114 = 0;
-    DAT_ffffd115 = 0;
-    DAT_ffffd116 = 0;
+    evap_p0446_pending_ffffd115 = 0;
+    evap_p0446_confirmed_ffffd116 = 0;
     DAT_ffffd117 = 0;
     DAT_ffffd118 = 0;
     DAT_ffffd119 = 0;
@@ -76164,7 +76295,7 @@ uint FUN_00052090(void)
   undefined4 uVar7;
   
   snapshot_DAT_ffffd10c = DAT_ffffd10c;
-  uVar7 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar7 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd124 = rx8_lookup_2d_raw_u8(uVar7,&tbl_table_2d_371_check_datatype_0006b54c);
   bVar4 = ref_getKnownBooleanValue__();
   cVar2 = DAT_ffffd03d;
@@ -76245,9 +76376,12 @@ char FUN_00052256(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_p0446_vent_evaluate [high]: P0446 (vent control, id 0x30 -> slot 0x2f): compares pressure drop 0xffffcfe4 - 0xffffcfe8 against 0.0019/0.002 thresholds -> shadow 0xffff86d2/0xffff86d4 -> pending/confirmed 0xffffd115/0xffffd116; the id is passed to the DTC-status query ref_getFaultStatus__ 0x66a00 in the jsr delay slot 0x52460; called from 0x3957c.
+ */
 /* ROM address: 0x000522bc; body bytes: 332; decompiled */
 
-uint FUN_000522bc(void)
+uint evap_p0446_vent_evaluate(void)
 
 {
   char cVar1;
@@ -76278,15 +76412,15 @@ uint FUN_000522bc(void)
     uVar4 = 0;
   }
   if (DAT_ffffd03e == '\x01') {
-    DAT_ffffd115 = 0;
+    evap_p0446_pending_ffffd115 = 0;
   }
   else if (((uVar4 == 1) &&
            (cVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86d2,0), cVar3 == '\x01')) &&
           (cVar3 = ref_getFaultStatus__(0x30), cVar3 == '\0')) {
-    DAT_ffffd115 = 1;
+    evap_p0446_pending_ffffd115 = 1;
   }
   if (cVar1 == '\x01') {
-    DAT_ffffd116 = 0;
+    evap_p0446_confirmed_ffffd116 = 0;
     uVar4 = 1;
   }
   else if (uVar4 == 1) {
@@ -76296,7 +76430,7 @@ uint FUN_000522bc(void)
       uVar4 = ref_getFaultStatus__(0x30);
       uVar4 = uVar4 & 0xff;
       if (uVar4 == 0) {
-        DAT_ffffd116 = 1;
+        evap_p0446_confirmed_ffffd116 = 1;
       }
     }
   }
@@ -76309,9 +76443,12 @@ uint FUN_000522bc(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_p0446_vent_check [medium]: Second P0446 check: 0xffffcf86 == 1 && cfe4 - cfe8 < 0.002 -> 0xffffd115 = 1; called from 0x3957c.
+ */
 /* ROM address: 0x0005243a; body bytes: 60; decompiled */
 
-char FUN_0005243a(void)
+char candidate_evap_p0446_vent_check(void)
 
 {
   char cVar1;
@@ -76320,20 +76457,23 @@ char FUN_0005243a(void)
   if ((DAT_ffffcf86 == '\x01') && (DAT_ffffcfe4 - DAT_ffffcfe8 < 0.002)) {
     cVar1 = ref_getFaultStatus__(0x30);
     if (cVar1 == '\0') {
-      DAT_ffffd115 = 1;
+      evap_p0446_pending_ffffd115 = 1;
     }
   }
   return cVar1;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_ftp_plausibility [medium]: Fuel-tank-pressure sensor plausibility during the sealed test: 0xffffcfe0 < 0.001 -> shadow 0xffff86d6, > 0.03207 -> 0xffff86d8, else 0xffff86da -> pending/confirmed flags 0xffffd10f/d110/d111 (ids 0x75/0x76 -> P2401/P2402); called from 0x3957c.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x00052476; body bytes: 492; decompiled */
 
-uint FUN_00052476(void)
+uint candidate_evap_ftp_plausibility(void)
 
 {
   ushort snapshot_DAT_ffffcfa8;
@@ -76899,7 +77039,7 @@ char FUN_00052f44(void)
   float fVar7;
   
   fVar7 = DAT_ffffcf90;
-  fVar6 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  fVar6 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   fVar7 = fVar7 - fVar6;
   cVar5 = ref_getKnownBooleanValue__();
   if (DAT_ffffd1c5 == '\x01') {
@@ -77119,7 +77259,7 @@ uint FUN_000531ae(void)
   uint uVar1;
   undefined4 uVar3;
   
-  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd150 = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_252_0006b580);
   DAT_ffffd154 = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_253_0006b594);
   uVar2 = rx8_add_u16_saturate((int)DAT_ffffcfa8,1);
@@ -77333,7 +77473,7 @@ undefined4 * FUN_0005356e(void)
   undefined4 *puVar1;
   undefined4 uVar2;
   
-  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff867c);
+  uVar2 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd184 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_372_check_datatype_0006b5a8);
   DAT_ffffd188 = (float)lookup_2d_descriptor_scaled(uVar2,&tbl_table_2d_373_check_datatype_0006b5b4);
   puVar1 = (undefined4 *)0x1;
@@ -77395,6 +77535,9 @@ void FUN_00053674(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff8fc0 readiness_cell_d_bit3 (u8pair): Byte-D bit3 cell: written via 0x3dc70 by 0x53698/0x536d0/0x536d8 (0 if 0xffffd1c5, else 1 if 0xffffd190 || 0xffffc543); read by 0x552ac (pool @0x5539a).
+ */
 /* ROM address: 0x00053698; body bytes: 56; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00051f74 (56 bytes). Names prefixed ref_
@@ -77406,13 +77549,13 @@ uint FUN_00053698(void)
   uint uVar1;
   
   if (DAT_ffffd1c5 == '\x01') {
-    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc0,0);
+    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit3_ffff8fc0,0);
     return uVar1;
   }
   if ((DAT_ffffd190 != '\x01') && (DAT_ffffc543 != 1)) {
     return (uint)DAT_ffffc543;
   }
-  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc0,1);
+  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit3_ffff8fc0,1);
   return uVar1;
 }
 
@@ -77422,7 +77565,7 @@ uint FUN_00053698(void)
 void FUN_000536d0(void)
 
 {
-  ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fc0);
+  ref_validateAddressCopy_8bit_ADDRESS__(&readiness_cell_d_bit3_ffff8fc0);
   return;
 }
 
@@ -77432,7 +77575,7 @@ void FUN_000536d0(void)
 void FUN_000536d8(void)
 
 {
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc0,0);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit3_ffff8fc0,0);
   return;
 }
 
@@ -77500,6 +77643,9 @@ undefined4 FUN_0005376c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff8fc4 readiness_cell_d_bit0 (u8pair): Byte-D bit0 cell: written via 0x3dc70 by 0x537d4 (EVAP/O2 group: 0 if 0xffffd1c5 == 1, else 1 if 0xffffd194 == 1 || 0xffffcaca == 1); read by 0x552ac (pool @0x55396).
+ */
 /* ROM address: 0x000537d4; body bytes: 56; decompiled */
 
 uint FUN_000537d4(void)
@@ -77508,13 +77654,13 @@ uint FUN_000537d4(void)
   uint uVar1;
   
   if (DAT_ffffd1c5 == '\x01') {
-    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc4,0);
+    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit0_ffff8fc4,0);
     return uVar1;
   }
   if ((DAT_ffffd194 != '\x01') && (DAT_ffffcaca != 1)) {
     return (uint)DAT_ffffcaca;
   }
-  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc4,1);
+  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit0_ffff8fc4,1);
   return uVar1;
 }
 
@@ -77524,7 +77670,7 @@ uint FUN_000537d4(void)
 void FUN_0005380c(void)
 
 {
-  ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fc4);
+  ref_validateAddressCopy_8bit_ADDRESS__(&readiness_cell_d_bit0_ffff8fc4);
   return;
 }
 
@@ -77534,7 +77680,7 @@ void FUN_0005380c(void)
 void FUN_00053814(void)
 
 {
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc4,0);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit0_ffff8fc4,0);
   return;
 }
 
@@ -77602,6 +77748,9 @@ void FUN_000538d4(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff8fc8 readiness_cell_d_bit5 (u8pair): Byte-D bit5 cell: written via 0x3dc70 by 0x538e0/0x53984/0x5398c (flag 0xffffd19c); read by 0x552ac (pool @0x5539c).
+ */
 /* ROM address: 0x000538e0; body bytes: 164; decompiled */
 
 uint FUN_000538e0(void)
@@ -77610,7 +77759,7 @@ uint FUN_000538e0(void)
   uint uVar1;
   
   if (DAT_ffffd1c5 == '\x01') {
-    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc8,0);
+    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit5_ffff8fc8,0);
     return uVar1;
   }
   if ((DAT_ffffd19c != '\x01') &&
@@ -77622,7 +77771,7 @@ uint FUN_000538e0(void)
       ((uVar1 = (uint)DAT_ffffc6b8, uVar1 != 1 || (uVar1 = (uint)DAT_ffffc6ba, uVar1 != 1)))))) {
     return uVar1;
   }
-  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc8,1);
+  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit5_ffff8fc8,1);
   return uVar1;
 }
 
@@ -77632,7 +77781,7 @@ uint FUN_000538e0(void)
 void FUN_00053984(void)
 
 {
-  ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fc8);
+  ref_validateAddressCopy_8bit_ADDRESS__(&readiness_cell_d_bit5_ffff8fc8);
   return;
 }
 
@@ -77642,7 +77791,7 @@ void FUN_00053984(void)
 void FUN_0005398c(void)
 
 {
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fc8,0);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit5_ffff8fc8,0);
   return;
 }
 
@@ -77720,6 +77869,9 @@ undefined4 FUN_00053a6e(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff8fd0 readiness_cell_d_bit2 (u8pair): Byte-D bit2 cell: written via 0x3dc70 by 0x53b34 (1 if any of P0420/P0441/P0446 active per 0x5f9f0(0x2c/0x2d/0x30), else 0 when 0xffffd045 set); publishes 0xffffd046 -> 0xffff8fd2, 0xffffd0f5 -> 0xffff8fd4; read by 0x552ac (pool @0x55398).
+ */
 /* ROM address: 0x00053b34; body bytes: 212; decompiled */
 
 uint FUN_00053b34(void)
@@ -77731,19 +77883,19 @@ uint FUN_00053b34(void)
   if (DAT_ffffd1c5 == '\x01') {
     ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd2,0);
     ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd4,0);
-    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd0,0);
+    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit2_ffff8fd0,0);
     return uVar1;
   }
-  if (DAT_ffffd045 == '\x01') {
+  if (evap_p0442_pending_ffffd045 == '\x01') {
     ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd2,0);
   }
-  else if (DAT_ffffd046 == '\x01') {
+  else if (evap_p0442_confirmed_ffffd046 == '\x01') {
     ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd2,1);
   }
-  if (DAT_ffffd0f4 == '\x01') {
+  if (evap_p0441_pending_ffffd0f4 == '\x01') {
     ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd4,0);
   }
-  else if (DAT_ffffd0f5 == '\x01') {
+  else if (evap_p0441_confirmed_ffffd0f5 == '\x01') {
     ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd4,1);
   }
   cVar2 = FUN_0005f9f0(0x2c,0);
@@ -77758,7 +77910,7 @@ uint FUN_00053b34(void)
       return uVar1 & 0xff;
     }
   }
-  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd0,1);
+  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit2_ffff8fd0,1);
   return uVar1;
 }
 
@@ -77773,7 +77925,7 @@ void FUN_00053c08(void)
 {
   ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fd2);
   ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fd4);
-  ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fd0);
+  ref_validateAddressCopy_8bit_ADDRESS__(&readiness_cell_d_bit2_ffff8fd0);
   return;
 }
 
@@ -77788,11 +77940,14 @@ void FUN_00053c26(void)
 {
   ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd2,0);
   ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd4,0);
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd0,0);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit2_ffff8fd0,0);
   return;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff8fd8 mil_status_cell (u8pair): MIL checksummed cell {v,~v}: read by 0x55278 (pool @0x5538e) for PID 01 byte A bit 0x80 and by 0x5a188 (0x5a1ae) for the distance-while-MIL-on accumulator; written via 0x3dc70 by 0x53c64 = 0 when byte@0xffff8780 == 0 or 0xffffd1c5 == 1, else 1.
+ */
 /* ROM address: 0x00053c64; body bytes: 36; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00051d78 (36 bytes). Names prefixed ref_
@@ -77809,7 +77964,7 @@ void FUN_00053c64(void)
   else {
     uVar1 = 1;
   }
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd8,uVar1);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&mil_status_cell_ffff8fd8,uVar1);
   return;
 }
 
@@ -77825,7 +77980,7 @@ void FUN_00053c88(void)
   char cVar1;
   undefined4 uVar2;
   
-  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd8,0);
+  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&mil_status_cell_ffff8fd8,0);
   if (((cVar1 == '\0') && (cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8660,0), cVar1 == '\0'))
      || (DAT_ffffd1c5 == '\x01')) {
     uVar2 = 0;
@@ -77876,7 +78031,7 @@ char FUN_00053cf2(void)
   char cVar2;
   
   snapshot_DAT_ffffd1a0 = DAT_ffffd1a0;
-  cVar2 = FUN_000552ac();
+  cVar2 = pid01_byte3_readiness_incomplete();
   if (((cVar2 == '\0') || (snapshot_DAT_ffffd1a0 < 0x88)) || (0x87 < snapshot_DAT_ffffd1a0)) {
     cVar2 = '\0';
     DAT_ffffd1a4 = 0;
@@ -77953,7 +78108,7 @@ uint FUN_00053de6(void)
 void FUN_00053e1e(void)
 
 {
-  ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fd8);
+  ref_validateAddressCopy_8bit_ADDRESS__(&mil_status_cell_ffff8fd8);
   ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fda);
   return;
 }
@@ -77967,12 +78122,15 @@ void FUN_00053e1e(void)
 void FUN_00053e30(void)
 
 {
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fd8,0);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&mil_status_cell_ffff8fd8,0);
   ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fda,0);
   return;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff8fde readiness_cell_d_bit6 (u8pair): Byte-D bit6 cell: written via 0x3dc70 by 0x53e60/0x53e98/0x53ea0 (flag 0xffffd1a8); read by 0x552ac (pool @0x5539e).
+ */
 /* ROM address: 0x00053e60; body bytes: 56; decompiled */
 
 uint FUN_00053e60(void)
@@ -77981,13 +78139,13 @@ uint FUN_00053e60(void)
   uint uVar1;
   
   if (DAT_ffffd1c5 == '\x01') {
-    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fde,0);
+    uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit6_ffff8fde,0);
     return uVar1;
   }
   if ((DAT_ffffd1a8 != '\x01') && (DAT_ffffd1a9 != 1)) {
     return (uint)DAT_ffffd1a9;
   }
-  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fde,1);
+  uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit6_ffff8fde,1);
   return uVar1;
 }
 
@@ -77997,7 +78155,7 @@ uint FUN_00053e60(void)
 void FUN_00053e98(void)
 
 {
-  ref_validateAddressCopy_8bit_ADDRESS__(&DAT_ffff8fde);
+  ref_validateAddressCopy_8bit_ADDRESS__(&readiness_cell_d_bit6_ffff8fde);
   return;
 }
 
@@ -78007,7 +78165,7 @@ void FUN_00053e98(void)
 void FUN_00053ea0(void)
 
 {
-  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8fde,0);
+  ref_updateMemoryAtAddress_8bit_ADDR_VAL(&readiness_cell_d_bit6_ffff8fde,0);
   return;
 }
 
@@ -78235,41 +78393,54 @@ uint FUN_00054184(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * evap_dtc_dispatch [high]: EVAP DTC dispatcher: reads pending/confirmed flag pairs 0xffffd0f4/0xffffd0f5 (P0441), 0xffffd045/0xffffd046 (P0442), 0xffffd115/0xffffd116 (P0446), 0xffffd042/0xffffd043 (P0455), 0xffffd0a9/0xffffd0aa (P0456) and calls dtc_set_fault_x0 0x5fd38 (mode 1 pending / 2 confirmed); called from 0x3957c.
+ * RAM 0xffffd0a9 evap_p0456_pending (u8): P0456 pending flag (id 0x32): set by 0x5104a via shadow 0xffff86c0; read by dispatcher 0x541f0 -> dtc_set_fault_x0(0x32, 1).
+ * RAM 0xffffd0aa evap_p0456_confirmed (u8): P0456 confirmed flag: set by 0x5104a via shadow 0xffff86c2; read by 0x541f0 -> dtc_set_fault_x0(0x32, 2).
+ * RAM 0xffffd042 evap_p0455_pending (u8): P0455 pending flag (id 0x31): set by 0x50250 via shadow 0xffff86a0; read by 0x541f0 -> dtc_set_fault_x0(0x31, 1).
+ * RAM 0xffffd043 evap_p0455_confirmed (u8): P0455 confirmed flag: set by 0x50250 via shadow 0xffff86a2; read by 0x541f0 -> dtc_set_fault_x0(0x31, 2).
+ * RAM 0xffffd045 evap_p0442_pending (u8): P0442 pending flag (id 0x2e): set by 0x504e0 via shadow 0xffff86a4; read by 0x541f0 -> dtc_set_fault_x0(0x2e, 1).
+ * RAM 0xffffd046 evap_p0442_confirmed (u8): P0442 confirmed flag: set by 0x504e0 via shadow 0xffff86a6; published to 0xffff8fd2 by 0x53b34; read by 0x541f0 -> dtc_set_fault_x0(0x2e, 2).
+ * RAM 0xffffd115 evap_p0446_pending (u8): P0446 pending flag (id 0x30): set by 0x522bc/0x5243a via shadow 0xffff86d2; read by 0x541f0 -> dtc_set_fault_x0(0x30, 1).
+ * RAM 0xffffd116 evap_p0446_confirmed (u8): P0446 confirmed flag: set via shadow 0xffff86d4; read by 0x541f0 -> dtc_set_fault_x0(0x30, 2).
+ * RAM 0xffffd0f4 evap_p0441_pending (u8): P0441 pending flag (id 0x2d): set by 0x518c4; read by 0x541f0 -> dtc_set_fault_x0(0x2d, 1).
+ * RAM 0xffffd0f5 evap_p0441_confirmed (u8): P0441 confirmed flag: set by 0x517ce; published to 0xffff8fd4 by 0x53b34; read by 0x541f0 -> dtc_set_fault_x0(0x2d, 2).
+ */
 /* ROM address: 0x000541f0; body bytes: 452; decompiled */
 
-uint FUN_000541f0(void)
+uint evap_dtc_dispatch(void)
 
 {
   uint uVar1;
   
-  if (DAT_ffffd0f4 == '\x01') {
+  if (evap_p0441_pending_ffffd0f4 == '\x01') {
     dtc_set_fault_x0(0x2d,1);
   }
-  else if (DAT_ffffd0f5 == '\x01') {
+  else if (evap_p0441_confirmed_ffffd0f5 == '\x01') {
     dtc_set_fault_x0(0x2d,2);
   }
-  if (DAT_ffffd045 == '\x01') {
+  if (evap_p0442_pending_ffffd045 == '\x01') {
     dtc_set_fault_x0(0x2e,1);
   }
-  else if (DAT_ffffd046 == '\x01') {
+  else if (evap_p0442_confirmed_ffffd046 == '\x01') {
     dtc_set_fault_x0(0x2e,2);
   }
-  if (DAT_ffffd115 == '\x01') {
+  if (evap_p0446_pending_ffffd115 == '\x01') {
     dtc_set_fault_x0(0x30,1);
   }
-  else if (DAT_ffffd116 == '\x01') {
+  else if (evap_p0446_confirmed_ffffd116 == '\x01') {
     dtc_set_fault_x0(0x30,2);
   }
-  if (DAT_ffffd042 == '\x01') {
+  if (evap_p0455_pending_ffffd042 == '\x01') {
     dtc_set_fault_x0(0x31,1);
   }
-  else if (DAT_ffffd043 == '\x01') {
+  else if (evap_p0455_confirmed_ffffd043 == '\x01') {
     dtc_set_fault_x0(0x31,2);
   }
-  if (DAT_ffffd0a9 == '\x01') {
+  if (evap_p0456_pending_ffffd0a9 == '\x01') {
     dtc_set_fault_x0(0x32,1);
   }
-  else if (DAT_ffffd0aa == '\x01') {
+  else if (evap_p0456_confirmed_ffffd0aa == '\x01') {
     dtc_set_fault_x0(0x32,2);
   }
   if (DAT_ffffd117 == '\x01') {
@@ -79235,13 +79406,13 @@ uint FUN_00054d90(char param_1,uint param_2)
                     /* WARNING: Could not find normalized switch variable to match jumptable */
   switch(bVar9) {
   case 0:
-    uVar7 = FUN_00055278();
+    uVar7 = pid01_byte0_mil_dtc_count();
     uVar7 = ref_updateRAM__(param_2,&stack0xfffffff0,uVar7);
-    uVar2 = FUN_000552a0();
+    uVar2 = pid01_byte1_readiness_supported();
     uVar7 = ref_updateRAM__(uVar7,&stack0xfffffff0,uVar2);
-    uVar2 = FUN_000552a6();
+    uVar2 = pid01_byte2_readiness_mask();
     uVar7 = ref_updateRAM__(uVar7,&stack0xfffffff0,uVar2);
-    uVar2 = FUN_000552ac();
+    uVar2 = pid01_byte3_readiness_incomplete();
     ref_updateRAM__(uVar7,&stack0xfffffff0,uVar2);
     return 0;
   case 1:
@@ -79505,19 +79676,22 @@ uint FUN_00054d90(char param_1,uint param_2)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * pid01_byte0_mil_dtc_count [high]: PID 01 byte A: r14 = 0x5fa74() stored-DTC count (jsr pool @0x553a8 = 0x5fa74; clamps to 0x7f, word @0x5faf2); then jsr pool @0x553ac = 0x3db54 with r4 = [0x5538e] = 0xffff8fd8 (MIL cell), r5 = 0 (mov #0x0,r5 at 0x5528a); if result == 1 (cmp/eq at 0x5528e) OR word @0x55390 = 0x0080 into r14 (0x55294-0x55296). Byte A = 0x80 (MIL) | DTC count.
+ */
 /* ROM address: 0x00055278; body bytes: 40; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000533cc (40 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-uint FUN_00055278(void)
+uint pid01_byte0_mil_dtc_count(void)
 
 {
   uint uVar1;
   char cVar2;
   
   uVar1 = ref_faultSomething0x2();
-  cVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd8,0);
+  cVar2 = ref_readValue_8bit_ADDRESS_VAL(&mil_status_cell_ffff8fd8,0);
   if (cVar2 == '\x01') {
     uVar1 = uVar1 | 0x80;
   }
@@ -79525,54 +79699,63 @@ uint FUN_00055278(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * pid01_byte1_readiness_supported [high]: PID 01 byte B thunk: mov.w @(0x55392,pc),r3 -> r3 = 0xffffd288; rts; mov.b @r3,r0 (delay slot 0x552a4). Returns RAM 0xffffd288.
+ */
 /* ROM address: 0x000552a0; body bytes: 6; decompiled */
 
-int FUN_000552a0(void)
+int pid01_byte1_readiness_supported(void)
 
 {
-  return (int)DAT_ffffd288;
+  return (int)readiness_supported_byte_ffffd288;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * pid01_byte2_readiness_mask [high]: PID 01 byte C thunk: mov.w @(0x55394,pc),r2 -> r2 = 0xffffd289; rts; mov.b @r2,r0 (delay slot 0x552aa). Returns RAM 0xffffd289.
+ */
 /* ROM address: 0x000552a6; body bytes: 6; decompiled */
 
-int FUN_000552a6(void)
+int pid01_byte2_readiness_mask(void)
 
 {
-  return (int)DAT_ffffd289;
+  return (int)readiness_mask_byte_ffffd289;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * pid01_byte3_readiness_incomplete [high]: PID 01 byte D: loops over 5 checksummed cells, pools 0x55396/0x55398/0x5539a/0x5539c/0x5539e = 0xffff8fc4 / 0xffff8fd0 / 0xffff8fc0 / 0xffff8fc8 / 0xffff8fde, each read via 0x3db54 (pool @0x553ac) with r5 = 0; when the read returns 0 the bit 0x01 / 0x04 / 0x08 / 0x20 / 0x40 is accumulated into r14 (0x552c4 mov #1,r14; 0x552d4 add 0x4; 0x552e4 add 0x8; 0x552f4 add 0x20; ...); result ANDed with byte @0xffffd289 (pool @0x55394). Bit set = monitor not complete.
+ */
 /* ROM address: 0x000552ac; body bytes: 106; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00053400 (106 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-byte FUN_000552ac(void)
+byte pid01_byte3_readiness_incomplete(void)
 
 {
   char cVar1;
   byte bVar2;
   
-  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fc4,0);
+  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&readiness_cell_d_bit0_ffff8fc4,0);
   bVar2 = cVar1 == '\0';
-  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd0,0);
+  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&readiness_cell_d_bit2_ffff8fd0,0);
   if (cVar1 == '\0') {
     bVar2 = bVar2 + 4;
   }
-  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fc0,0);
+  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&readiness_cell_d_bit3_ffff8fc0,0);
   if (cVar1 == '\0') {
     bVar2 = bVar2 + 8;
   }
-  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fc8,0);
+  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&readiness_cell_d_bit5_ffff8fc8,0);
   if (cVar1 == '\0') {
     bVar2 = bVar2 + 0x20;
   }
-  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fde,0);
+  cVar1 = ref_readValue_8bit_ADDRESS_VAL(&readiness_cell_d_bit6_ffff8fde,0);
   if (cVar1 == '\0') {
     bVar2 = bVar2 + 0x40;
   }
-  return bVar2 & DAT_ffffd289;
+  return bVar2 & readiness_mask_byte_ffffd289;
 }
 
 
@@ -80292,7 +80475,7 @@ uint uds_service_14_clear_diagnostic_information(short param_1,uint param_2)
       ref_udsServiceResponse(0x14,&local_10,2);
       DAT_ffffd1c6 = CONCAT11(local_10,uStack_f);
       if (DAT_ffffd1c6 == -0x100) {
-        FUN_00055992(0x14);
+        dtc_clear_begin(0x14);
         param_2 = FUN_00061b02(&PTR_ref_LongFunc_0000ff00);
         uVar1 = 0;
       }
@@ -80348,7 +80531,7 @@ int FUN_00055976(int *param_1)
   int iVar1;
   
   if (*param_1 == 4) {
-    iVar1 = FUN_00055992(4);
+    iVar1 = dtc_clear_begin(4);
     return iVar1;
   }
   return *param_1;
@@ -80365,12 +80548,15 @@ void FUN_00055988(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * dtc_clear_begin [high]: Mode 04 / UDS 0x14 clear prologue: sets 0xffffd1c5 = 1 (DTC setting disabled), 0xffffd1c4 = 0x17 (countdown), byte @0xffffd1c9 = arg, then calls 0x5fd84 (RAM-zeroing chain 0x5ff30/0x6004a/0x601b2/0x6028c). Called from uds_service_14_clear_diagnostic_information 0x558ac.
+ */
 /* ROM address: 0x00055992; body bytes: 20; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00053cae (20 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00055992(undefined1 param_1)
+void dtc_clear_begin(undefined1 param_1)
 
 {
   DAT_ffffd1c5 = 1;
@@ -80393,7 +80579,7 @@ undefined1 * FUN_000559dc(void)
   
   puVar1 = &DAT_0007dee4;
   if (DAT_ffffd1c8 != '\0') {
-    FUN_00055992(0xff);
+    dtc_clear_begin(0xff);
     puVar1 = (undefined1 *)FUN_00061b02(&PTR_ref_LongFunc_0000ff00);
   }
   DAT_ffffd1c8 = 0;
@@ -84877,8 +85063,8 @@ undefined4 FUN_0005876e(void)
 void FUN_0005877e(void)
 
 {
-  DAT_ffffd233 = DAT_ffffd042;
-  DAT_ffffd234 = DAT_ffffd043;
+  DAT_ffffd233 = evap_p0455_pending_ffffd042;
+  DAT_ffffd234 = evap_p0455_confirmed_ffffd043;
   return;
 }
 
@@ -84967,8 +85153,8 @@ void FUN_0005882c(void)
 void FUN_000588bc(void)
 
 {
-  DAT_ffffd235 = DAT_ffffd045;
-  DAT_ffffd236 = DAT_ffffd046;
+  DAT_ffffd235 = evap_p0442_pending_ffffd045;
+  DAT_ffffd236 = evap_p0442_confirmed_ffffd046;
   return;
 }
 
@@ -85054,8 +85240,8 @@ void FUN_00058974(void)
 void FUN_00058a04(void)
 
 {
-  DAT_ffffd237 = DAT_ffffd0a9;
-  DAT_ffffd238 = DAT_ffffd0aa;
+  DAT_ffffd237 = evap_p0456_pending_ffffd0a9;
+  DAT_ffffd238 = evap_p0456_confirmed_ffffd0aa;
   return;
 }
 
@@ -85157,8 +85343,8 @@ undefined4 FUN_00058b30(void)
 void FUN_00058b40(void)
 
 {
-  DAT_ffffd239 = DAT_ffffd0f4;
-  DAT_ffffd23a = DAT_ffffd0f5;
+  DAT_ffffd239 = evap_p0441_pending_ffffd0f4;
+  DAT_ffffd23a = evap_p0441_confirmed_ffffd0f5;
   return;
 }
 
@@ -86383,62 +86569,71 @@ uint FUN_00059fe0(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * readiness_supported_byte_update [high]: Writes 0xffffd288 (pool @0x5a12a): 7 if 0xffffcd0c (pool @0x5a12c) has any of bits 0x40/0x20/0x10/0x08/0x04 set, else 6 if bit 0x80, else 0. Called from dtc_fault_service_batch 0x118d0 (jsr at 0x1190a) and boot init 0x1102a.
+ * RAM 0xffffd288 readiness_supported_byte (u8): PID 01 byte B source: read by 0x552a0 (pool @0x55392), written by 0x5a020 = 7/6/0 from status 0xffffcd0c (pool @0x5a12a).
+ * RAM 0xffffcd0c monitor_support_status (u8): Monitor support status byte read by 0x5a020/0x5a0a2 to derive readiness bytes 0xffffd288/0xffffd289; written by 0x49308 (jsr at 0x3922a in 0x390fc section 2) via helpers 0x495e0/0x4963e/0x496c6 scanning readiness descriptor tables 0x4e374/0x4e354.
+ */
 /* ROM address: 0x0005a020; body bytes: 130; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000587d8 (130 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-int FUN_0005a020(void)
+int readiness_supported_byte_update(void)
 
 {
   int iVar1;
   
-  if (((((DAT_ffffcd0c & 0x40) == 0) && ((DAT_ffffcd0c & 0x20) == 0)) &&
-      ((DAT_ffffcd0c & 0x10) == 0)) && (((DAT_ffffcd0c & 8) == 0 && ((DAT_ffffcd0c & 4) == 0)))) {
-    iVar1 = -((((int)(char)DAT_ffffcd0c & 0x80U) == 0) - 1);
+  if (((((monitor_support_status_ffffcd0c & 0x40) == 0) && ((monitor_support_status_ffffcd0c & 0x20) == 0)) &&
+      ((monitor_support_status_ffffcd0c & 0x10) == 0)) && (((monitor_support_status_ffffcd0c & 8) == 0 && ((monitor_support_status_ffffcd0c & 4) == 0)))) {
+    iVar1 = -((((int)(char)monitor_support_status_ffffcd0c & 0x80U) == 0) - 1);
     if (iVar1 == 1) {
-      DAT_ffffd288 = 6;
+      readiness_supported_byte_ffffd288 = 6;
     }
     else {
-      DAT_ffffd288 = 0;
+      readiness_supported_byte_ffffd288 = 0;
     }
   }
   else {
     iVar1 = 1;
-    DAT_ffffd288 = 7;
+    readiness_supported_byte_ffffd288 = 7;
   }
   return iVar1;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * readiness_mask_byte_update [high]: Writes 0xffffd289 (pool @0x5a12e): 0x6d if 0xffffcd0c & 0x60, else 0x69 if & 0x1c, else 0x68 if & 0x80, else 0. Same callers as 0x5a020 (jsr at 0x11910).
+ * RAM 0xffffd289 readiness_mask_byte (u8): PID 01 byte C source: read by 0x552a6 (pool @0x55394) and masked into byte D by 0x552ac; written by 0x5a0a2 = 0x6d/0x69/0x68/0 from 0xffffcd0c (pool @0x5a12e).
+ */
 /* ROM address: 0x0005a0a2; body bytes: 136; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0005885a (136 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-int FUN_0005a0a2(void)
+int readiness_mask_byte_update(void)
 
 {
   int iVar1;
   
-  if (((DAT_ffffcd0c & 0x40) == 0) && ((DAT_ffffcd0c & 0x20) == 0)) {
-    if ((((DAT_ffffcd0c & 0x10) == 0) && ((DAT_ffffcd0c & 8) == 0)) && ((DAT_ffffcd0c & 4) == 0)) {
-      iVar1 = -((((int)(char)DAT_ffffcd0c & 0x80U) == 0) - 1);
+  if (((monitor_support_status_ffffcd0c & 0x40) == 0) && ((monitor_support_status_ffffcd0c & 0x20) == 0)) {
+    if ((((monitor_support_status_ffffcd0c & 0x10) == 0) && ((monitor_support_status_ffffcd0c & 8) == 0)) && ((monitor_support_status_ffffcd0c & 4) == 0)) {
+      iVar1 = -((((int)(char)monitor_support_status_ffffcd0c & 0x80U) == 0) - 1);
       if (iVar1 == 1) {
-        DAT_ffffd289 = 0x68;
+        readiness_mask_byte_ffffd289 = 0x68;
       }
       else {
-        DAT_ffffd289 = 0;
+        readiness_mask_byte_ffffd289 = 0;
       }
     }
     else {
       iVar1 = 1;
-      DAT_ffffd289 = 0x69;
+      readiness_mask_byte_ffffd289 = 0x69;
     }
   }
   else {
     iVar1 = 1;
-    DAT_ffffd289 = 0x6d;
+    readiness_mask_byte_ffffd289 = 0x6d;
   }
   return iVar1;
 }
@@ -86483,9 +86678,12 @@ void FUN_0005a162(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * dtc_distance_mil_accumulator [high]: Distance-while-MIL-on accumulator (name already used by dtc_control_report.md): reads MIL cell 0xffff8fd8 via 0x3db54 (jsr at 0x5a1b0, pool @0x5a220 = 0x3db54) and mil_lamp_flag 0xffffd286 (mov.w @(0x5a202,pc) read at 0x5a1e0-0x5a1e2); accumulates odometer delta 0xffffd280 into distance_mil_on 0xffff90f4 when MIL on; called from dtc_fault_service_batch 0x118d0 (jsr at 0x11922, pool @0x11aa8 = 0x5a188).
+ */
 /* ROM address: 0x0005a188; body bytes: 184; decompiled */
 
-uint FUN_0005a188(void)
+uint dtc_distance_mil_accumulator(void)
 
 {
   char cVar1;
@@ -86499,7 +86697,7 @@ uint FUN_0005a188(void)
   uVar7 = 0;
   fVar4 = (float)rx8_decode_u8_affine(0x39cdc3b7,0,(int)DAT_ffffce24);
   cVar1 = DAT_ffffd1c5;
-  bVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd8,0);
+  bVar3 = ref_readValue_8bit_ADDRESS_VAL(&mil_status_cell_ffff8fd8,0);
   DAT_ffffd280 = fVar4 - DAT_ffffd28c;
   if (DAT_ffffd280 < 0.0) {
     DAT_ffffd280 = DAT_ffffd280 + 0.09968603;
@@ -86588,7 +86786,7 @@ void FUN_0005a2c8(void)
 void FUN_0005a2e2(void)
 
 {
-  DAT_ffffd290 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8fd8,0);
+  DAT_ffffd290 = ref_readValue_8bit_ADDRESS_VAL(&mil_status_cell_ffff8fd8,0);
   return;
 }
 
@@ -86720,7 +86918,7 @@ uint FUN_0005a3f4(void)
   bVar4 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff910c,0);
   ref_readValue_32bit_ADDRESS_VAL(&DAT_ffff9104,0);
   uVar2 = (uint)DAT_ffffd2dc;
-  if (((uVar2 == 1) && (uVar2 = (uint)bVar4, uVar2 == 1)) && (DAT_ffffc63c == '\0')) {
+  if (((uVar2 == 1) && (uVar2 = (uint)bVar4, uVar2 == 1)) && (checksum_error_flag_ffffc63c == '\0')) {
     DAT_ffffd2dc = 0;
     uVar2 = FUN_0006647c();
     return uVar2;
@@ -86743,7 +86941,7 @@ int FUN_0005a5a6(undefined4 *param_1)
   cVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff910c,0);
   uVar1 = ref_readValue_32bit_ADDRESS_VAL(&DAT_ffff9104,0);
   *param_1 = uVar1;
-  if ((cVar2 == '\0') || (DAT_ffffc63c == '\x01')) {
+  if ((cVar2 == '\0') || (checksum_error_flag_ffffc63c == '\x01')) {
     DAT_ffffd2dc = '\x01';
   }
   return (int)DAT_ffffd2dc;
@@ -87046,7 +87244,7 @@ uint FUN_0005ade2(uint param_1)
   else if ((((DAT_ffffd29e == '\0') &&
             (fVar4 = inferred_coolant_temperature_catalyst_temp_model_ffffa998, cVar1 = FUN_0005f9f0(0x11,0), cVar1 == '\0')) &&
            (cVar1 = FUN_0005f9f0(0x12,0), cVar1 == '\0')) && (DAT_ffffd198 == '\0')) {
-    if ((DAT_ffffd2a7 == '\0') && ((DAT_ffffd0a9 == '\x01' || (DAT_ffffd0aa == '\x01')))) {
+    if ((DAT_ffffd2a7 == '\0') && ((evap_p0456_pending_ffffd0a9 == '\x01' || (evap_p0456_confirmed_ffffd0aa == '\x01')))) {
       param_1 = param_1 + 1;
       DAT_ffffd2a7 = '\x01';
     }
@@ -90456,8 +90654,8 @@ uint FUN_0005e5f4(void)
   if (uVar1 == 1) {
     uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff9174,0);
   }
-  snapshot_DAT_ffffad20 = DAT_ffffad20;
-  if ((0.55 <= DAT_ffffad20) && (DAT_ffffd38c < 0.55)) {
+  snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
+  if ((0.55 <= rear_o2_voltage_scaled_ffffad20) && (DAT_ffffd38c < 0.55)) {
     uVar1 = ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff9176,0);
   }
   DAT_ffffd38c = snapshot_DAT_ffffad20;
@@ -90470,7 +90668,7 @@ uint FUN_0005e5f4(void)
 void FUN_0005e636(void)
 
 {
-  DAT_ffffd38c = DAT_ffffad20;
+  DAT_ffffd38c = rear_o2_voltage_scaled_ffffad20;
   return;
 }
 
@@ -91690,7 +91888,7 @@ undefined4 FUN_000602fc(void)
   
   cVar2 = FUN_0006229c();
   if (cVar2 != '\0') {
-    uVar1 = FUN_0003de68();
+    uVar1 = checksum_cell_change_dispatch();
     return uVar1;
   }
   return 0;
