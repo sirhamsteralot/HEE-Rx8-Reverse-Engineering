@@ -1614,7 +1614,7 @@ address	name	body_bytes	status	file
 00032c12	FUN_00032c12	10	decompiled	functions/00032c12_FUN_00032c12.c
 00032c1c	FUN_00032c1c	82	decompiled	functions/00032c1c_FUN_00032c1c.c
 00032c6e	FUN_00032c6e	142	decompiled	functions/00032c6e_FUN_00032c6e.c
-00032d20	jump_to_FUN_00032d96	4	decompiled	functions/00032d20_thunk_FUN_00032d96.c
+00032d20	jump_to_can430_rx_freshness_reload	4	decompiled	functions/00032d20_thunk_FUN_00032d96.c
 00032d24	can430_rx_main	42	decompiled	functions/00032d24_ref_CAN430RX_Main.c
 00032d4e	can430_rx_unpack	46	decompiled	functions/00032d4e_ref_can430rx_unpack.c
 00032d7c	fuel_level_bytes_activate	26	decompiled	functions/00032d7c_FUN_00032d7c.c

@@ -323,10 +323,10 @@
       "old_name": "thunk_FUN_00032d96",
       "cls": "bra",
       "target": "00032d96",
-      "target_name": "FUN_00032d96",
-      "alias": "jump_to_FUN_00032d96",
+      "target_name": "can430_rx_freshness_reload",
+      "alias": "jump_to_can430_rx_freshness_reload",
       "confidence": "high",
-      "evidence": "4-byte body: word 0xa039 = `bra 0x32d96` + delay-slot word 0x0009 (ROM-verified at 0x00032d20). Direct tail-jump to `FUN_00032d96` 0x00032d96; callers in callgraph: 0x0002a1a0. Upstream name `thunk_FUN_00032d96` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6)."
+      "evidence": "4-byte body: word 0xa039 = `bra 0x32d96` + delay-slot word 0x0009 (ROM-verified at 0x00032d20). Direct tail-jump to `can430_rx_freshness_reload` 0x00032d96; callers in callgraph: 0x0002a1a0. Upstream name `thunk_FUN_00032d96` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6)."
     },
     {
       "address": "00034a28",
@@ -542,7 +542,7 @@
     }
   ],
   "added_this_run": 0,
-  "replaced_this_run": 0,
+  "replaced_this_run": 1,
   "rom_sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
   "rom_unchanged": true,
   "ghidra_database_updated": false

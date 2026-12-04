@@ -1721,7 +1721,7 @@
     "thunk_FUN_0002b8f4": "jump_to_FUN_0002b8f4",
     "thunk_FUN_0002b988": "jump_to_FUN_0002b988",
     "thunk_FUN_0002e800": "jump_to_ac_clutch_relay_drive_pj7",
-    "thunk_FUN_00032d96": "jump_to_FUN_00032d96",
+    "thunk_FUN_00032d96": "jump_to_can430_rx_freshness_reload",
     "thunk_FUN_00034a64": "jump_to_FUN_00034a64",
     "thunk_FUN_00034a6c": "jump_to_FUN_00034a6c",
     "thunk_FUN_00037fda": "jump_to_FUN_00037fda",
@@ -2623,7 +2623,7 @@
     "FUN_0002b298": "jump_to_FUN_0002b8f4",
     "FUN_0002b954": "jump_to_FUN_0002b988",
     "FUN_0002f11c": "jump_to_ac_clutch_relay_drive_pj7",
-    "FUN_00032d20": "jump_to_FUN_00032d96",
+    "FUN_00032d20": "jump_to_can430_rx_freshness_reload",
     "FUN_00034a28": "jump_to_FUN_00034a64",
     "FUN_00034a2e": "jump_to_FUN_00034a6c",
     "FUN_0003807c": "jump_to_FUN_00037fda",
@@ -3050,7 +3050,8 @@
     "DAT_ffffa403": "can430_comm_timeout_flag_ffffa403",
     "ref_CAN430RX_Main": "can430_rx_main",
     "ref_can430rx_unpack": "can430_rx_unpack",
-    "ref_setFuelingRequestPointer": "candidate_fuel_consumed_accumulate"
+    "ref_setFuelingRequestPointer": "candidate_fuel_consumed_accumulate",
+    "jump_to_FUN_00032d96": "jump_to_can430_rx_freshness_reload"
   },
   "function_names_integrated": 814,
   "files_changed_this_run": 0,
