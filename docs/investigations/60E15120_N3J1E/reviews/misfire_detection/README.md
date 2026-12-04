@@ -36,3 +36,16 @@ and the label record
 - `ref_misfireDetectInit_` `0xab8a` kept as inherited `ref_` name; its body
   initializes the ADC-pair block `0xffffa1cc..0xffffa207`, not misfire state
   (report §4.3).
+- The ticks-per-revolution geometry behind the window sizes (report §2.7): the
+  next-sector map at ROM `0xd76c` was re-read from the raw ROM — exactly 36
+  entries (byte at `0xd76c + 2·sector`, wrap 35→0, sentinel 36) with reference
+  notches at sectors 13 and 31, 18 sectors = 180° apart, matching the two BTDC 5°
+  front/rear reference positions of the eccentric-shaft position plate — and
+  the slot-key stride of 18 in the `0xcf96` disassembly. One crank tick is
+  therefore half an eccentric-shaft revolution, so the 400/2000-tick windows
+  are 200/1000 revolutions. The match in `0xcf96` is two-stage (mark keys
+  `0xffffa3d6 + 18·k`, fire keys `+ 0xffffa3d7` further), and the scale
+  `6666666.0` at ROM `0xd124` is the rpm numerator `120000000.0` at ROM
+  `0x80d4` divided by 18 — corroborating the 18-sector mark-to-fire span. The
+  OS deep-dive report's earlier "36 sectors/720°" is corrected to 36 sectors
+  per revolution in the same change.

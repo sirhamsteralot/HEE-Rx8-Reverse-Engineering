@@ -76,7 +76,8 @@ hand-rolled dispatcher:
   TSR10, runs the crank bookkeeping **0x75f4** (→ 0x7f22/0x7b90/0x77f0/0x7be4/0x80f0,
   rearms the compare via **0x7b58**: OCR10B = table **0xd76d**[sector·2] & 0x7f,
   TCNT10B = 0), sets tick flag 0xffffa3fc (0xd716), and tracks the crank sector
-  **0xcf96** (sector index **0xffff9f95**, 0x00–0x24 = 36 sectors/720°, next-sector
+  **0xcf96** (sector index **0xffff9f95**, 0x00–0x24 = 36 sectors per 360° = one
+  eccentric-shaft revolution at a 10° pitch, next-sector
   table **0xd76c** in 0x787a) which on a matched edge posts a message to the
   scheduler (0xcf96 → 0xa156 → 0x9630(1, 9, …) → handler 0x11c98 → the fuel/load
   update 0x287aa in task context). The tick is armed by task[8] 0x648e →
@@ -110,8 +111,8 @@ hand-rolled dispatcher:
   none is ready the CPU just spins in an empty loop (`0x3dac`) and only wakes
   for interrupts.
 - **Interrupts are the alarm clocks.** Most important: a timer tied to the
-  crankshaft fires once per crank-angle sector (every ~20° of crank rotation at
-  36 sectors per 720°), and a CAN interrupt fires whenever a diagnostic message
+  crankshaft fires once per crank-angle sector (every 10° of eccentric-shaft
+  rotation at 36 sectors per revolution), and a CAN interrupt fires whenever a diagnostic message
   arrives. Interrupt handlers can either do the work directly or drop a
   "please run function X with these arguments" note into one of four mailboxes;
   on the way out of the interrupt the OS checks whether a waiting job outranks
@@ -226,7 +227,7 @@ WDT: polled: 0x31c (keyed 0xa53c -> TCSR 0xffffec10, PB15 toggle); ITI (IVT 0x35
 | 0xffff9304 + 3·i | queue RAM state | {tail, head, count} per slot |
 | 0xd87c + 4·g | scheduler group pointer table | g0 → 0xd9cc, g1 → 0xd944 (engine events), g2 → 0x67d00 (diag/UDS); records 8 B {i16 target, u16 nargs, u32 handler}; target −1 = inline call |
 | 0xa0de–0xa22c | post wrappers | 0x18-byte thunks calling 0x9630(1, idx∈{0..0xc}, arg) / 0x9630(2, idx∈{2,3}, arg) |
-| 0xd76c / 0xd76d | crank sector tables | next-sector map and per-sector OCR10B (byte at +2·sector, & 0x7f), indexed by sector 0xffff9f95 (0x00–0x24) |
+| 0xd76c / 0xd76d | crank sector tables | next-sector map and per-sector OCR10B (byte at +2·sector, & 0x7f), indexed by sector 0xffff9f95 (0x00–0x24 = 36 sectors = one revolution; the map has two reference notches at sectors 13 and 31, 180° apart) |
 | 0x6010 / 0x5f1c / 0x9630 | queue API | dequeue / post / scheduler (above) |
 
 ## 4. Task inventory (the 19 update loops)
@@ -345,8 +346,19 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
   handler 0x75f4; 0x803e duplicates 0x7fcc's math for the pre-VBR entry.
 - **The "OS tick" is crank-angle-synchronous, not a fixed-period timer.**
   OCR10B is reloaded per crank sector from table 0xd76d indexed by sector
-  0xffff9f95 (0x00–0x24), TCNT10B cleared on rearm (0x7b58) — so CMI10B fires per
+  0xffff9f95 (0x00–0x24 = 36 sectors = one eccentric-shaft revolution), TCNT10B cleared on rearm (0x7b58) — so CMI10B fires per
   sector, with per-sector intervals in ROM, not every N µs.
+- **The sector index spans one revolution, not two.** 0xffff9f95 runs 0x00–0x24
+  = 36 sectors per 360° (10° pitch): the next-sector map 0xd76c has exactly 36
+  entries (byte at 0xd76c+2·sector, wrap 35→0, sentinel 36) with two reference
+  notches at sectors 13 and 31 — 18 sectors = 180° apart, the BTDC 5°
+  front/rear reference positions of the eccentric-shaft position plate
+  (workshop manual `input/4EngineControl.pdf`). Earlier text in this report said
+  36 sectors/720°; corrected here, and cross-checked against the misfire
+  monitor's slot stride of 18 sectors = half a revolution, i.e. two crank-tick
+  messages per revolution, in
+  [misfire_detection_report.md](../../subsystem-logic/misfire_detection_report.md)
+  §2.7.
 - **0x5348 is a fatal trap, not a dispatcher.** The vec 0–63 stubs and 99 of
   the 119 real-trampoline vectors call it (incl. tail handler 0x5ec8, vec 224); it raises SR to 0xe0, reports the
   code via 0xa330 and spins at 0x535a forever. The remaining 20 vectors have real
@@ -542,7 +554,7 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 | 0xffff96f8 | DAT_ffff96f8 queue slot 3 buffer (depth 100) |
 | 0xffff9f80 | `engine_speed_rpm_raw` (rpm float) |
 | 0xffff9f88 | `crank_period_accumulator` |
-| 0xffff9f95 | DAT_ffff9f95 crank sector index 0x00–0x24 |
+| 0xffff9f95 | DAT_ffff9f95 crank sector index 0x00–0x24 (36 sectors = one eccentric-shaft revolution) |
 | 0xffff9fa8 | `crank_period_last` |
 | 0xffff9fb0 | `crank_icr10ah_sample` |
 | 0xffff9fb8 | `crank_icr0ah_sample` |
@@ -574,7 +586,7 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 | 0x004b34 | dispatch jump table {0x37c4, 0x3818, 0x37c8, 0x381c} |
 | 0x004aec–0x004b30 | OS init tables (class base 0x4ac4, init list 0x4af0 = {17, 0}) |
 | 0x00d74c–0x00d76b | queue ROM records {buf, task id, depth} × 4 |
-| 0x00d76c / 0x00d76d | crank next-sector / per-sector OCR10B tables (byte at +2·sector) |
+| 0x00d76c / 0x00d76d | crank next-sector / per-sector OCR10B tables (byte at +2·sector; 36 entries = one revolution, notches at sectors 13 and 31) |
 | 0x00d87c | scheduler group pointer table → 0xd9cc, 0xd944, 0x67d00 (8 B records {target, nargs, handler}) |
 | 0x00d9cc / 0x00d944 / 0x00d9f4… | group 0 / group 1 / group 2 descriptor records |
 | 0x00a0de–0x00a22c | post wrappers (0x9630 with fixed group/idx) |
