@@ -39,9 +39,12 @@ Method, in order:
    slot-key stride in the `0xcf96` disassembly: one crank tick is half an
    eccentric-shaft revolution, so the 400/2000-tick windows are 200/1000
    revolutions (report §2.7). The `0xd124` "edge table" attribution in the old
-   §2.3 was the `6666666.0` float pool word; corrected. The OS deep-dive
-   report's "36 sectors/720°" was corrected to 36 sectors per revolution in the
-   same change (its §7).
+   §2.3 was the `6666666.0` float pool word; corrected. The match in `0xcf96`
+   is two-stage (mark keys `a3d6 + 18k`, fire keys `a3d6 + a3d7 + 18k`), and
+   the scale `6666666.0` (ROM `0xd124`) is the rpm numerator `120000000.0`
+   (ROM `0x80d4`) divided by 18 — corroborating the 18-sector mark-to-fire
+   span. The OS deep-dive report's "36 sectors/720°" was corrected to 36
+   sectors per revolution in the same change (its §7).
 
 Open questions: `0xffffd1c5` (engine-stop state-clear flag) has no accepted
 alias yet; the ADC-pair block initialized by `0xab8a` belongs to sensor

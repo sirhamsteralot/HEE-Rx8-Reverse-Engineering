@@ -43,5 +43,9 @@ and the label record
   front/rear reference positions of the eccentric-shaft position plate — and
   the slot-key stride of 18 in the `0xcf96` disassembly. One crank tick is
   therefore half an eccentric-shaft revolution, so the 400/2000-tick windows
-  are 200/1000 revolutions. The OS deep-dive report's earlier "36 sectors/720°"
-  is corrected to 36 sectors per revolution in the same change.
+  are 200/1000 revolutions. The match in `0xcf96` is two-stage (mark keys
+  `0xffffa3d6 + 18·k`, fire keys `+ 0xffffa3d7` further), and the scale
+  `6666666.0` at ROM `0xd124` is the rpm numerator `120000000.0` at ROM
+  `0x80d4` divided by 18 — corroborating the 18-sector mark-to-fire span. The
+  OS deep-dive report's earlier "36 sectors/720°" is corrected to 36 sectors
+  per revolution in the same change.

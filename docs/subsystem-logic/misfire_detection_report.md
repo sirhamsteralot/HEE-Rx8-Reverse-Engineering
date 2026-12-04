@@ -188,11 +188,17 @@ per revolution — a 10° pitch, the 10° marking on the plate diagram in the
 workshop manual (`input/4EngineControl.pdf`) — with two reference notches at
 sectors 13 and 31, which are 18 sectors = 180° apart and correspond to the two
 BTDC 5° (front/rear) reference positions of the plate. The slot keys in `0xcf96`
-are spaced 18 sectors, so one matched slot spans 18 sectors = 180° = one
-rotor's power stroke, and the six slots cover three revolutions: **two ticks per
-eccentric-shaft revolution**, one per rotor (slot parity `0xffffb660 & 1`). Each
-tick's period therefore spans half a revolution, which is what the ring entries
-measure. Consequently the two windows are **400 ticks = 200 eccentric-shaft
+are spaced 18 sectors, with a two-stage match: the mark keys are
+`0xffffa3d6 + 18·k` and the fire keys `0xffffa3d6 + 0xffffa3d7 + 18·k` (mod 108)
+— a slot latches the ICR0AH capture at its mark and fires `0xffffa3d7` sector
+counts later, so matches fire 18 sectors = 180° = one rotor power stroke apart,
+and the six slots cover three revolutions: **two ticks per eccentric-shaft
+revolution**, one per rotor (slot parity `0xffffb660 & 1`). The scale constant
+`6666666.0` (ROM `0xd124`) is the rpm numerator `120000000.0` (ROM `0x80d4`,
+pool of `ref_getCrankAngle` `0x7fcc`) divided by 18 to within its stored
+precision, corroborating that the mark-to-fire span is the 18-sector half
+revolution: the ring entries are the mean eccentric-shaft speed over one rotor's
+power stroke. Consequently the two windows are **400 ticks = 200 eccentric-shaft
 revolutions** and **2000 ticks = 1,000 eccentric-shaft revolutions**.
 
 - **Per-rotor counters** (`0x26a42`/`0x26b34`): if either event flag fired this
