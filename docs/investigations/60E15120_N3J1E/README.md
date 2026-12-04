@@ -275,6 +275,28 @@ Write-up: [`fuel_pump_control_report.md`](../../subsystem-logic/fuel_pump_contro
 `data/labels/60E15120_N3J1E/fuel_pump_control_labels.json`; checks:
 `tests/test_fuel_pump_control.py`, `tests/test_fuel_pump_control_dynamic.py`.
 
+## Fuel level labeling
+
+The fuel level arrives over CAN 0x430 (mailbox 36, descriptor 0x4e23c,
+buffer 0xffffbff8): 0x32d24 -> 0x32d4e (shadow 0xffffc003-0xffffc009) ->
+0x32d7c (active 0xffffc000-0xffffc002), freshness counter 0xffffbfff from
+cal byte 0x6c183 (0x32d96/0x32da0), comm-timeout flag 0xffffa403 (0xdf6a,
+fault id 0x81 -> code 0xc155). Scaling 0x4e60a (x0.390625 -> 0xffffcf8c),
+filter + E2RAM store 0x4e622 (0xffffcf90 -> cell 0xffff867c, gain
+1-0.99219 ROM 0x7d4f8), EVAP window flags 0x4e692 (0xffffcf94/0xffffcf95,
+15/85 % with 0.3921 hysteresis), OBD PID 0x2F 0x5a2f4 -> 0xffffd287 (read by
+0x5562c / 0x56ad2). Monitors in the 0x3957c batch: range 0x3b6a0,
+sender-A/B circuit 0x3b9ea/0x3bd60 (ids 0x34/0x36 and 0x35/0x37 -> P0462/
+P0463), P0461 plausibility 0x3bbc4 (id 0x33, accumulator 0xffff86ec >=
+100000.0 ROM 0x7ab8c), set_fault 0x3bf3c/0x3bf68; pacing/min-max 0x3b854/
+0x3b906 (task[15] 0x39ca8), consumed-fuel accumulation 0x3b7e8 (engine
+control task). 26 functions, 51 RAM cells; raw-bin re-verified 188/188
+(`reviews/fuel_level/rawbin_reverify_log.txt`).
+Write-up: [`fuel_level_report.md`](../../subsystem-logic/fuel_level_report.md)
++ `reviews/fuel_level/`; record:
+`data/labels/60E15120_N3J1E/fuel_level_labels.json`; checks:
+`tests/test_fuel_level.py`, `tests/test_fuel_level_dynamic.py`.
+
 ## Throttle / DBW control labeling
 
 The electronic throttle chain is labeled end to end: APP pedal channels

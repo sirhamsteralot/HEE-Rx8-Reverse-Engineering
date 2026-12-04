@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * fuel_level_window_flags [high]: EVAP enable window on the E2RAM fuel level cell 0xffff867c (read via 0x3dc22, pool 0x4e718, default 0): 0xffffcf94 = 1 when level >= 15.0 (f32 ROM[0x7d6bc], pool 0x4e71c; fcmp/gt at 0x4e6a6), cleared below 15.0 - 0.3921 (f32 ROM[0x7d6c8], pool 0x4e720; fcmp/gt at 0x4e6b6); 0xffffcf95 = 1 when level >= 85.0 (ROM[0x7d6c0], pool 0x4e724), cleared below 85.0 - 0.3921 (ROM[0x7d6cc], pool 0x4e728). Stores at 0x4e6ae/0x4e6bc/0x4e6cc/0x4e6da. Called from 0x3957c.
+ * fuel_level_window_flags [high]: EVAP enable window: 0xffffcf94 = fuel level >= 15 %, 0xffffcf95 = level >= 85 % (hysteresis 14.608 / 84.608 on 0xffffcf90, filtered from u8@0xffffc000 * 0.390625 by 0x4e60a/0x4e622); called from 0x3957c.
  * RAM 0xffffcf94 fuel_level_ge15_flag (uint8): EVAP enable lower window flag: 1 when the E2RAM fuel level >= 15.0 % (f32 ROM[0x7d6bc], fcmp/gt at 0x4e6a6), cleared below 15.0 - 0.3921 = 14.608 (f32 ROM[0x7d6c8], fcmp/gt at 0x4e6b6); stores at 0x4e6ae/0x4e6bc; cell pool 0x4e6ee = 0xcf94.
  * RAM 0xffffcf95 fuel_level_ge85_flag (uint8): EVAP enable upper window flag: 1 when level >= 85.0 % (f32 ROM[0x7d6c0], fcmp/gt at 0x4e6c4), cleared below 84.608 (f32 ROM[0x7d6cc], fcmp/gt at 0x4e6d4); cell pool 0x4e6f0 = 0xcf95.
  */

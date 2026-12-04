@@ -3053,7 +3053,7 @@
     "ref_setFuelingRequestPointer": "candidate_fuel_consumed_accumulate"
   },
   "function_names_integrated": 814,
-  "files_changed_this_run": 42,
+  "files_changed_this_run": 0,
   "canonical_and_individual_bodies_verified": 3355,
   "backup": "backups/pre_name_integration.zip",
   "ghidra_database_updated": false,

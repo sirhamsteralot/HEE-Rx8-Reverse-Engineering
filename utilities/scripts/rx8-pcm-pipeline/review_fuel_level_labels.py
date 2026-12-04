@@ -266,30 +266,34 @@ def main():
     p = b / 'source_review/accepted_function_aliases.tsv'
     rows = read_rows(p, ['address', 'alias', 'confidence', 'evidence'])
     existing = {r['address']: r for r in rows}
+    owned_fn = []  # only rows this pass added/owns get refreshed; shared rows keep their owner's evidence
     for a, alias, conf, ev in FUNCTIONS:
         if a in existing:
             if existing[a]['alias'] != alias:
                 conflicts.append('function %s: have %s, want %s' % (a, existing[a]['alias'], alias))
             continue
         rows.append({'address': a, 'alias': alias, 'confidence': conf, 'evidence': ev, '_raw': None})
+        owned_fn.append((a, alias, conf, ev))
         added_fn += 1
     fields_fn = ['address', 'alias', 'confidence', 'evidence']
-    refreshed_fn = refresh_owned(rows, fields_fn, FUNCTIONS)
+    refreshed_fn = refresh_owned(rows, fields_fn, owned_fn)
     if not conflicts and (added_fn or refreshed_fn):
         write_rows(p, fields_fn, rows)
 
     p = b / 'source_review/accepted_ram_aliases.tsv'
     rows = read_rows(p, ['address', 'alias', 'type', 'reader', 'evidence'])
     existing = {r['address']: r for r in rows}
+    owned_ram = []
     for a, alias, typ, reader, ev in RAM:
         if a in existing:
             if existing[a]['alias'] != alias:
                 conflicts.append('ram %s: have %s, want %s' % (a, existing[a]['alias'], alias))
             continue
         rows.append({'address': a, 'alias': alias, 'type': typ, 'reader': reader, 'evidence': ev, '_raw': None})
+        owned_ram.append((a, alias, typ, reader, ev))
         added_ram += 1
     fields_ram = ['address', 'alias', 'type', 'reader', 'evidence']
-    refreshed_ram = refresh_owned(rows, fields_ram, RAM)
+    refreshed_ram = refresh_owned(rows, fields_ram, owned_ram)
     if not conflicts and (added_ram or refreshed_ram):
         write_rows(p, fields_ram, rows)
 
