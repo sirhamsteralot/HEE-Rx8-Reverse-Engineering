@@ -32,6 +32,16 @@ Method, in order:
    `annotate_source_review.py` → `integrate_reviewed_names.py` →
    `refine_comment_merge.py` re-run to the fixed point;
    `tests/test_reviewed_name_foldback.py` green.
+8. Sector geometry behind the window sizes: re-read the next-sector map at ROM
+   `0xd76c` from the raw bin (exactly 36 entries, byte at `0xd76c + 2·sector`,
+   wrap 35→0, sentinel 36; reference notches at sectors 13 and 31, 18 sectors =
+   180° apart, the BTDC 5° front/rear plate references) and the 18-sector
+   slot-key stride in the `0xcf96` disassembly: one crank tick is half an
+   eccentric-shaft revolution, so the 400/2000-tick windows are 200/1000
+   revolutions (report §2.7). The `0xd124` "edge table" attribution in the old
+   §2.3 was the `6666666.0` float pool word; corrected. The OS deep-dive
+   report's "36 sectors/720°" was corrected to 36 sectors per revolution in the
+   same change (its §7).
 
 Open questions: `0xffffd1c5` (engine-stop state-clear flag) has no accepted
 alias yet; the ADC-pair block initialized by `0xab8a` belongs to sensor

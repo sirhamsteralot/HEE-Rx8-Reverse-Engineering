@@ -24,5 +24,9 @@
   },
   "dynamic_tests": {
     "scope": "none - static analysis only; no emulator run for this subsystem"
+  },
+  "sector_geometry": {
+    "basis": "raw ROM next-sector map 0xd76c (exactly 36 entries, byte at 0xd76c+2*sector, wrap 35->0, sentinel 36; reference notches at sectors 13 and 31, 18 sectors = 180 deg apart) plus the 18-sector slot-key stride in the 0xcf96 disassembly",
+    "conclusion": "2 crank ticks per eccentric-shaft revolution; the 400-tick and 2000-tick windows are 200 and 1000 eccentric-shaft revolutions (report section 2.7)"
   }
 }

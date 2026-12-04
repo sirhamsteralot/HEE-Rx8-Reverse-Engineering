@@ -3,6 +3,7 @@
 | Date | What changed | Version |
 |------|--------------|---------|
 | 2026-11-27 | Initial report | 1 |
+| 2026-12-04 | Corrected the crank-sector table attribution in §2.3; window sizes also stated in eccentric-shaft revolutions (400 ticks = 200 rev, 2000 ticks = 1000 rev, §2.7) | 2 |
 
 **Applicable ROMs** — the behavior described here is **assumed identical across
 all ROM bins until proven otherwise**; a row documents any per-ROM difference
@@ -27,9 +28,11 @@ crank sector in the ATU-II input-capture hardware, keeps an 8-entry ring of
 sector periods, and — once per matched sector — computes how much the current
 sector deviates from a **learned baseline** for the current RPM/load cell, per
 rotor bank. Deviations above an RPM/load-dependent threshold raise per-rotor
-event flags; surviving events are counted in 400-tick and 2000-tick windows;
-when a window's count exceeds its calibrated limit the PCM sets the misfire
-DTCs **P0300** (random/multiple), **P0301** (rotor 1) or **P0302** (rotor 2).
+event flags; surviving events are counted in 400-tick and 2000-tick windows —
+200 and 1,000 eccentric-shaft revolutions at two ticks per revolution, one per
+rotor power stroke (§2.7); when a window's count exceeds its calibrated limit
+the PCM sets the misfire DTCs **P0300** (random/multiple), **P0301** (rotor 1)
+or **P0302** (rotor 2).
 
 Key numbers in plain terms:
 
@@ -37,8 +40,8 @@ Key numbers in plain terms:
   (constant at ROM `0xd124`); the deviation math runs on these scaled floats.
 - Events are counted per rotor bank over two windows: **400 ticks** (evaluated
   by `0x44b46` → DTC slot 0) and **2000 ticks** (evaluated by `0x445ba` → DTC
-  slot 1). Both windows only count while the supply/enable gate `0xffffb69c`
-  is 1.
+  slot 1) — that is **200 and 1,000 eccentric-shaft revolutions** (§2.7). Both
+  windows only count while the supply/enable gate `0xffffb69c` is 1.
 - The baseline is learned into a **2-bank × 68-cell table** persisted in the
   93C56 EEPROM (chip bytes `0x20-0x63`), so the monitor adapts to the engine's
   normal roughness over drive cycles.
@@ -83,10 +86,15 @@ flowchart TD
 ### 2.3 Crank sector capture — the fluctuation source
 
 The CMI10B tick ISR (`0x5b3c`, IVT slot `0x7fc50+0x2c8`) calls
-`crank_edge_period_update` (`0xcf96`): it matches the current sector
-`0xffff9f95` against an edge table (ROM `0xd124`), reads the ATU-II capture
-register ICR0AH (`0xfffff434`, `ATUII_ICR0AH_W`), computes the sector period
-into `0xffffa3cc`, shifts the 8-float ring `0xffffa390..0xffffa3ac` and stores
+`crank_edge_period_update` (`0xcf96`): it matches the current sector key
+`0xffff9f95 + 36 × 0xffffa3d8` — the sector index `0xffff9f95` is advanced per
+tick by `crank_sector_advance` `0x787a` through the 36-entry next-sector map at
+ROM `0xd76c` (byte at `0xd76c + 2·sector`) — against the six slot keys built
+from `0xffffa3d6` in steps of 18 (mod 108), keeping per-slot last capture
+(`0xffffa3b4..0xffffa3cb`) and match flag (`0xffffa3d0..0xffffa3d5`); on a match
+it reads the ATU-II capture register ICR0AH (`0xfffff434`, `ATUII_ICR0AH_W`),
+computes the sector period into `0xffffa3cc`, shifts the 8-float ring
+`0xffffa390..0xffffa3ac` and stores
 `ring[0] = (edges_per_sector × 6666666.0) / period` (the `6666666.0` float is at
 ROM `0xd124`; `0xffffa3d7` holds the per-slot edge count). It records the matched
 slot index in `0xffffa3b0` and posts a crank-tick message (`0xa156` →
@@ -172,6 +180,20 @@ cells whose learn counter exceeds 29 into the checksummed EEPROM cells
   `0xffffcb7c/cb7e`. `0x4493a` delays the counters to `0xffffcb80/cb82`.
 
 ### 2.7 Counting, windows and DTCs
+
+A crank tick is **half an eccentric-shaft revolution**. The next-sector map at
+ROM `0xd76c` has exactly 36 entries (sector index `0xffff9f95` runs 0..35, wraps
+35→0, sentinel 36), i.e. the eccentric-shaft position plate carries 36 teeth
+per revolution — a 10° pitch, the 10° marking on the plate diagram in the
+workshop manual (`input/4EngineControl.pdf`) — with two reference notches at
+sectors 13 and 31, which are 18 sectors = 180° apart and correspond to the two
+BTDC 5° (front/rear) reference positions of the plate. The slot keys in `0xcf96`
+are spaced 18 sectors, so one matched slot spans 18 sectors = 180° = one
+rotor's power stroke, and the six slots cover three revolutions: **two ticks per
+eccentric-shaft revolution**, one per rotor (slot parity `0xffffb660 & 1`). Each
+tick's period therefore spans half a revolution, which is what the ring entries
+measure. Consequently the two windows are **400 ticks = 200 eccentric-shaft
+revolutions** and **2000 ticks = 1,000 eccentric-shaft revolutions**.
 
 - **Per-rotor counters** (`0x26a42`/`0x26b34`): if either event flag fired this
   tick, both u16 counters of the current bank saturate up at 0xff
@@ -383,7 +405,8 @@ ROM tables / pools:
 | 0x0007bf58 | (float pool) | 4000.0 rpm sustained-window bound (0x44436) |
 | 0x00075758 | (float pool) | 13.133 deviation bound (0x2842c) |
 | 0x00074d38..0x00074d48 | (float pool) | 40.0 / 0.0 threshold add terms (0x2853c/0x28648) |
-| 0x0000d124 | (pool of 0xcf96) | edge table + 6666666.0 sector-period scale |
+| 0x0000d124 | (pool of 0xcf96) | 6666666.0 sector-period scale float |
+| 0x0000d76c | tbl_crank_next_sector_0000d76c | 36-entry next-sector map (byte at +2·sector, wrap 35→0); reference notches at sectors 13 and 31 |
 
 ### 4.2 Labeling applied
 
@@ -415,6 +438,23 @@ re-verifies them against the pinned ROM bytes.
   kept per the label ladder (no new evidence to rename it); the misfire monitor
   state itself is initialized implicitly (zeroed RAM) and cleared on
   engine-stop (`0xffffd1c5==1`) by the per-tick functions.
+- §2.3 previously described the sector matching in `0xcf96` as running against
+  an "edge table (ROM `0xd124`)". ROM `0xd124` is the `6666666.0` float pool word
+  of `0xcf96`; the matching actually runs off the RAM slot tables
+  (`0xffffa3b4..0xffffa3cb` last captures, `0xffffa3d0..0xffffa3d5` flags,
+  `0xffffa3d6/d7/d8` key/edge/phase) with the sector index advanced by the
+  36-entry next-sector map at ROM `0xd76c` (`crank_sector_advance` `0x787a`).
+  §2.3 now says so.
+- The crank sector index spans **36 sectors per 360° — one eccentric-shaft
+  revolution at a 10° pitch**, not 36 sectors per 720° as
+  [os_scheduling_deep_dive_report.md](../investigations/60E15120_N3J1E/os_scheduling_deep_dive_report.md)
+  stated; that report is corrected in the same change (its §7). Evidence: the
+  next-sector map `0xd76c` has exactly 36 entries (byte at `0xd76c + 2·sector`,
+  wrap 35→0, sentinel 36) with two reference notches at sectors 13 and 31 —
+  18 sectors = 180° apart, matching the two BTDC 5° front/rear reference
+  positions on the eccentric-shaft position plate — and the misfire slot stride
+  of 18 sectors then equals half a revolution, i.e. two ticks per revolution
+  (§2.7).
 
 ### 4.4 Files
 
@@ -441,6 +481,10 @@ re-verifies them against the pinned ROM bytes.
 - Static analysis only: no emulator or bench run was part of this report; the
   monitor's dynamic behavior (event counting over drive cycles) is not
   claimed as verified.
+- The ticks-per-revolution statement in §2.7 is binary-verified for this ROM:
+  the next-sector map at ROM `0xd76c` (36 entries, byte at `0xd76c + 2·sector`,
+  notches at sectors 13 and 31) and the slot-key stride of 18 in the `0xcf96`
+  disassembly were re-read from the raw ROM and the committed disassembly.
 
 ### 4.6 Limits
 
@@ -463,6 +507,9 @@ re-verifies them against the pinned ROM bytes.
 - Table semantics (e.g. 0x6a630 as "threshold base") are inferred from the
   dataflow, not from an upstream def name; the shared-logic assumption across
   ROM bins is unproven for the other 10 ROMs.
+- The 36-teeth-per-revolution plate geometry (§2.7) is read from this ROM's
+  next-sector map `0xd76c`; the other ROM bins carry their own sector maps, so
+  the tick count per revolution is verified for `60E15120_N3J1E` only.
 
 ### 4.7 Related reports
 
