@@ -9,7 +9,7 @@
    are inherited hypotheses.
    
    [WIRING REVIEW 2026-09-08]
-   Candidate APV signed duty splitter. Firmware fact: period u16 at ROM 0x78bb6 (96); forward/reverse ticks -> 0xffffa1c4/a1c6. pinout v3: APV motor wires PCM 3J/3G (HP ³), colours L/R / R/W (*). See reconstructed/rx8_apv.c. */
+   Candidate APV signed duty splitter. Firmware fact: period u16 at ROM 0x78bb6 (96); forward/reverse ticks -> 0xffffa1c4/a1c6. pinout v3: APV motor wires PCM 3J/3G (HP ^3), colours L/R / R/W (*). See reconstructed/rx8_apv.c. */
 
 void apv_duty_split(float param_1)
 

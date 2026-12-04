@@ -9,7 +9,7 @@
    are inherited hypotheses.
    
    [WIRING REVIEW 2026-09-08]
-   Harness context (pinout v3, 2026-10-30): six injector control wires with colours — 2M Front Primary 1 LG/R, 2J Rear Primary 1 LG/B, 2G Front Secondary G/R, 2D Rear Secondary L/B, 3A Front Primary 2 L/B (HP ³), 3D Rear Primary 2 W/G (HP ³); each injector also has a shared W/L +12V power feed (PCM switches the low side via TO8A-F, pkg pins 195/197-201). Firmware array indices have not been assigned to these terminals (board routing unresolved). */
+   Harness context (pinout v3, 2026-10-30): six injector control wires with colours -- 2M Front Primary 1 LG/R, 2J Rear Primary 1 LG/B, 2G Front Secondary G/R, 2D Rear Secondary L/B, 3A Front Primary 2 L/B (HP ^3), 3D Rear Primary 2 W/G (HP ^3); each injector also has a shared W/L +12V power feed (PCM switches the low side via TO8A-F, pkg pins 195/197-201). Firmware array indices have not been assigned to these terminals (board routing unresolved). */
 
 void injector_channel_disable(uint param_1)
 

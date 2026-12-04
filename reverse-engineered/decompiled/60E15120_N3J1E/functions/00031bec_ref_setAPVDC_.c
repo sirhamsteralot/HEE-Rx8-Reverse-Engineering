@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * apv_command_wrapper [medium]: bf84 negated when bf8b==1, divided by 100, passed to apv_duty_split (0xaa90) — signed percent command.
+ * apv_command_wrapper [medium]: bf84 negated when bf8b==1, divided by 100, passed to apv_duty_split (0xaa90) -- signed percent command.
  * RAM 0xffffbf84 apv_command_percent (float): APV command from 0x31f32 (staged 100.0/12.5 constants); negated when bf8b, /100 -> 0xaa90.
  * RAM 0xffffbf8b apv_direction_flag (uint8): When 1, negates the APV command (reverse) and resets bf8a.
  */
@@ -9,7 +9,7 @@
    are inherited hypotheses.
    
    [WIRING REVIEW 2026-09-08]
-   Candidate APV command wrapper. Firmware fact: float 0xffffbf84 negated when 0xffffbf8b==1, /100 -> 0xaa90. pinout v3: APV motor 3J/3G (HP ³). */
+   Candidate APV command wrapper. Firmware fact: float 0xffffbf84 negated when 0xffffbf8b==1, /100 -> 0xaa90. pinout v3: APV motor 3J/3G (HP ^3). */
 
 void candidate_apv_command_wrapper(void)
 

@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * can212_timeout_flag [medium]: 0xffffbbd0 = (0x1e < 0xffffbbf0) — 0x212 RX timeout flag from the failure counter. Pool 0x2a488.
+ * can212_timeout_flag [medium]: 0xffffbbd0 = (0x1e < 0xffffbbf0) -- 0x212 RX timeout flag from the failure counter. Pool 0x2a488.
  */
 /* ROM address: 0x0002b7c4; body bytes: 30; decompiled */
 

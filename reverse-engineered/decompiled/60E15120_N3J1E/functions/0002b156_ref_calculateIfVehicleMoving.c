@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * vehicle_moving_calc [high]: 0xffffbbb8 = 1 when vehicle_speed 0xffffbbb4 <= 4.0 (clears only at >= 5.0) — vehicle-not-moving flag; read by 0x165d6 (pool 0x166ee at 0x16626) in the idle A/C gate. Pool 0x2a490.
+ * vehicle_moving_calc [high]: 0xffffbbb8 = 1 when vehicle_speed 0xffffbbb4 <= 4.0 (clears only at >= 5.0) -- vehicle-not-moving flag; read by 0x165d6 (pool 0x166ee at 0x16626) in the idle A/C gate. Pool 0x2a490.
  */
 /* ROM address: 0x0002b156; body bytes: 40; decompiled */
 

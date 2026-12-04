@@ -30,7 +30,11 @@ use `b/'decompiled/...'` / `b.parents[1]` exactly as before; this shim remaps
 the first path component. Run scripts from anywhere; paths resolve to the repo.
 """
 import os
+import sys
 from pathlib import Path, PosixPath
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ascii_export
 
 ROOT = Path(__file__).resolve().parents[3]          # repo root
 ROM_ID = "60E15120_N3J1E"
@@ -115,6 +119,29 @@ class WS:
 
 b = WS()
 base = b  # some scripts name it `base`
+
+
+# The export aggregates (the two ~3 MB monoliths and the per-function files
+# sliced into them) are delivered to GitHub through the API, whose payload is
+# UTF-8 text with a size budget: they must stay pure ASCII (see ascii_export.py).
+# Route every write under the export dir through the transliteration so any
+# pipeline pass reproduces the committed ASCII artifacts (rule 6d).
+_orig_write_text = Path.write_text
+_ASCII_WRITE_ROOTS = (DEC / "functions", DEC / "named" / "firmware_named.c", DEC / "firmware_decompiled.c")
+
+
+def _write_text_ascii(self, data, *args, **kwargs):
+    if isinstance(data, str):
+        try:
+            s = str(self).replace(os.sep, "/")
+            if any(s == str(r).replace(os.sep, "/") or s.startswith(str(r).replace(os.sep, "/") + "/") for r in _ASCII_WRITE_ROOTS):
+                data = ascii_export.to_ascii(data)
+        except Exception:
+            pass
+    return _orig_write_text(self, data, *args, **kwargs)
+
+
+Path.write_text = _write_text_ascii
 
 
 def rom_file():
