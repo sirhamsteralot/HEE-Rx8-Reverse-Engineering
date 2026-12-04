@@ -122,6 +122,16 @@ or orphaned entry fails as stale).
   `tests/test_ac_compressor_clutch.py` already exist — the report is the
   missing deliverable.
 
+- **C item 94 (open)** — **fuel level / fuel gauge sender subsystem.** The level
+  arrives over CAN 0x430 (mailbox 36, buffer `0xffffbff8` → `0xffffc003..` →
+  `0xffffc000..0xffffc002`; freshness counter `0xffffbfff` from cal byte
+  `0x6c183`), is scaled by `0x4e60a` (× 0.390625), filtered/stored by
+  `0x4e622` (E2RAM cell `0xffff867c`), exported as OBD PID 0x2F (`0x5a2f4` →
+  `0xffffd287`), and monitored for P0461/P0462/P0463 by the `0x3b6a0`–`0x3bf68`
+  chain in the `0x3957c` batch (DTC ids 0x33–0x37). No dedicated report or label
+  record exists yet — the emissions monitor report only consumes the level.
+  Deliver a subsystem report in `docs/subsystem-logic/` + one label record +
+  tests, per the definition of done above.
 #### C.2 Existing reports — fold back + migrate into `docs/subsystem-logic/`
 
 One item per report still at the `docs/investigations/60E15120_N3J1E/` root.
