@@ -15,7 +15,7 @@ void can_rx_main_key_gated(void)
     if (automatic_transmission_ffffb534 == '\0') {
       ref_CAN231TX_Main();
     }
-    ref_CAN430RX_Main();
+    can430_rx_main();
     ref_CAN4B0RX_Main();
     ref_CAN4B1RX_Main();
     ref_CAN4C0RX_Main();

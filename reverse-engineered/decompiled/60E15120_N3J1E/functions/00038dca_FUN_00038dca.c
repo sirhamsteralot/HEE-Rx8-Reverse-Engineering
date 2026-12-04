@@ -11,7 +11,7 @@ void FUN_00038dca(void)
   FUN_0004ad30();
   FUN_0004ad8c();
   FUN_0003a4be();
-  ref_setFuelingRequestPointer();
+  candidate_fuel_consumed_accumulate();
   FUN_0003c106();
   o2_channel_filter_update();
   FUN_00043bb0();

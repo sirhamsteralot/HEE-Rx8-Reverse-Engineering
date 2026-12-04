@@ -35,7 +35,7 @@ undefined4 * misfire_enable_window(void)
      ((puVar3 = &DAT_ffffa92c, 0.0 < DAT_ffffa92c ||
       (((((snapshot_engine_speed_rpm_ffffb548 < 660.0 || (4500.0 <= snapshot_engine_speed_rpm_ffffb548)) ||
          (puVar3 = &engine_load_ffffc0b4, engine_load_ffffc0b4 < DAT_ffffb698)) ||
-        ((engine_stopped_latch_ffffa41c != '\0' || (puVar3 = (undefined4 *)&DAT_ffffb6bc, DAT_ffffcf90 <= 0.0)))) ||
+        ((engine_stopped_latch_ffffa41c != '\0' || (puVar3 = (undefined4 *)&DAT_ffffb6bc, fuel_level_percent_filtered_ffffcf90 <= 0.0)))) ||
        (cVar2 != '\0')))))) {
     DAT_ffffb6ac = 0;
   }

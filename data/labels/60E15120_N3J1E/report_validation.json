@@ -325,6 +325,18 @@
       "rom_refs": 112,
       "rom_claims": 0
     },
+    "subsystem-logic/fuel_level_report.md": {
+      "map_rows": 95,
+      "fn_checked": 26,
+      "ram_checked": 51,
+      "data_rows": 18,
+      "io_rows": 0,
+      "grouped_rows": 0,
+      "unnamed_rows": 0,
+      "declared_unbacked": 0,
+      "rom_refs": 95,
+      "rom_claims": 0
+    },
     "subsystem-logic/fuel_pump_control_report.md": {
       "map_rows": 25,
       "fn_checked": 12,

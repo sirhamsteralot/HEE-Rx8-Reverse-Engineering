@@ -21,7 +21,7 @@ void dtc_fault_service_batch(void)
   ref_faultSomething0x1();
   dtc_distance_mil_accumulator();
   FUN_0005a274();
-  FUN_0005a2f4();
+  obd_pid2f_fuel_level_byte();
   FUN_000559dc();
   FUN_00055a06();
   ref_getVehicleSpeedThreshold();

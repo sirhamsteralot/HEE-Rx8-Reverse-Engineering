@@ -11,8 +11,8 @@ void FUN_00039ca8(void)
   FUN_00051c7e();
   FUN_00053466();
   FUN_0005356e();
-  FUN_0003b906();
-  FUN_0003b854();
+  fuel_level_minmax_track();
+  fuel_level_pacing_counters();
   FUN_0003c8fc();
   FUN_0003d3a2();
   ref_setSR(uVar1);

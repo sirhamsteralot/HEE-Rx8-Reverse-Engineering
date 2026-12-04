@@ -8,7 +8,7 @@ void misfire_2000_threshold(void)
 
 {
   if (misfire_window_2000_ffffba9e == 2000) {
-    if (DAT_ffffcf90 < 0.0) {
+    if (fuel_level_percent_filtered_ffffcf90 < 0.0) {
       misfire_threshold_2000_ffffcb72 = 0xff;
     }
     else {

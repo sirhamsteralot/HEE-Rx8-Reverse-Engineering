@@ -3,7 +3,6 @@
  */
 /* [ADDITIONAL SOURCE REVIEW]
  * evap_pressure_drop_calc [medium]: When test running && elapsed >= lookup_2d(fuel level 0xffff867c, tbl 0x6b4b0) && 0xffffcf85 < 0x28: 0xffff8684 = 0xffffcfe0 - 0xffffcfe8 (total pressure drop during the sealed test); called from 0x3957c.
- * RAM 0xffff867c fuel_level_e2ram_cell (floatpair): E2RAM-backed checksummed float cell holding filtered fuel level %: written from 0xffffcf90 when (0xffffcfb5 & 0x80) == 0 by 0x4e60a/0x4e622; X axis of the leak thresholds (0x50018 tbl 0x6b4b0, 0x50b58, 0x5104a, ...).
  */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.

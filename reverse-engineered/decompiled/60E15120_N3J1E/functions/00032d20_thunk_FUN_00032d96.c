@@ -6,7 +6,7 @@
 void jump_to_FUN_00032d96(void)
 
 {
-  FUN_00032d96();
+  can430_rx_freshness_reload();
   return;
 }
 
