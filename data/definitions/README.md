@@ -188,27 +188,38 @@ defs are cleaned at generation time by
 [`extend_defs_all_roms.py`](../../utilities/scripts/defs-merge/extend_defs_all_roms.py)
 (`clean_block`, rule 6b logic inlined in the generator); the
 merged/reviewed/upstream-snapshot files are cleaned in place. Provenance stays
-in the label map, TSVs and investigation docs — not in the XML. 4,526
-descriptions carry text; none contain provenance markers.
+in the label map, TSVs and investigation docs — not in the XML: the per-ROM
+generator runs `clean_block` over every `<description>`, and
+`tests/test_defs_relabel.py` (`assert_rule_6b_descriptions`) holds every
+relabeled entry to that form.
 
 ## Table names & categories (ROADMAP D item 5)
 
 The reviewed 60E15120 def and all per-ROM defs carry curated labels from the
-subsystem RE (knock / fueling / load / ignition / OS): 112 lookup
-descriptors have curated editor names, subsystem categories (the RomRaider
-grouping) and evidence notes in
-[`data/labels/60E15120_N3J1E/defs_table_labels.json`](../labels/60E15120_N3J1E/defs_table_labels.json).
+subsystem RE — knock, fueling / fuel split, load, ignition, idle air, alternator,
+throttle / drive-by-wire, misfire detection, front-O2 and catalyst/EVAP monitors,
+starting / cranking, cruise control, limiters, the sensor front-end and the OS:
+**245 lookup descriptors** have curated editor names, subsystem categories (the
+RomRaider grouping) and evidence notes in
+[`data/labels/60E15120_N3J1E/defs_table_labels.json`](../labels/60E15120_N3J1E/defs_table_labels.json)
+(184 binary-verified, 61 candidate). Two categories used there — `Misfire
+Detection` and `Emissions Monitor` — do not exist in the upstream base block;
+the pass introduces them and `relabel.NEW_CATEGORIES` lists them, so the tests
+still reject any other grouping that is not an upstream category.
 Editor-facing `<description>` entries stay short per AGENTS.md rule 6b — a
 simplified what-the-table-does sentence (only when accurately known; candidate
 labels get a "not fully verified" note), no addresses or derivation details;
 provenance stays in the label map.
-In the merged 60E15120 block, vs upstream, **78 tables are renamed + regrouped
-and 96 extracted-but-unmapped tables added** (879 → 975); cross-ROM, 263 renamed +
-245 added across the 8 ROMs whose upstream blocks join their `data/maps`
-extraction (60E32000_N3M5E/N3N5EB skipped — upstream block layout mismatch,
-recorded in `coverage.json`). Only names/categories/descriptions differ plus
-whole-table additions; no storageaddress, axis, scaling or cell is modified
-(invariant-checked by `tests/test_defs_relabel.py`). Regenerate with
+In the merged 60E15120 block, vs upstream, **86 tables are renamed + regrouped
+and 96 extracted-but-unmapped tables added** (879 → 975); cross-ROM, 456 renamed +
+109 added across the five ROMs whose upstream blocks join their `data/maps`
+extraction (60E0FC00, 60E1B900, 60E32000_N3M5E/N3N5EB skipped — upstream block
+layout mismatch, recorded in `coverage.json`). Only names/categories/descriptions
+differ plus whole-table additions: no storageaddress, axis address or cell is
+modified (invariant-checked by `tests/test_defs_relabel.py`). A renamed entry is
+rebuilt self-contained from the base-chain template of the same old name, so an
+axis child can pick up that template's units/scaling display (same address).
+Regenerate with
 `utilities/scripts/defs-merge/relabel_merged_def.py` (merged def) and
 `utilities/scripts/defs-merge/extend_defs_all_roms.py` (per-ROM defs);
 pass log:

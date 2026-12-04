@@ -171,7 +171,7 @@ def test_per_rom_defs_carry_labels_and_keep_geometry():
             cat = t.get("category")
             if cat and cat.startswith("Unknown"):
                 continue
-            known = cat in base_cats
+            known = cat in base_cats or cat in relabel.NEW_CATEGORIES
             assert known, f"{stem}: category {cat!r} of {t.get('name')!r} not an existing base category"
 
 
@@ -207,3 +207,16 @@ def test_label_map_generator_matches_committed():
     assert strip_evidence(regenerated) == strip_evidence(committed), \
         "build_table_labels.py output drifted from the committed defs_table_labels.json; " \
         "edit the generator and re-run it instead of hand-editing the JSON (rule 6d)"
+
+
+def test_merged_def_generator_idempotent():
+    """AGENTS.md rule 6d: relabel_merged_def.py must reproduce the committed
+    merged 60E15120 def unchanged on a re-run. The shared serializer used to
+    stack another indent level on the axis children of an already-relabeled
+    table every run (the upstream tables carry a stray ">" text node, which
+    E.indent() leaves alone), so a re-run rewrote the file instead of
+    normalizing it."""
+    before = MERGED.read_bytes()
+    subprocess.run([sys.executable, "utilities/scripts/defs-merge/relabel_merged_def.py"],
+                   cwd=REPO, check=True, capture_output=True)
+    assert MERGED.read_bytes() == before, "relabel_merged_def.py not idempotent on the merged def"

@@ -41,6 +41,12 @@ MAPS = ROOT / "data" / "maps"
 REFERENCE = "60E15120_N3J1E"
 MARKER = "RE relabel 2026-11-02"  # legacy detection token only — NOT written into descriptions anymore (rule 6b)
 
+# Groupings the curated label map introduces that the upstream base block does
+# not define (the base carries no misfire or emissions-monitor category). The
+# defs tests require every category used by the pass to be an existing base
+# category or a member of this set, so a stray grouping still fails.
+NEW_CATEGORIES = {"Misfire Detection", "Emissions Monitor"}
+
 DESC_RE = re.compile(r"Lookup descriptor 0x([0-9a-fA-F]+)")
 STORAGETYPE = {0: "float", 4: "uint8", 8: "uint16", 12: "int8", 16: "int16"}
 TYPE_SIZES = {0: 4, 4: 1, 8: 2, 12: 1, 16: 2}

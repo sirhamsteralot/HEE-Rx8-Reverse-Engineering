@@ -37,12 +37,12 @@
         "dtc_tables_emitted": 363
       },
       "relabel_2026-11-02": {
-        "renamed": 91,
-        "regrouped": 91,
+        "renamed": 135,
+        "regrouped": 135,
         "annotated": 0,
         "added": 0,
         "already_relabeled": 0,
-        "no_label": 442,
+        "no_label": 398,
         "block_tables": 949,
         "join_rate": 0.562,
         "preexisting_duplicate_names": []
@@ -89,12 +89,12 @@
         "dtc_tables_emitted": 363
       },
       "relabel_2026-11-02": {
-        "renamed": 66,
-        "regrouped": 66,
+        "renamed": 93,
+        "regrouped": 93,
         "annotated": 0,
         "added": 39,
         "already_relabeled": 0,
-        "no_label": 405,
+        "no_label": 378,
         "block_tables": 876,
         "join_rate": 0.538,
         "preexisting_duplicate_names": []
@@ -131,12 +131,12 @@
         "dtc_tables_emitted": 372
       },
       "relabel_2026-11-02": {
-        "renamed": 67,
-        "regrouped": 67,
+        "renamed": 99,
+        "regrouped": 99,
         "annotated": 0,
         "added": 70,
         "already_relabeled": 0,
-        "no_label": 376,
+        "no_label": 344,
         "block_tables": 876,
         "join_rate": 0.506,
         "preexisting_duplicate_names": [
@@ -226,8 +226,8 @@
         "regrouped": 0,
         "annotated": 0,
         "added": 0,
-        "already_relabeled": 221,
-        "no_label": 366,
+        "already_relabeled": 291,
+        "no_label": 296,
         "block_tables": 989,
         "join_rate": 0.594,
         "preexisting_duplicate_names": []
@@ -315,12 +315,12 @@
         "dtc_tables_emitted": 363
       },
       "relabel_2026-11-02": {
-        "renamed": 90,
-        "regrouped": 90,
+        "renamed": 129,
+        "regrouped": 129,
         "annotated": 0,
         "added": 0,
         "already_relabeled": 0,
-        "no_label": 404,
+        "no_label": 365,
         "block_tables": 940,
         "join_rate": 0.526,
         "preexisting_duplicate_names": []
