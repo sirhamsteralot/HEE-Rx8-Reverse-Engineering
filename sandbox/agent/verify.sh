@@ -59,6 +59,13 @@ check "opener from BROWSER" "xdg-open" \
 # the entrypoint log line is the place where its version shows up.
 check "agent CLI on PATH" "present" \
   "$(docker compose run --rm -T agent sh -c 'command -v vibe >/dev/null && echo present || echo missing' 2>/dev/null | tr -d '\r')"
+# git over SSH: github.com goes to ssh.github.com:443 through the proxy's
+# CONNECT tunnel (Dockerfile pins the route and GitHub's host keys), and the
+# keys themselves arrive only through the opt-in SSH_KEYS_PATH mount.
+check "github host keys pinned" "present" \
+  "$(docker compose run --rm -T agent sh -c 'grep -q "^ssh.github.com,github.com" /etc/ssh/ssh_known_hosts && echo present || echo missing' 2>/dev/null | tr -d '\r')"
+keys_mounted="$(docker compose run --rm -T agent sh -c 'test -n "$(ls -A /mnt/ssh-keys 2>/dev/null)" && echo yes || echo no' 2>/dev/null | tr -d '\r')"
+check "ssh key handoff (default)" "no" "$keys_mounted"
 
 if docker compose ps --status running --format '{{.Service}}' 2>/dev/null | grep -qx egress; then
   echo "== egress (through the proxy) =="
@@ -100,6 +107,20 @@ if docker compose ps --status running --format '{{.Service}}' 2>/dev/null | grep
     fail=1
   else
     printf 'ok    %-28s HTTP %s (reached the proxy, then the host)\n' "mistral.services reachable" "$code_flags"
+  fi
+
+  # git over SSH with a handed-in key: the same proxy, the same allowlist, the
+  # SSH-over-443 route pinned in the image. Only meaningful when SSH_KEYS_PATH
+  # is set in .env; without keys the box has no GitHub credential at all.
+  if [ "$keys_mounted" = yes ]; then
+    ssh_head=$(docker compose run --rm -T agent git ls-remote git@github.com:sirhamsteralot/HEE-Rx8-Reverse-Engineering.git HEAD 2>/dev/null | tr -d '\r')
+    if [ -n "$ssh_head" ]; then
+      printf 'ok    %-28s %s\n' "git over SSH (push path)" "resolved $(echo "$ssh_head" | awk '{print substr($1,1,7)}") — the key reached GitHub through the proxy"
+    else
+      printf 'FAIL  %-28s no answer: key rejected, passphrase-locked key, or ssh.github.com blocked\n' "git over SSH (push path)"; fail=1
+    fi
+  else
+    echo "git over SSH: skipped — set SSH_KEYS_PATH in .env to check the push path"
   fi
 
   code_direct=$(docker compose run --rm -T agent curl -s -o /dev/null -w '%{http_code}' \

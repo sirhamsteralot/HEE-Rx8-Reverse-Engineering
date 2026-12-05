@@ -22,7 +22,7 @@ reverse-engineering effort. Read [`README.md`](README.md) first, plus
 - `utilities/tools/ghidra/` — headless Java scripts (`scripts/`) and the SH-2E processor config (`processor/`).
 - `sandbox/` — Docker toolchain sandbox (`Dockerfile` + `compose.yaml`; the repo is bind-mounted, never baked in) for the pytest suite, emulator, validators and host tests, with an optional Ghidra 12.1.3 layer staged by `fetch-ghidra.sh`. See [`sandbox/README.md`](sandbox/README.md).
 - `tests/` — repo-level pytest harnesses; host tests for reimplemented code live next to the code in `reverse-engineered/reimplementation/`.
-- `sandbox/agent/` — least-privilege container boundary for running an agent against this repo: the working tree bind-mounted at `/work/repo` (the only host path it sees, and writable), no host Docker socket or home directory, no capabilities, default-deny egress proxy. See [`sandbox/agent/README.md`](sandbox/agent/README.md) for the threat model and its limits.
+- `sandbox/agent/` — least-privilege container boundary for running an agent against this repo: the working tree bind-mounted at `/work/repo` (the only host path it sees, and writable), no host Docker socket or home directory, no capabilities, default-deny egress proxy; an opt-in read-only SSH key mount (`SSH_KEYS_PATH` in `sandbox/agent/.env`) enables git over SSH. See [`sandbox/agent/README.md`](sandbox/agent/README.md) for the threat model and its limits.
 
 If an artifact doesn't fit, propose a new folder in the commit message rather than
 dumping it at the root.
@@ -203,9 +203,10 @@ dumping it at the root.
 its own branch and is delivered as a pull request for the user to review and merge.
 
 Sessions usually run inside the agent box ([`sandbox/agent/`](sandbox/agent/README.md)),
-which holds no git credentials — `git push` cannot authenticate there, and no
-credential is put in the box to make it work. Delivery therefore goes through the
-**GitHub connector** (`connector_github_app`), whose API host is on the box's egress
+which holds no git credentials by default — `git push` cannot authenticate there
+unless a key is handed in via the opt-in `SSH_KEYS_PATH` mount. Delivery therefore
+goes through the **GitHub connector** (`connector_github_app`), whose API host is
+on the box's egress
 allowlist:
 
 | step | call | notes |

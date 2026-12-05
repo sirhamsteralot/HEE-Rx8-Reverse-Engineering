@@ -3,7 +3,7 @@
 Runs an AI coding agent against this repo inside a container that has:
 
 - **no host Docker socket** (nothing in the box can drive your daemon),
-- **no host home directory** — no `~/.vibe`, no SSH keys, no `~/.gitconfig`,
+- **no host home directory** — no `~/.vibe`, no `~/.gitconfig`, no SSH keys unless you opt in to the [SSH key mount](#git-over-ssh-opt-in),
 - **no route off the machine except a default-deny egress proxy**,
 - **exactly one host path: the repo working tree, mounted read-write** — the
   agent edits this checkout in place (see [The mounted working
@@ -103,10 +103,12 @@ git diff
 git add -p
 ```
 
-Nothing leaves the box by itself: `git push` has no credential to authenticate
-with, and none is put in the box (see [Network policy](#network-policy) and [What
-this does not protect](#what-this-does-not-protect)). What does leave it is the
-**GitHub connector** — `api.github.com` is on the allowlist, so a session delivers
+Nothing leaves the box by itself: with no key handed in, `git push` has no
+credential to authenticate with, and none is put in the box by default (see
+[Network policy](#network-policy) and [What this does not
+protect](#what-this-does-not-protect)). Opt in with `SSH_KEYS_PATH`
+([Git over SSH](#git-over-ssh-opt-in)) and a session can push itself. What
+leaves the box either way is the **GitHub connector** — `api.github.com` is on the allowlist, so a session delivers
 a work unit by creating a branch, pushing the file contents over the API and
 opening a pull request; the flow is in
 [`AGENTS.md`](../../AGENTS.md#branch--pr-workflow-how-work-is-delivered). That is
@@ -149,25 +151,63 @@ with `docker compose down -v`.
 ### Network policy
 
 `allowlist.txt` is a tinyproxy default-deny list of extended regexes matched
-against the destination host; HTTPS (443/563) is the only permitted protocol, so
-git-over-SSH and raw TCP egress have no path out. Adding a destination:
+against the destination host; HTTPS (443/563) is the only permitted protocol
+— SSH rides the same CONNECT tunnels as `ssh.github.com:443`
+([Git over SSH](#git-over-ssh-opt-in)) — and raw TCP egress has no path out.
+Adding a destination:
 
 ```sh
 printf '^(.+\\.)?example\\.com$\n' >> allowlist.txt
 docker compose build egress && docker compose up -d egress
 ```
 
-The list itself is three groups:
+The list itself is four groups:
 
 | pattern | what it covers |
 |---|---|
 | `^(.+\.)?mistral\.ai$` | the model API (`api.`, plus the regional `api.us.`/`api.eu.` hosts) and the whole sign-in flow: the console's sign-in start, poll and key-exchange calls (`console.mistral.ai/api/vibe/sign-in…`), the tenant/whoami lookups (`chat.mistral.ai`) and the OIDC issuer (`auth.mistral.ai`) all match this pattern |
 | `^experiments\.mistral\.services$` | the CLI's first-party feature-flag evaluation (GrowthBook). Refusing it costs a `GrowthBook eval request failed` warning per session in `~/.vibe/logs/vibe.log` and blocks nothing — delete the line if you would rather the box did not report flag evaluations |
 | `^pypi\.org$`, `^files\.pythonhosted\.org$` | PyPI: the entrypoint's per-start CLI upgrade (`uv tool upgrade/install mistral-vibe` into the agent-home volume) and `uv tool install` inside the box. Delete the pair and the CLI stays on the image-pinned `VIBE_VERSION` fallback and extra tools cannot be installed |
+| `^ssh\\.github\\.com$` | GitHub over SSH for the opt-in key: `git@github.com:` remotes go to `ssh.github.com:443` through the same CONNECT tunnel (the image rewrites the host and pins GitHub's published keys). Delete the line and git over SSH stops at the proxy, falling back to credential-free HTTPS |
 | `^github\.com$`, `^api\.github\.com$`, `^codeload\.github\.com$`, `^raw\.githubusercontent\.com$`, `^objects\.githubusercontent\.com$`, `^media\.githubusercontent\.com$`, `^github-cloud\.s3\.amazonaws\.com$` | GitHub: `git clone`/`fetch`/`push` over HTTPS, the REST/GraphQL API (the `gh` CLI and the GitHub connector), archive downloads, raw files, release assets and git-lfs objects. Delete the block to keep the box off GitHub |
 
 Signing in needs **no** additional allowlist entry. What it needs is a browser,
 and the box has none: see [Signing in](#signing-in).
+
+## Git over SSH (opt-in)
+
+By default the box holds no GitHub credential: `git clone`/`fetch` of public
+repositories works over HTTPS, `git push` does not. To let a session run
+ordinary `git` remotes — push included — hand it a key:
+
+```sh
+cp .env.example .env
+# .env: SSH_KEYS_PATH=/home/you/.ssh      (absolute path to the key directory)
+docker compose build agent                # only needed after Dockerfile changes
+docker compose run --rm agent
+```
+
+How it moves:
+
+| | |
+|---|---|
+| mount | compose bind-mounts `SSH_KEYS_PATH` at `/mnt/ssh-keys`, **read-only**; unset, the mount is the empty `ssh-keys.empty/` directory and the box stays credential-free |
+| copy | `entrypoint.sh` (root bootstrap, once per container start) copies the contents into `~/.ssh` in the `agent-home` volume with `600`/`700` permissions — the read-only root filesystem is never written and host ownership is never touched |
+| route | the image rewrites `github.com` SSH remotes to `ssh.github.com:443` through an OpenBSD-netcat CONNECT tunnel to the egress proxy (`/etc/ssh/ssh_config.d/github-proxy.conf`), so SSH rides the same allowlisted HTTPS-only path — port 22 stays impossible |
+| trust | GitHub's published host keys are fetched at **build time** from the official list (`api.github.com/meta`) and fingerprint-checked against the set GitHub documents (docs.github.com, "GitHub's SSH key fingerprints"), so a tampered or stale response fails the build; the result in `/etc/ssh/ssh_known_hosts` leaves no first-connect prompt to be social-engineered |
+
+What to weigh first:
+
+- **The key is inside the box.** Every process in the container can read it —
+  the same trade-off as `MISTRAL_API_KEY`. Hand in a dedicated deploy key with
+  the narrowest scope you can (a single-repository key, ideally) rather than
+  your personal key.
+- **A handed-in key is a push path.** Without one, GitHub egress is read-only
+  in practice; with one, a session can push anywhere the key allows. `git
+  push` is a remote write — review the tree first, as with the connector.
+- **Passphrase-locked keys need a TTY.** A key with a passphrase prompts on
+  use, which works in an interactive session and fails in headless (`-p`)
+  ones; `ssh-agent` is not forwarded into the box.
 
 ## Running your Vibe inside the box
 
@@ -247,7 +287,7 @@ host-side credential proxy here (that is what `sbx` adds, see below).
 | `~/.vibe` (config, sessions, skills caches) | the `agent-home` volume, so `--continue`/`--resume` work across runs and are wiped by `docker compose down -v` |
 | repo tooling | `.vibe/plugins/hee-re/` is part of the mounted tree, so the hee-re plugin and its MCP server run **inside** the box with the box's python |
 | browser | none: `xdg-open` is the stub that prints the URL for you to open on the host (see [Signing in](#signing-in)) |
-| your host | nothing but the mounted working tree: no `~/.vibe` settings, no model aliases or custom agents, no SSH agent, no docker socket, no connectors host-side |
+| your host | nothing but the mounted working tree: no `~/.vibe` settings, no model aliases or custom agents, no SSH agent, no docker socket, no connectors host-side; SSH keys only via the opt-in `SSH_KEYS_PATH` mount |
 
 Vibe prompts once for trust in an unfamiliar directory; `./vibe.sh --trust`
 skips it for that invocation. For unattended runs, bound the damage with
@@ -317,9 +357,10 @@ that has been built or run here.
 - **GitHub egress is content, not trust.** With the GitHub block allowlisted the
   box can read any public repository (and whatever that repository's build
   scripts do), and any GitHub credential you give it — a token in `.env`, a
-  helper in `~/.git-credentials` — turns that line into a push path. The box
-  ships with no GitHub credentials of its own, so nothing pushes unless you put
-  one there.
+  helper in `~/.git-credentials`, a key via `SSH_KEYS_PATH`
+  ([Git over SSH](#git-over-ssh-opt-in)) — turns that line into a push path. The
+  box ships with no GitHub credentials of its own, so nothing pushes unless you
+  put one there.
 - **The `egress` proxy is trusted.** It runs on the same machine, with a
   read-only root filesystem, no capabilities and its own unprivileged user, but
   it is the only container with a route out — treat a proxy compromise as an
@@ -347,6 +388,8 @@ that has been built or run here.
 | allowlisted feature-flag host (`experiments.mistral.services`) via the proxy | `HTTP 404` — the proxy let it out, the host answered for `/` (before the entry: `Proxying refused on filtered domain`) |
 | browser opener in the box | `/usr/local/bin/xdg-open` is the stub and `BROWSER=xdg-open` — every opener call reports the URL for the host instead of failing |
 | agent CLI in the box | `vibe` resolves on `PATH` — the image-pinned shim, or the per-start upgrade in the `agent-home` volume when it ran |
+| GitHub host keys pinned | `ssh.github.com,github.com` lines present in `/etc/ssh/ssh_known_hosts` — fetched at build time from `api.github.com/meta`, fingerprints matching GitHub's documented set |
+| SSH key mount (default) | empty — `SSH_KEYS_PATH` unset, the box starts with no key material (the git-over-SSH check is skipped; it needs a real key) |
 | direct egress without the proxy | no response — the sandbox network has no route out |
 | `docker compose config` | `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `pids_limit: 2048`, exactly one host bind — the working tree at `/work/repo` (read-write) — plus the `agent-home` volume |
 | `./vibe.sh --version` | `vibe 3.1.4` — the wrapper starts the proxy and runs the CLI inside the box |

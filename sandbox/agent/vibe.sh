@@ -6,9 +6,10 @@
 #   ./vibe.sh -p "list the files"   headless, one answer, exit
 #   ./vibe.sh -- "anything"         everything after -- is passed to vibe
 #
-# The box has no host home, no SSH keys, no docker socket and no network route
+# The box has no host home, no docker socket and no network route
 # except the allowlisting proxy (see README.md), so a session started this way
-# cannot touch the host beyond the working tree it mounts at /work/repo.
+# cannot touch the host beyond the working tree it mounts at /work/repo. SSH
+# keys arrive only through the opt-in SSH_KEYS_PATH mount (see README.md).
 set -euo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)

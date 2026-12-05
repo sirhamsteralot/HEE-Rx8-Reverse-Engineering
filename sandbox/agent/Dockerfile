@@ -50,6 +50,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       gosu \
       jq \
       less \
+      netcat-openbsd \
+      openssh-client \
       procps \
     && rm -rf /var/lib/apt/lists/*
 
@@ -65,6 +67,35 @@ RUN python -m pip install --no-cache-dir uv "pytest==9.2.0" \
 
 RUN git lfs install --system \
  && git config --system --add safe.directory '*'
+
+# git-over-SSH rides the same CONNECT-only proxy as HTTPS: `github.com` is
+# rewritten to ssh.github.com:443 (the only permitted port) through an nc
+# CONNECT tunnel to the egress proxy, so no new port and no raw-TCP path open.
+# Host trust: the keys are pulled from GitHub's official published list
+# (api.github.com/meta; the same keys serve ssh.github.com) at build time, and
+# checked against the fingerprints GitHub documents — that documented set is
+# the trust anchor, so a tampered or stale meta response fails the build instead
+# of pinning a hostile key, and no first-connect prompt can trick a session
+# into trusting anything.
+RUN mkdir -p /etc/ssh/ssh_config.d \
+ && printf '%s\n' \
+      'Host github.com' \
+      '  HostName ssh.github.com' \
+      '  Port 443' \
+      '  User git' \
+      '  ProxyCommand nc -X connect -x egress:8888 %h %p' \
+      > /etc/ssh/ssh_config.d/github-proxy.conf \
+ && curl -fsSL https://api.github.com/meta \
+      | jq -r '.ssh_keys[]' \
+      | sed 's/^/ssh.github.com,github.com /' > /etc/ssh/ssh_known_hosts \
+ && got=$(python3 -c \
+      'import base64,hashlib;[print("SHA256:"+base64.b64encode(hashlib.sha256(base64.b64decode(l.split()[2])).digest()).rstrip(b"=").decode()) for l in open("/etc/ssh/ssh_known_hosts")]') \
+ && expected=$(printf '%s\n' \
+      'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' \
+      'SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM' \
+      'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s' \
+      | sort) \
+ && [ "$(printf '%s\n' "$got" | sort)" = "$expected" ]
 
 RUN groupadd --gid 1000 agent \
  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash agent \
