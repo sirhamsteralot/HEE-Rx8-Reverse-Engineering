@@ -53,9 +53,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       procps \
     && rm -rf /var/lib/apt/lists/*
 
-# Agent CLI installed system-wide so the non-root agent user can run it; the
-# tool dirs are build-scoped on purpose, so `uv tool install` run by the agent
-# later writes to its own home volume instead of the read-only root filesystem.
+# uv + the agent CLI in a build-scoped dir: the pinned copy in /opt/uv-tools
+# (bin shim in /usr/local/bin) is the offline fallback. At runtime
+# UV_TOOL_DIR/UV_TOOL_BIN_DIR (ENV below) point at the writable home volume,
+# where entrypoint.sh upgrades the CLI on every container start.
 RUN python -m pip install --no-cache-dir uv "pytest==9.2.0" \
  && if [ "$AGENT" = vibe ]; then \
       UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
@@ -83,7 +84,10 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh /usr/local/bin/xdg-open \
 
 ENV HOME=/home/agent \
     PYTHONUNBUFFERED=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    UV_TOOL_DIR=/home/agent/.local/share/uv/tools \
+    UV_TOOL_BIN_DIR=/home/agent/.local/bin \
+    PATH=/home/agent/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 WORKDIR /work/repo
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

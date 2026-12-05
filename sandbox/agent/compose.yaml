@@ -56,6 +56,11 @@ services:
       # URL for the host instead (see xdg-open.sh). Without it, the CLI's
       # browser sign-in fails on the box side before it starts polling.
       BROWSER: xdg-open
+      # CLI updates happen once per container start in entrypoint.sh (uv tool
+      # upgrade/install into the agent-home volume, UV_TOOL_DIR is set in the
+      # image). The in-session self-update is disabled to keep a single path.
+      VIBE_ENABLE_UPDATE_CHECKS: "false"
+      VIBE_ENABLE_AUTO_UPDATE: "false"
     # Model credentials: put MISTRAL_API_KEY in an untracked sandbox/agent/.env
     # (`.env` is already gitignored) instead of exporting it in your shell.
     env_file:

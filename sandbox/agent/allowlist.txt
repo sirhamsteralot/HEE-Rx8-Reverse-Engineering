@@ -14,6 +14,13 @@
 # box not report flag evaluations.
 ^experiments\.mistral\.services$
 
+# PyPI: the entrypoint's per-start CLI update (`uv tool upgrade/install
+# mistral-vibe` into the agent-home volume) and `uv tool install` inside the
+# box. Deleting this block: the CLI stays on the image-pinned VIBE_VERSION
+# fallback and extra tools cannot be installed.
+^pypi\.org$
+^files\.pythonhosted\.org$
+
 # GitHub over HTTPS: git clone/fetch and push, the REST/GraphQL API (gh, the
 # GitHub connector), archive downloads, raw files, release assets and git-lfs
 # object downloads. Only 443 is permitted and the box carries no GitHub
