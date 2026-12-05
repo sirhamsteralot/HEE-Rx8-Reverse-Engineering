@@ -21,7 +21,7 @@ protect](#what-this-does-not-protect) before trusting it.
 host                                  agent box (container)
 ┌──────────────────────────────┐      ┌────────────────────────────────────┐
 │ docker daemon  ──── no path ─┼──✕───┤ agent user (uid 1000), cap_add=[], │
-│ ~/.vibe, ~/.ssh ─ no path ───┼──✕───┤ read_only rootfs                   │
+│ ~/.vibe ─ no path ──────────────────┤ read_only rootfs                   │
 │ $REPO (working tree) ────────┼──────┤ /work/repo = that tree, read-write │
 │                              │      └───────────────┬────────────────────┘
 │                              │      ┌───────────────▼────────────────────┐
@@ -161,14 +161,15 @@ printf '^(.+\\.)?example\\.com$\n' >> allowlist.txt
 docker compose build egress && docker compose up -d egress
 ```
 
-The list itself is four groups:
+The list itself is six groups:
 
 | pattern | what it covers |
 |---|---|
 | `^(.+\.)?mistral\.ai$` | the model API (`api.`, plus the regional `api.us.`/`api.eu.` hosts) and the whole sign-in flow: the console's sign-in start, poll and key-exchange calls (`console.mistral.ai/api/vibe/sign-in…`), the tenant/whoami lookups (`chat.mistral.ai`) and the OIDC issuer (`auth.mistral.ai`) all match this pattern |
 | `^experiments\.mistral\.services$` | the CLI's first-party feature-flag evaluation (GrowthBook). Refusing it costs a `GrowthBook eval request failed` warning per session in `~/.vibe/logs/vibe.log` and blocks nothing — delete the line if you would rather the box did not report flag evaluations |
 | `^pypi\.org$`, `^files\.pythonhosted\.org$` | PyPI: the entrypoint's per-start CLI upgrade (`uv tool upgrade/install mistral-vibe` into the agent-home volume) and `uv tool install` inside the box. Delete the pair and the CLI stays on the image-pinned `VIBE_VERSION` fallback and extra tools cannot be installed |
-| `^ssh\\.github\\.com$` | GitHub over SSH for the opt-in key: `git@github.com:` remotes go to `ssh.github.com:443` through the same CONNECT tunnel (the image rewrites the host and pins GitHub's published keys). Delete the line and git over SSH stops at the proxy, falling back to credential-free HTTPS |
+| `^ssh\.github\.com$` | GitHub over SSH for the opt-in key: `git@github.com:` remotes go to `ssh.github.com:443` through the same CONNECT tunnel (the image rewrites the host and pins GitHub's published keys). Delete the line and git over SSH stops at the proxy, falling back to credential-free HTTPS |
+| `^lfs\.github\.com$` | the GitHub LFS API: the locks-verify and batch calls git-lfs makes when pushing LFS objects. Delete the line and LFS pushes fail at locks-verify — git's suggested workaround (`lfs.locksverify=false`) disables LFS's edit-conflict safety, so prefer keeping the line |
 | `^github\.com$`, `^api\.github\.com$`, `^codeload\.github\.com$`, `^raw\.githubusercontent\.com$`, `^objects\.githubusercontent\.com$`, `^media\.githubusercontent\.com$`, `^github-cloud\.s3\.amazonaws\.com$` | GitHub: `git clone`/`fetch`/`push` over HTTPS, the REST/GraphQL API (the `gh` CLI and the GitHub connector), archive downloads, raw files, release assets and git-lfs objects. Delete the block to keep the box off GitHub |
 
 Signing in needs **no** additional allowlist entry. What it needs is a browser,

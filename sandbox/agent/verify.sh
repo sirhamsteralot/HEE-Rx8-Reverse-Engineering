@@ -87,6 +87,16 @@ if docker compose ps --status running --format '{{.Service}}' 2>/dev/null | grep
     printf 'ok    %-28s HTTP %s (reached the proxy, then the host)\n' "github.com reachable" "$code_github"
   fi
 
+  # The LFS API host: git-lfs needs it for locks-verify during pushes, so the
+  # proxy must let it out too (any upstream answer proves the filter passed).
+  code_lfs=$(docker compose run --rm -T agent curl -x http://egress:8888 -s -o /dev/null \
+      -w '%{http_code}' --max-time 20 https://lfs.github.com/ 2>/dev/null | tr -d '\r')
+  if [ -z "$code_lfs" ] || [ "$code_lfs" = "000" ]; then
+    printf 'FAIL  %-28s no response (allowlisted LFS API host unreachable)\n' "lfs.github.com reachable"; fail=1
+  else
+    printf 'ok    %-28s HTTP %s (LFS locks-verify has its path)\n' "lfs.github.com reachable" "$code_lfs"
+  fi
+
   # For HTTPS the proxy refuses the CONNECT first, so curl reports no HTTP code
   # (000) plus "Received HTTP code 403 from proxy after CONNECT".
   deny_out=$(docker compose run --rm -T agent curl -x http://egress:8888 -sS -o /dev/null \
@@ -115,7 +125,7 @@ if docker compose ps --status running --format '{{.Service}}' 2>/dev/null | grep
   if [ "$keys_mounted" = yes ]; then
     ssh_head=$(docker compose run --rm -T agent git ls-remote git@github.com:sirhamsteralot/HEE-Rx8-Reverse-Engineering.git HEAD 2>/dev/null | tr -d '\r')
     if [ -n "$ssh_head" ]; then
-      printf 'ok    %-28s %s\n' "git over SSH (push path)" "resolved $(echo "$ssh_head" | awk '{print substr($1,1,7)}") — the key reached GitHub through the proxy"
+      printf 'ok    %-28s %s\n' "git over SSH (push path)" "resolved $(echo "$ssh_head" | awk '{print substr($1,1,7)}') — the key reached GitHub through the proxy"
     else
       printf 'FAIL  %-28s no answer: key rejected, passphrase-locked key, or ssh.github.com blocked\n' "git over SSH (push path)"; fail=1
     fi
