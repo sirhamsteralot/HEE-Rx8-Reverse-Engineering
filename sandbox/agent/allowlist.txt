@@ -40,3 +40,9 @@
 # HTTPS. Deleting this line: git over SSH stops at the proxy and the box falls
 # back to credential-free HTTPS (clone/fetch of public repositories).
 ^ssh\.github\.com$
+
+# GitHub LFS API: the locks-verify and batch calls git-lfs makes when pushing
+# LFS objects. Deleting this line: LFS pushes fail at locks-verify (git then
+# suggests lfs.locksverify=false, which disables LFS's edit-conflict safety),
+# so keep this while any remote work pushes LFS content.
+^lfs\.github\.com$
