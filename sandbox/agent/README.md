@@ -126,6 +126,26 @@ AGENT=vibe VIBE_VERSION=3.1.4 docker compose build agent   # default
 The boundary is identical for every value. Another CLI needs only a line in the
 `Dockerfile`'s install step plus its API host in `allowlist.txt`.
 
+### Keeping the CLI up to date
+
+`VIBE_VERSION` pins the **fallback** copy baked into the image (`/usr/local/bin/vibe`),
+not the version a session runs. On every container start,
+`entrypoint.sh` runs a best-effort `uv tool upgrade mistral-vibe` into the
+writable `agent-home` volume (`UV_TOOL_DIR`/`UV_TOOL_BIN_DIR` in the image),
+which `PATH` resolves before the image-pinned copy. So:
+
+| | |
+|---|---|
+| egress up (PyPI allowlisted) | the box runs the latest published `mistral-vibe`, and the entrypoint logs `agent-box: running <version>` so the move off the pinned version is visible |
+| egress down, PyPI refused | the upgrade fails silently by design and the image-pinned `VIBE_VERSION` runs |
+| `AGENT=none` build | no upgrade runs — the box stays CLI-free at runtime too |
+
+The CLI's own in-session self-update is disabled (`VIBE_ENABLE_UPDATE_CHECKS`/
+`VIBE_ENABLE_AUTO_UPDATE: "false"` in `compose.yaml`) so the per-start
+upgrade in `entrypoint.sh` is the single update path. Pin a session to the
+image version by rebuilding with the version you want; wipe the upgraded copy
+with `docker compose down -v`.
+
 ### Network policy
 
 `allowlist.txt` is a tinyproxy default-deny list of extended regexes matched
@@ -143,6 +163,7 @@ The list itself is three groups:
 |---|---|
 | `^(.+\.)?mistral\.ai$` | the model API (`api.`, plus the regional `api.us.`/`api.eu.` hosts) and the whole sign-in flow: the console's sign-in start, poll and key-exchange calls (`console.mistral.ai/api/vibe/sign-in…`), the tenant/whoami lookups (`chat.mistral.ai`) and the OIDC issuer (`auth.mistral.ai`) all match this pattern |
 | `^experiments\.mistral\.services$` | the CLI's first-party feature-flag evaluation (GrowthBook). Refusing it costs a `GrowthBook eval request failed` warning per session in `~/.vibe/logs/vibe.log` and blocks nothing — delete the line if you would rather the box did not report flag evaluations |
+| `^pypi\.org$`, `^files\.pythonhosted\.org$` | PyPI: the entrypoint's per-start CLI upgrade (`uv tool upgrade/install mistral-vibe` into the agent-home volume) and `uv tool install` inside the box. Delete the pair and the CLI stays on the image-pinned `VIBE_VERSION` fallback and extra tools cannot be installed |
 | `^github\.com$`, `^api\.github\.com$`, `^codeload\.github\.com$`, `^raw\.githubusercontent\.com$`, `^objects\.githubusercontent\.com$`, `^media\.githubusercontent\.com$`, `^github-cloud\.s3\.amazonaws\.com$` | GitHub: `git clone`/`fetch`/`push` over HTTPS, the REST/GraphQL API (the `gh` CLI and the GitHub connector), archive downloads, raw files, release assets and git-lfs objects. Delete the block to keep the box off GitHub |
 
 Signing in needs **no** additional allowlist entry. What it needs is a browser,
@@ -325,6 +346,7 @@ that has been built or run here.
 | non-allowlisted destination (`example.com`) via the proxy | proxy refuses the `CONNECT` (`403`) |
 | allowlisted feature-flag host (`experiments.mistral.services`) via the proxy | `HTTP 404` — the proxy let it out, the host answered for `/` (before the entry: `Proxying refused on filtered domain`) |
 | browser opener in the box | `/usr/local/bin/xdg-open` is the stub and `BROWSER=xdg-open` — every opener call reports the URL for the host instead of failing |
+| agent CLI in the box | `vibe` resolves on `PATH` — the image-pinned shim, or the per-start upgrade in the `agent-home` volume when it ran |
 | direct egress without the proxy | no response — the sandbox network has no route out |
 | `docker compose config` | `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `pids_limit: 2048`, exactly one host bind — the working tree at `/work/repo` (read-write) — plus the `agent-home` volume |
 | `./vibe.sh --version` | `vibe 3.1.4` — the wrapper starts the proxy and runs the CLI inside the box |

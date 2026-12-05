@@ -54,6 +54,11 @@ check "opener stub (xdg-open)" "installed" \
   "$(docker compose run --rm -T agent sh -c 'test -x /usr/local/bin/xdg-open && grep -q "open this URL on your host" /usr/local/bin/xdg-open && echo installed || echo missing' 2>/dev/null | tr -d '\r')"
 check "opener from BROWSER" "xdg-open" \
   "$(docker compose run --rm -T agent printenv BROWSER 2>/dev/null | tr -d '\r')"
+# The CLI is installed (image-pinned fallback, upgraded per start into the home
+# volume by entrypoint.sh); the per-start upgrade runs inside the container, so
+# the entrypoint log line is the place where its version shows up.
+check "agent CLI on PATH" "present" \
+  "$(docker compose run --rm -T agent sh -c 'command -v vibe >/dev/null && echo present || echo missing' 2>/dev/null | tr -d '\r')"
 
 if docker compose ps --status running --format '{{.Service}}' 2>/dev/null | grep -qx egress; then
   echo "== egress (through the proxy) =="

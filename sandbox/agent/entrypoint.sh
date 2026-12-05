@@ -17,4 +17,20 @@ fi
 # ownership". Safe here because the only writable repository is the mount.
 git config --global --add safe.directory '*' 2>/dev/null || true
 
+# Best-effort: pull the latest CLI into the writable home volume on every
+# container start. If it fails (e.g. egress down) the image-pinned
+# /usr/local/bin/vibe remains on PATH as the fallback. Log the version the
+# session will actually run: the per-start upgrade can move it off the
+# image-pinned VIBE_VERSION, and that must be visible, not silent.
+# /opt/uv-tools only exists on AGENT=vibe builds, so an AGENT=none box stays
+# CLI-free at runtime too.
+if [ -d /opt/uv-tools ]; then
+  uv tool upgrade mistral-vibe 2>/dev/null || uv tool install mistral-vibe 2>/dev/null || true
+fi
+if command -v vibe >/dev/null 2>&1; then
+  echo "agent-box: running $(vibe --version 2>/dev/null | head -1 || echo 'vibe (version unknown)')"
+elif [ -d /opt/uv-tools ]; then
+  echo "agent-box: mistral-vibe update failed; using the image-pinned vibe" >&2
+fi
+
 exec "$@"
