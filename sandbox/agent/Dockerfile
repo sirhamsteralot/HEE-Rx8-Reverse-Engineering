@@ -88,13 +88,8 @@ RUN mkdir -p /etc/ssh/ssh_config.d \
  && curl -fsSL https://api.github.com/meta \
       | jq -r '.ssh_keys[]' \
       | sed 's/^/ssh.github.com,github.com /' > /etc/ssh/ssh_known_hosts \
- && got=$(python3 - <<'PY'
-import base64, hashlib
-for line in open('/etc/ssh/ssh_known_hosts'):
-    digest = hashlib.sha256(base64.b64decode(line.split()[2])).digest()
-    print('SHA256:' + base64.b64encode(digest).rstrip(b'=').decode())
-PY
-) \
+ && got=$(python3 -c \
+      'import base64,hashlib;[print("SHA256:"+base64.b64encode(hashlib.sha256(base64.b64decode(l.split()[2])).digest()).rstrip(b"=").decode()) for l in open("/etc/ssh/ssh_known_hosts")]') \
  && expected=$(printf '%s\n' \
       'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' \
       'SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM' \
