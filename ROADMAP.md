@@ -109,19 +109,6 @@ or orphaned entry fails as stale).
   (status word `0xffffbab0`); harness terminal 2E. Deliver a dedicated
   subsystem report for the expander and its input consumers, with labels
   and a review evidence folder.
-- **C item 92 (open)** — **A/C compressor clutch control.** Mapped while
-  tracing the fuel pump port banks and split out of
-  [`docs/subsystem-logic/fuel_pump_control_report.md`](docs/subsystem-logic/fuel_pump_control_report.md)
-  §4.6: PJ7 (PJDR_W `0xfffff76c` bit 0x80, pkg pin 183, harness candidate
-  A/C relay 5AA) is driven by `ac_clutch_relay_drive_pj7[_diag]`
-  `0x2e800`/`0x2e840` from `ac_clutch_relay_drive` `0xffffbd68`, computed by
-  `ref_calculateACClutchOn__` `0x2e89c` from `ac_clutch_on` `0xffffbd69` with
-  rpm thresholds 600.0/7800.0 (ROM `0x774c0`/`0x774c4`); the on gate
-  `0x2e9a4` and the idle A/C clutch gate `0x165d6` are known. Label record
-  `data/labels/60E15120_N3J1E/ac_compressor_clutch_labels.json` and checks
-  `tests/test_ac_compressor_clutch.py` already exist — the report is the
-  missing deliverable.
-
 #### C.2 Existing reports — fold back + migrate into `docs/subsystem-logic/`
 
 One item per report still at the `docs/investigations/60E15120_N3J1E/` root.

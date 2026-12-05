@@ -1,0 +1,36 @@
+{
+ "rom": "60E15120_N3J1E",
+ "rom_sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
+ "rawbin_reverify": {
+  "log": "rawbin_reverify_log.txt",
+  "generator": "utilities/scripts/rx8-pcm-pipeline/verify_ac_compressor_clutch_chain.py",
+  "checks": 121,
+  "passed": 121
+ },
+ "static_tests": {
+  "file": "tests/test_ac_compressor_clutch.py",
+  "covers": [
+   "function-index membership of every alias",
+   "literal-pool words and ROM float thresholds (0x774c0/0x774c4/0x2e968-0x2e9a0)",
+   "PJDR_W in symbols.tsv",
+   "TSV mirroring of every alias",
+   "regeneration test: re-runs the verifier and compares the committed log"
+  ]
+ },
+ "dynamic_tests": {
+  "file": "tests/test_ac_compressor_clutch.py",
+  "covers": [
+   "0x2e800 / 0x2e840: PJDR_W 0xfffff76c bit 0x80 follows ac_clutch_relay_drive 0xffffbd68 (test_pj7_drive_dynamic)",
+   "0x2e9a4: all gate conditions satisfied -> ac_clutch_on 1, every single failing condition -> 0, counter reset while injectors cut (test_gate_dynamic)",
+   "0x2eb1c: set only on a rising edge through 60.06 with counter > 0x9c, released by the 45.045 / 0x5e / A-C-switch clause, unchanged otherwise (test_wot_cut_dynamic)",
+   "0x2f0c6: 1 at/below 1.94, 0 above 2.085, previous value in the hold band (test_low_threshold_latch_dynamic)"
+  ]
+ },
+ "label_record": "data/labels/60E15120_N3J1E/ac_compressor_clutch_labels.json",
+ "label_generator": "utilities/scripts/rx8-pcm-pipeline/review_ac_compressor_clutch_labels.py",
+ "tsv_rows_added": {
+  "accepted_function_aliases.tsv": 7,
+  "accepted_ram_aliases.tsv": 8
+ },
+ "report": "docs/subsystem-logic/ac_compressor_clutch_report.md"
+}

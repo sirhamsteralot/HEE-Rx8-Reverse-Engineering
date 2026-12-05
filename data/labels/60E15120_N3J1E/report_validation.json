@@ -301,6 +301,18 @@
       "rom_refs": 56,
       "rom_claims": 0
     },
+    "subsystem-logic/ac_compressor_clutch_report.md": {
+      "map_rows": 53,
+      "fn_checked": 14,
+      "ram_checked": 10,
+      "data_rows": 28,
+      "io_rows": 1,
+      "grouped_rows": 0,
+      "unnamed_rows": 0,
+      "declared_unbacked": 0,
+      "rom_refs": 53,
+      "rom_claims": 0
+    },
     "subsystem-logic/alternator_control_report.md": {
       "map_rows": 53,
       "fn_checked": 29,

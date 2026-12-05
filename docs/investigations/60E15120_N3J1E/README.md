@@ -275,6 +275,32 @@ Write-up: [`fuel_pump_control_report.md`](../../subsystem-logic/fuel_pump_contro
 `data/labels/60E15120_N3J1E/fuel_pump_control_labels.json`; checks:
 `tests/test_fuel_pump_control.py`, `tests/test_fuel_pump_control_dynamic.py`.
 
+## A/C compressor clutch labeling
+
+`scripts/review_ac_compressor_clutch_labels.py` labels the A/C clutch chain
+split out of the fuel pump port-bank trace: the task
+`ac_compressor_control_main` 0x2f122 (from `slow_task_batch_main` 0x117ac via
+pool 0x11a00) calling the condition calculators `ac_wot_cut_calc` 0x2eb1c
+(rising edge through 60.06, released at 45.045, ROM 0x774d4/0x774d8),
+`ac_part_load_cut_calc` 0x2ebda (tables 0x6a934/0x6a948),
+`ac_overheat_toggle` 0x2f04c (110.0 C, ROM 0x77500; reload 0x138 ROM 0x774be)
+and `ac_low_threshold_latch` 0x2f0c6 (0xffffc6ac <= 1.94 sets, > 2.085
+clears, ROM 0x77508/0x7750c), the on-gate `ac_clutch_on_gate` 0x2e9a4 ->
+`ac_clutch_on` 0xffffbd69 (rpm 600/7800 ROM 0x774c0/0x774c4, coolant 118 C ROM
+0x774cc, engine-on-time table 0x6a95c), the drive decision
+`ref_calculateACClutchOn__` 0x2e89c -> `ac_clutch_relay_drive` 0xffffbd68
+(engages on the 15th on-pass, drops on the 6th off-pass, ROM
+0x774a8/0x774aa), and the PJ7 writers `ac_clutch_relay_drive_pj7` 0x2e800 /
+`..._diag` 0x2e840 (PJDR_W 0xfffff76c bit 0x80, pkg pin 183, harness candidate
+5AA) plus the A/C request switch reader `get_ac_switch_status` 0x2f868
+(expander 0xffff9ecd bit 2 -> 0xffffbdb8). 9 functions, 9 RAM cells; raw-bin
+re-verified 121/121 (`reviews/ac_compressor_clutch/rawbin_reverify_log.txt`).
+Write-up:
+[`ac_compressor_clutch_report.md`](../../subsystem-logic/ac_compressor_clutch_report.md)
++ `reviews/ac_compressor_clutch/`; record:
+`data/labels/60E15120_N3J1E/ac_compressor_clutch_labels.json`; checks:
+`tests/test_ac_compressor_clutch.py`.
+
 ## Fuel level labeling
 
 The fuel level arrives over CAN 0x430 (mailbox 36, descriptor 0x4e23c,

@@ -25,7 +25,7 @@ void slow_task_batch_main(void)
   fueling_slow_task();
   FUN_0001465e();
   FUN_00023076();
-  ref_acCompressorControlMain___();
+  ac_compressor_control_main();
   fan_control_task();
   ref_getOBDFuelModificationRequest();
   candidate_secondary_air_on_time_task();

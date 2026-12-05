@@ -40,6 +40,7 @@ cp "$gproc/sh-2e.slaspec" "$gproc/sh-2e.ldefs" "$languages/"
 (cd "$root" && python3 "$base/scripts/review_emissions_monitor_labels.py")
 (cd "$root" && python3 "$base/scripts/review_fuel_level_labels.py")
 (cd "$root" && python3 "$base/scripts/review_fan_control_labels.py")
+(cd "$root" && python3 "$base/scripts/review_ac_compressor_clutch_labels.py")
 (cd "$root" && python3 "$base/scripts/review_alternator_labels.py")
 (cd "$root" && python3 "$base/scripts/review_idle_control_labels.py")
 (cd "$root" && python3 "$base/scripts/review_dsc_can_labels.py")

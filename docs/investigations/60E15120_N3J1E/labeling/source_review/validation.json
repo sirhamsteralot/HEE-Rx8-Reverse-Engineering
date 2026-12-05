@@ -1,7 +1,7 @@
 {
   "date": "2026-11-13",
-  "function_annotations": 806,
-  "ram_aliases": 761,
+  "function_annotations": 813,
+  "ram_aliases": 769,
   "ghidra_database_updated": false,
   "label_sweep_passes": [
     {
@@ -47,6 +47,7 @@
     "source_review_throttle_dbw",
     "misfire_detection",
     "emissions_monitor",
-    "fuel_level"
+    "fuel_level",
+    "source_review_ac_compressor_clutch"
   ]
 }

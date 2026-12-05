@@ -1268,7 +1268,7 @@ caller	callee	callee_name
 000117ac	00059a58	FUN_00059a58
 000117ac	000597d8	FUN_000597d8
 000117ac	0001465e	FUN_0001465e
-000117ac	0002f122	ref_acCompressorControlMain___
+000117ac	0002f122	ac_compressor_control_main
 000117ac	00055c88	ref_calculateDiagSessionConditional
 000117ac	00028930	FUN_00028930
 000117ac	00059d98	FUN_00059d98
@@ -1827,7 +1827,7 @@ caller	callee	callee_name
 00019640	00043a7c	FUN_00043a7c
 00019640	0001a600	key_on_flag_update
 00019640	00024b8c	FUN_00024b8c
-00019640	0002f868	ref_getACSwitchStatus
+00019640	0002f868	get_ac_switch_status
 00019640	0001ad3c	FUN_0001ad3c
 00019640	000335e4	knock_condition_snapshots_init
 00019640	0003ebbc	ref_pcmBoardTempADCtoVolts
@@ -1919,7 +1919,7 @@ caller	callee	callee_name
 000199d4	00018fca	ref_filterSomething2
 000199d4	0001b166	FUN_0001b166
 000199d4	00003934	ref_setSR
-000199d4	0002f868	ref_getACSwitchStatus
+000199d4	0002f868	get_ac_switch_status
 000199d4	0001a394	FUN_0001a394
 000199d4	0001b08e	plate_tp1_volts_latch
 000199d4	0001b6fc	FUN_0001b6fc
@@ -3308,15 +3308,15 @@ caller	callee	callee_name
 0002ebda	00002460	rx8_add_u16_saturate
 0002ebda	00002068	lookup_2d_descriptor_scaled
 0002f11c	0002e800	ac_clutch_relay_drive_pj7
-0002f122	0002f04c	FUN_0002f04c
-0002f122	0002eb1c	FUN_0002eb1c
+0002f122	0002f04c	ac_overheat_toggle
+0002f122	0002eb1c	ac_wot_cut_calc
 0002f122	00003934	ref_setSR
-0002f122	0002ebda	FUN_0002ebda
-0002f122	0002f0c6	FUN_0002f0c6
+0002f122	0002ebda	candidate_ac_part_load_cut_calc
+0002f122	0002f0c6	candidate_ac_low_threshold_latch
 0002f122	00003920	sh_raise_interrupt_mask_return_previous
 0002f122	0002e840	ac_clutch_relay_drive_pj7_diag
 0002f122	0002e89c	ref_calculateACClutchOn__
-0002f122	0002e9a4	FUN_0002e9a4
+0002f122	0002e9a4	ac_clutch_on_gate
 0002f188	00002064	FUN_00002064
 0002f188	00004bbc	ref_setRegister_REG_BIT_VAL
 0002f188	00002054	ref_setSR_PARAM
