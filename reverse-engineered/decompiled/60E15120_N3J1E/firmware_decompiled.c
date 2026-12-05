@@ -46108,7 +46108,7 @@ undefined4 ac_clutch_relay_drive_pj7(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * ac_clutch_relay_drive_pj7_diag [high]: Writes PJDR_W bit 0x80 (PJ7, pkg pin 183) = (FUN_0005c56c(DAT_ffffbd68) == 1) [diag actuator-override gate]. Caller 0x2f11c thunk.
+ * ac_clutch_relay_drive_pj7_diag [high]: Writes PJDR_W bit 0x80 (PJ7, pkg pin 183) = (FUN_0005c56c(DAT_ffffbd68) == 1) [diag actuator-override gate]. Called from the A/C task 0x2f122 via pool 0x2f180 (jsr at 0x2f152), not through the 0x2f11c thunk (that one targets 0x2e800); start-up 0x1102a only reaches 0x2e800. Disasm: diag gate pool 0x2e898=0x5c56c, cell pool 0x2e884, PJDR pool 0x2e886, mask pool 0x2e888, cmp/eq 0x1 at 0x2e85a, bit helper pool 0x2e890=0x4bbc.
  */
 /* ROM address: 0x0002e840; body bytes: 66; decompiled */
 
@@ -46131,7 +46131,7 @@ undefined4 ac_clutch_relay_drive_pj7_diag(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * RAM 0xffffbd72 ac_wot_cut_active (uint8): WOT/part-throttle cut flag, set by 0x2eb1c (TP thresholds 60.06/45.045 at ROM 0x774d4/0x774d8, counters 0xffffbd6c/0xffffbd78 vs 0x9c/0x5e at ROM 0x774ac/0x774ae). Read at 0x2e91c (pool 0x2e994): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4.
+ * RAM 0xffffbd72 ac_wot_cut_active (uint8): WOT cut flag, set by 0x2eb1c: 1 only on a rising edge of the throttle input 0xffffad44 through 60.06 (ROM 0x774d4) while the previous sample 0xffffbd78 is below it and counter 0xffffbd6c > 0x9c (ROM 0x774ac); released to 0 when the counter is above 0x9c without the edge, when the input is <= 45.045 (ROM 0x774d8), or when it is above 45.045 with counter > 0x5e (ROM 0x774ae) and the A/C switch 0xffffbdb8 == 1. Read at 0x2e91c (pool 0x2e994): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4.
  * RAM 0xffffbd73 ac_load_cut_active (uint8): Load cut flag, set by 0x2ebda from the part-throttle/rpm-drop flags 0xffffbd74/0xffffbd75 (pools pool words 0x2ec94/0x2ec96/0x2ec98/0x2ec9a/0x2ec9c/0x2ec9e/0x2eca0/0x2eca2/0x2eca4/0x2eca6/0x2eca8 for the inputs). Read at 0x2e928 (pool 0x2e998): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4.
  * RAM 0xffffbd84 ac_clutch_on_delay (uint16): Saturating counter (rx8_add_u16_saturate 0x2460, pool 0x2e99c; incremented at 0x2e954/0x2e958, pool 0x2e988). ac_clutch_relay_drive 0xffffbd68 is set to 1 in 0x2e89c only when bd84 >= ROM u16 0x774a8 = 0xe (cmp/hs at 0x2e94a, pool 0x2e9a0); cleared to 0 when ac_clutch_on == 0.
  * RAM 0xffffbd86 ac_clutch_off_delay (uint16): Saturating counter (pool 0x2e98c, helper 0x2460). In 0x2e89c the drive is forced off when bd86 >= ROM u16 0x774aa = 0x5 (cmp/hs at 0x2e900, pool 0x2e990) while ac_clutch_on 0xffffbd69 == 0; bd86 resets to 0 on the on path.
@@ -46261,7 +46261,7 @@ undefined1 * ac_clutch_on_gate(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * ac_wot_cut_calc [high]: Wide-open/part-throttle A/C cut flag 0xffffbd72 (pool 0x2eb78): set when inferred_throttle_position 0xffffad44 (pool 0x2eb60) >= 60.06 (ROM 0x774d4, pool 0x2eb90) with counter 0xffffbd6c (pool 0x2eb88) > 0x9c (ROM 0x774ac, pool 0x2eb8c) and previous TP 0xffffbd78 (pool 0x2eb94) >= 60.06, or when TP in [45.045 (ROM 0x774d8, pool 0x2ecac), 60.06) with counter > 0x5e (ROM 0x774ae, pool 0x2ecb0) and A/C switch 0xffffbdb8 == 1 (pool 0x2ec94); cleared otherwise, counter saturating (helper 0x2478 pool 0x2eb84), bd78 latches TP (pool 0x2ecb8).
+ * ac_wot_cut_calc [high]: Wide-open-throttle A/C cut flag 0xffffbd72 (pool 0x2eb78): set to 1 only on a rising edge through 60.06 - inferred_throttle_position 0xffffad44 (pool 0x2eb60) >= 60.06 (ROM 0x774d4, pool 0x2eb90) while the previous sample 0xffffbd78 (pool 0x2eb94) is below 60.06 - with counter 0xffffbd6c (pool 0x2eb88) > 0x9c (ROM 0x774ac, pool 0x2eb8c); the set also clears that counter. Otherwise bd72 is cleared when the counter is > 0x9c without the edge, when TP <= 45.045 (ROM 0x774d8, pool 0x2ecac), or when TP > 45.045 with counter > 0x5e (ROM 0x774ae, pool 0x2ecb0) and A/C switch 0xffffbdb8 == 1 (pool 0x2ec94), and keeps its previous value in the remaining cases (branch block 0x2eb36/0x2eb98); counter saturating (helper 0x2478 pool 0x2eb84), bd78 latches TP (pool 0x2ecb8).
  */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
@@ -46474,24 +46474,24 @@ void ac_overheat_toggle(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * ac_pressure_window [medium]: Pressure-window flag 0xffffbd6a (pool 0x2f0f4) = 1 when 1.94 < 0xffffc6ac (pool 0x2f0f2) <= 2.085 (1.94 at ROM 0x77508 pool 0x2f114, plus 0.145 at ROM 0x7750c pool 0x2f118; fcmp at 0x2f0d2/0x2f0e2). 0xffffc6ac is also read as 'load' by the fan high-speed decision 0x2f65c; the exact physical signal behind the window is not fully verified.
- * RAM 0xffffbd6a ac_pressure_window (uint8): Set by 0x2f0c6 (pool 0x2f0f4) = 1 when 0xffffc6ac is inside 1.94-2.085 (ROM 0x77508/0x7750c). Also read by the fan high-speed decision 0x2f65c; physical signal behind 0xffffc6ac not fully verified.
+ * ac_low_threshold_latch [medium]: Low-threshold latch 0xffffbd6a (pool 0x2f0f4): set to 1 while 0xffffc6ac (pool 0x2f0f2) is <= 1.94 (ROM 0x77508, pool 0x2f114) and cleared to 0 only when it is > 2.085 (1.94 + 0.145 at ROM 0x7750c, pool 0x2f118); between the two thresholds the flag keeps its previous value (fcmp/gt fr5,fr4 at 0x2f0d2, fcmp/gt fr6,fr4 at 0x2f0e2, stores at 0x2f0e0/0x2f0ea). The flag is not set inside 1.94-2.085. 0xffffc6ac is also read as 'load' by the fan high-speed decision 0x2f65c; the physical signal behind it is not fully verified.
+ * RAM 0xffffbd6a ac_low_threshold_latch (uint8): Set by 0x2f0c6 (pool 0x2f0f4): 1 while 0xffffc6ac <= 1.94 (ROM 0x77508), 0 once it rises above 2.085 (ROM 0x7750c), previous value in between (hysteresis band - the flag is not set inside the band, so it is not a window). Also read by the fan high-speed decision 0x2f65c; physical signal behind 0xffffc6ac not fully verified.
  */
 /* ROM address: 0x0002f0c6; body bytes: 42; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0002f57e (42 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void candidate_ac_pressure_window(void)
+void candidate_ac_low_threshold_latch(void)
 
 {
   if (1.94 < inferred_ram_c6ac_ffffc6ac_ffffc6ac) {
     if (2.085 < inferred_ram_c6ac_ffffc6ac_ffffc6ac) {
-      ac_pressure_window_ffffbd6a = 0;
+      ac_low_threshold_latch_ffffbd6a = 0;
     }
   }
   else {
-    ac_pressure_window_ffffbd6a = 1;
+    ac_low_threshold_latch_ffffbd6a = 1;
   }
   return;
 }
@@ -46527,7 +46527,7 @@ void ac_compressor_control_main(void)
   ac_wot_cut_calc();
   candidate_ac_part_load_cut_calc();
   ac_overheat_toggle();
-  candidate_ac_pressure_window();
+  candidate_ac_low_threshold_latch();
   ac_clutch_on_gate();
   ref_calculateACClutchOn__();
   ac_clutch_relay_drive_pj7_diag();
@@ -46742,7 +46742,7 @@ char fan_low_speed_decision(void)
   if (((((((DAT_ffffbdaa == '\x01') || ((DAT_ffffbdab == '\x01' && (DAT_ffffb0cd == '\x01')))) ||
          ((engine_running_flag_ffffaa68 == '\0' &&
           ((((DAT_ffffbda0 == '\x01' && (DAT_ffffccc6 == '\0')) && (DAT_ffffa8ea == '\0')) &&
-           (apv_target_state_ffffbf8d == '\0')))))) || ((ac_clutch_relay_drive_ffffbd68 == '\x01' || (ac_pressure_window_ffffbd6a == '\x01')))) &&
+           (apv_target_state_ffffbf8d == '\0')))))) || ((ac_clutch_relay_drive_ffffbd68 == '\x01' || (ac_low_threshold_latch_ffffbd6a == '\x01')))) &&
        ((evap_test_running_ffffd040 == '\0' && (cVar1 = '\0', DAT_ffffd0a8 == '\0')))) ||
       ((cVar1 = '\x01', DAT_ffffd264 == '\x01' || (cVar1 = DAT_ffffd269, DAT_ffffd269 == '\x01'))))
      && (DAT_ffffd263 == '\0')) {
@@ -46804,7 +46804,7 @@ uint fan_high_speed_decision(void)
           (((DAT_ffffbdac == '\0' && (ac_clutch_relay_drive_ffffbd68 == '\x01')) && (inferred_ram_bdb8_ffffbdb8_ffffbdb8 == '\x01')))) ||
          ((((engine_running_flag_ffffaa68 == '\0' && (DAT_ffffbda0 == '\x01')) && (DAT_ffffccc6 == '\0')) &&
           ((DAT_ffffa8ea == '\0' && (apv_target_state_ffffbf8d == '\0')))))) ||
-        ((ac_pressure_window_ffffbd6a == '\x01' ||
+        ((ac_low_threshold_latch_ffffbd6a == '\x01' ||
          (((DAT_ffffbdb2 == '\0' && (DAT_ffffbdb3 == '\x01')) && (DAT_ffffbdb4 == '\0')))))))) ||
       ((DAT_ffffc5e6 == '\x01' || ((DAT_ffffd264 == '\x01' && (DAT_ffffd269 == '\0')))))) &&
      (DAT_ffffd263 == '\0')) {

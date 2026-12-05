@@ -1517,7 +1517,7 @@ address	name	body_bytes	status	file
 0002eb1c	ac_wot_cut_calc	126	decompiled	functions/0002eb1c_FUN_0002eb1c.c
 0002ebda	candidate_ac_part_load_cut_calc	882	decompiled	functions/0002ebda_FUN_0002ebda.c
 0002f04c	ac_overheat_toggle	122	decompiled	functions/0002f04c_FUN_0002f04c.c
-0002f0c6	candidate_ac_pressure_window	42	decompiled	functions/0002f0c6_FUN_0002f0c6.c
+0002f0c6	candidate_ac_low_threshold_latch	42	decompiled	functions/0002f0c6_FUN_0002f0c6.c
 0002f11c	jump_to_ac_clutch_relay_drive_pj7	6	decompiled	functions/0002f11c_thunk_FUN_0002e800.c
 0002f122	ac_compressor_control_main	60	decompiled	functions/0002f122_ref_acCompressorControlMain___.c
 0002f188	fan_output_gpio_init	84	decompiled	functions/0002f188_ref_initFanControl.c

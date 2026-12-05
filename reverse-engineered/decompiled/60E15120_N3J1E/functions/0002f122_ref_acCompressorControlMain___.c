@@ -15,7 +15,7 @@ void ac_compressor_control_main(void)
   ac_wot_cut_calc();
   candidate_ac_part_load_cut_calc();
   ac_overheat_toggle();
-  candidate_ac_pressure_window();
+  candidate_ac_low_threshold_latch();
   ac_clutch_on_gate();
   ref_calculateACClutchOn__();
   ac_clutch_relay_drive_pj7_diag();

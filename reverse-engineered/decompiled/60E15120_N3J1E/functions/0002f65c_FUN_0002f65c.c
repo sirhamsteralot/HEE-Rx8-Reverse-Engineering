@@ -47,7 +47,7 @@ uint fan_high_speed_decision(void)
           (((DAT_ffffbdac == '\0' && (ac_clutch_relay_drive_ffffbd68 == '\x01')) && (inferred_ram_bdb8_ffffbdb8_ffffbdb8 == '\x01')))) ||
          ((((engine_running_flag_ffffaa68 == '\0' && (DAT_ffffbda0 == '\x01')) && (DAT_ffffccc6 == '\0')) &&
           ((DAT_ffffa8ea == '\0' && (apv_target_state_ffffbf8d == '\0')))))) ||
-        ((ac_pressure_window_ffffbd6a == '\x01' ||
+        ((ac_low_threshold_latch_ffffbd6a == '\x01' ||
          (((DAT_ffffbdb2 == '\0' && (DAT_ffffbdb3 == '\x01')) && (DAT_ffffbdb4 == '\0')))))))) ||
       ((DAT_ffffc5e6 == '\x01' || ((DAT_ffffd264 == '\x01' && (DAT_ffffd269 == '\0')))))) &&
      (DAT_ffffd263 == '\0')) {

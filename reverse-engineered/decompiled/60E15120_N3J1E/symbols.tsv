@@ -17877,7 +17877,7 @@ address	name	type	source
 0002f0b0	LAB_0002f0b0	Label	DEFAULT
 0002f0b2	LAB_0002f0b2	Label	DEFAULT
 0002f0c2	LAB_0002f0c2	Label	DEFAULT
-0002f0c6	candidate_ac_pressure_window	Function	DEFAULT
+0002f0c6	candidate_ac_low_threshold_latch	Function	DEFAULT
 0002f0e2	LAB_0002f0e2	Label	DEFAULT
 0002f0ec	LAB_0002f0ec	Label	DEFAULT
 0002f0f0	DAT_0002f0f0	Label	DEFAULT
@@ -45594,7 +45594,7 @@ ffffbd62	DAT_ffffbd62	Label	DEFAULT
 ffffbd64	DAT_ffffbd64	Label	DEFAULT
 ffffbd68	ac_clutch_relay_drive_ffffbd68	Label	DEFAULT
 ffffbd69	ac_clutch_on_ffffbd69	Label	DEFAULT
-ffffbd6a	ac_pressure_window_ffffbd6a	Label	DEFAULT
+ffffbd6a	ac_low_threshold_latch_ffffbd6a	Label	DEFAULT
 ffffbd6c	DAT_ffffbd6c	Label	DEFAULT
 ffffbd6e	DAT_ffffbd6e	Label	DEFAULT
 ffffbd70	DAT_ffffbd70	Label	DEFAULT

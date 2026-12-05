@@ -3312,7 +3312,7 @@ caller	callee	callee_name
 0002f122	0002eb1c	ac_wot_cut_calc
 0002f122	00003934	ref_setSR
 0002f122	0002ebda	candidate_ac_part_load_cut_calc
-0002f122	0002f0c6	candidate_ac_pressure_window
+0002f122	0002f0c6	candidate_ac_low_threshold_latch
 0002f122	00003920	sh_raise_interrupt_mask_return_previous
 0002f122	0002e840	ac_clutch_relay_drive_pj7_diag
 0002f122	0002e89c	ref_calculateACClutchOn__

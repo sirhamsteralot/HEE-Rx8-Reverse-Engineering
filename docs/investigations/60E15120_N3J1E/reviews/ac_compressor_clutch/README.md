@@ -28,8 +28,9 @@ and the label record
   block `0x2eb58`–`0x2eb94` and `0x2ec94`–`0x2ecb8`), `0x2ebda` (table
   descriptors `0x6a934`/`0x6a948`, input block `0x2ec90`–`0x2eca8`), `0x2f04c`
   (110.0 °C at ROM `0x77500`, reload 0x138 at ROM `0x774be`, pool `0x2f0f0`–`0x2f10c`)
-  and `0x2f0c6` (window 1.94 + 0.145 at ROM `0x77508`/`0x7750c`, pool
-  `0x2f0f2`–`0x2f118`).
+  and `0x2f0c6` (1.94 set / 1.94 + 0.145 clear thresholds at ROM
+  `0x77508`/`0x7750c`, pool `0x2f0f2`–`0x2f118`; both `fcmp/gt` branches and
+  the two stores checked for direction).
 - The A/C request switch reader `0x2f868` (pool `0x2f888` = `0xbdb8`,
   `0x2f88c` = `0xffff9ecd` — SCI0 expander latch, bit 2, active low).
 - The PJ7 output writers `0x2e800`/`0x2e840` (pool `0x2e882`–`0x2e898`: SR mask
@@ -46,9 +47,12 @@ and the label record
   membership, pool/instruction words, ROM thresholds, `symbols.tsv` port
   register, TSV mirroring of every alias, and a regeneration test that re-runs
   the verifier and compares the committed log.
-- Dynamic (SH-2E emulator, harness call): `0x2e800` sets/clears PJDR bit 0x80
-  following `0xffffbd68` — `test_pj7_drive_dynamic` in
-  `tests/test_ac_compressor_clutch.py`.
+- Dynamic (SH-2E emulator, harness calls) in `tests/test_ac_compressor_clutch.py`:
+  `0x2e800`/`0x2e840` set/clear PJDR bit 0x80 following `0xffffbd68`
+  (`test_pj7_drive_dynamic`); `0x2e9a4` is exercised with every gate condition
+  flipped one at a time (`test_gate_dynamic`); `0x2eb1c` rising edge /
+  release paths and `0x2f0c6` set/hold/clear thresholds are pinned by
+  `test_wot_cut_dynamic` and `test_low_threshold_latch_dynamic`.
 
 ## Correction folded into other documents
 

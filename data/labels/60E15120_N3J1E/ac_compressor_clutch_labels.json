@@ -12,7 +12,7 @@
     "0002e840": {
       "alias": "ac_clutch_relay_drive_pj7_diag",
       "confidence": "high",
-      "evidence": "Writes PJDR_W bit 0x80 (PJ7, pkg pin 183) = (FUN_0005c56c(DAT_ffffbd68) == 1) [diag actuator-override gate]. Caller 0x2f11c thunk. Disasm: diag gate pool 0x2e898=0x5c56c, cell pool 0x2e884, PJDR pool 0x2e886, mask pool 0x2e888, cmp/eq 0x1 at 0x2e85a, bit helper pool 0x2e890=0x4bbc."
+      "evidence": "Writes PJDR_W bit 0x80 (PJ7, pkg pin 183) = (FUN_0005c56c(DAT_ffffbd68) == 1) [diag actuator-override gate]. Called from the A/C task 0x2f122 via pool 0x2f180 (jsr at 0x2f152), not through the 0x2f11c thunk (that one targets 0x2e800); start-up 0x1102a only reaches 0x2e800. Disasm: diag gate pool 0x2e898=0x5c56c, cell pool 0x2e884, PJDR pool 0x2e886, mask pool 0x2e888, cmp/eq 0x1 at 0x2e85a, bit helper pool 0x2e890=0x4bbc."
     },
     "0002f122": {
       "alias": "ac_compressor_control_main",
@@ -27,7 +27,7 @@
     "0002eb1c": {
       "alias": "ac_wot_cut_calc",
       "confidence": "high",
-      "evidence": "Wide-open/part-throttle A/C cut flag 0xffffbd72 (pool 0x2eb78): set when inferred_throttle_position 0xffffad44 (pool 0x2eb60) >= 60.06 (ROM 0x774d4, pool 0x2eb90) with counter 0xffffbd6c (pool 0x2eb88) > 0x9c (ROM 0x774ac, pool 0x2eb8c) and previous TP 0xffffbd78 (pool 0x2eb94) >= 60.06, or when TP in [45.045 (ROM 0x774d8, pool 0x2ecac), 60.06) with counter > 0x5e (ROM 0x774ae, pool 0x2ecb0) and A/C switch 0xffffbdb8 == 1 (pool 0x2ec94); cleared otherwise, counter saturating (helper 0x2478 pool 0x2eb84), bd78 latches TP (pool 0x2ecb8)."
+      "evidence": "Wide-open-throttle A/C cut flag 0xffffbd72 (pool 0x2eb78): set to 1 only on a rising edge through 60.06 - inferred_throttle_position 0xffffad44 (pool 0x2eb60) >= 60.06 (ROM 0x774d4, pool 0x2eb90) while the previous sample 0xffffbd78 (pool 0x2eb94) is below 60.06 - with counter 0xffffbd6c (pool 0x2eb88) > 0x9c (ROM 0x774ac, pool 0x2eb8c); the set also clears that counter. Otherwise bd72 is cleared when the counter is > 0x9c without the edge, when TP <= 45.045 (ROM 0x774d8, pool 0x2ecac), or when TP > 45.045 with counter > 0x5e (ROM 0x774ae, pool 0x2ecb0) and A/C switch 0xffffbdb8 == 1 (pool 0x2ec94), and keeps its previous value in the remaining cases (branch block 0x2eb36/0x2eb98); counter saturating (helper 0x2478 pool 0x2eb84), bd78 latches TP (pool 0x2ecb8)."
     },
     "0002ebda": {
       "alias": "ac_part_load_cut_calc",
@@ -40,9 +40,9 @@
       "evidence": "Overheat flag 0xffffbd93 (pool 0x2f0f8): 1 when inferred_coolant_temperature 0xffffa98c (pool 0x2f0f0) >= 110.0 (ROM 0x77500, pool 0x2f0fc), hysteresis 107.5 = 110 - 2.5 (ROM 0x77504, pool 0x2f100). While bd93==1 and old bd93 set, counter 0xffffbd8a (pool 0x2f104) counts down from 0x138 (ROM 0x774be, pool 0x2f10c) and then toggles 0xffffbd76 (pool 0x2f108); bd76==1 is required by the ac_clutch_on gate 0x2e9a4."
     },
     "0002f0c6": {
-      "alias": "ac_pressure_window",
+      "alias": "ac_low_threshold_latch",
       "confidence": "medium",
-      "evidence": "Pressure-window flag 0xffffbd6a (pool 0x2f0f4) = 1 when 1.94 < 0xffffc6ac (pool 0x2f0f2) <= 2.085 (1.94 at ROM 0x77508 pool 0x2f114, plus 0.145 at ROM 0x7750c pool 0x2f118; fcmp at 0x2f0d2/0x2f0e2). 0xffffc6ac is also read as 'load' by the fan high-speed decision 0x2f65c; the exact physical signal behind the window is not fully verified."
+      "evidence": "Low-threshold latch 0xffffbd6a (pool 0x2f0f4): set to 1 while 0xffffc6ac (pool 0x2f0f2) is <= 1.94 (ROM 0x77508, pool 0x2f114) and cleared to 0 only when it is > 2.085 (1.94 + 0.145 at ROM 0x7750c, pool 0x2f118); between the two thresholds the flag keeps its previous value (fcmp/gt fr5,fr4 at 0x2f0d2, fcmp/gt fr6,fr4 at 0x2f0e2, stores at 0x2f0e0/0x2f0ea). The flag is not set inside 1.94-2.085. 0xffffc6ac is also read as 'load' by the fan high-speed decision 0x2f65c; the physical signal behind it is not fully verified."
     },
     "0002f868": {
       "alias": "get_ac_switch_status",
@@ -61,7 +61,7 @@
       "alias": "ac_wot_cut_active",
       "type": "uint8",
       "reader": "0002e89c",
-      "evidence": "WOT/part-throttle cut flag, set by 0x2eb1c (TP thresholds 60.06/45.045 at ROM 0x774d4/0x774d8, counters 0xffffbd6c/0xffffbd78 vs 0x9c/0x5e at ROM 0x774ac/0x774ae). Read at 0x2e91c (pool 0x2e994): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4."
+      "evidence": "WOT cut flag, set by 0x2eb1c: 1 only on a rising edge of the throttle input 0xffffad44 through 60.06 (ROM 0x774d4) while the previous sample 0xffffbd78 is below it and counter 0xffffbd6c > 0x9c (ROM 0x774ac); released to 0 when the counter is above 0x9c without the edge, when the input is <= 45.045 (ROM 0x774d8), or when it is above 45.045 with counter > 0x5e (ROM 0x774ae) and the A/C switch 0xffffbdb8 == 1. Read at 0x2e91c (pool 0x2e994): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4."
     },
     "ffffbd73": {
       "alias": "ac_load_cut_active",
@@ -76,10 +76,10 @@
       "evidence": "Toggled by 0x2f04c (pool 0x2f108) each time counter 0xffffbd8a runs down from 0x138 (ROM 0x774be) while coolant 0xffffa98c >= 110.0 C (ROM 0x77500). Read at 0x2eae0 (pool 0x2eb80): must be 1 for ac_clutch_on 0xffffbd69 in 0x2e9a4. Exact toggle purpose not fully verified."
     },
     "ffffbd6a": {
-      "alias": "ac_pressure_window",
+      "alias": "ac_low_threshold_latch",
       "type": "uint8",
       "reader": "0002f0c6",
-      "evidence": "Set by 0x2f0c6 (pool 0x2f0f4) = 1 when 0xffffc6ac is inside 1.94-2.085 (ROM 0x77508/0x7750c). Also read by the fan high-speed decision 0x2f65c; physical signal behind 0xffffc6ac not fully verified."
+      "evidence": "Set by 0x2f0c6 (pool 0x2f0f4): 1 while 0xffffc6ac <= 1.94 (ROM 0x77508), 0 once it rises above 2.085 (ROM 0x7750c), previous value in between (hysteresis band - the flag is not set inside the band, so it is not a window). Also read by the fan high-speed decision 0x2f65c; physical signal behind 0xffffc6ac not fully verified."
     },
     "ffffbd84": {
       "alias": "ac_clutch_on_delay",

@@ -18,8 +18,13 @@
   ]
  },
  "dynamic_tests": {
-  "file": "tests/test_ac_compressor_clutch.py::test_pj7_drive_dynamic",
-  "scope": "harness call of 0x2e800 with 0xffffbd68 stubbed; PJDR_W 0xfffff76c bit 0x80 checked"
+  "file": "tests/test_ac_compressor_clutch.py",
+  "covers": [
+   "0x2e800 / 0x2e840: PJDR_W 0xfffff76c bit 0x80 follows ac_clutch_relay_drive 0xffffbd68 (test_pj7_drive_dynamic)",
+   "0x2e9a4: all gate conditions satisfied -> ac_clutch_on 1, every single failing condition -> 0, counter reset while injectors cut (test_gate_dynamic)",
+   "0x2eb1c: set only on a rising edge through 60.06 with counter > 0x9c, released by the 45.045 / 0x5e / A-C-switch clause, unchanged otherwise (test_wot_cut_dynamic)",
+   "0x2f0c6: 1 at/below 1.94, 0 above 2.085, previous value in the hold band (test_low_threshold_latch_dynamic)"
+  ]
  },
  "label_record": "data/labels/60E15120_N3J1E/ac_compressor_clutch_labels.json",
  "label_generator": "utilities/scripts/rx8-pcm-pipeline/review_ac_compressor_clutch_labels.py",

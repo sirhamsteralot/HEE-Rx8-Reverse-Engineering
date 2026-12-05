@@ -13,7 +13,10 @@ docs/subsystem-logic/ac_compressor_clutch_report.md):
     (rule-7 binary-level verification);
   * the port data register named in the evidence exists in symbols.tsv;
   * the accepted source-review TSV rows mirror the JSON aliases;
-  * dynamic (SH-2E emulator): PJDR bit 0x80 follows 0xffffbd68.
+  * dynamic (SH-2E emulator): PJDR bit 0x80 follows 0xffffbd68, the on-gate
+    0x2e9a4 drops ac_clutch_on for every failing condition, and the two
+    decision polarities (0x2eb1c rising-edge cut, 0x2f0c6 low-threshold latch)
+    behave as the report states.
 
 Run: python -m pytest tests/test_ac_compressor_clutch.py
 """
@@ -50,6 +53,24 @@ PROFILE = os.path.join(EMU, "profiles", "60E15120_N3J1E.json")
 
 PJDR = 0xFFFFF76C
 BD68 = 0xFFFFBD68      # ac_clutch_relay_drive
+BD69 = 0xFFFFBD69      # ac_clutch_on
+BD6A = 0xFFFFBD6A      # ac_low_threshold_latch
+BD6C = 0xFFFFBD6C      # WOT release counter
+BD72 = 0xFFFFBD72      # ac_wot_cut_active
+BD73 = 0xFFFFBD73      # ac_load_cut_active
+BD76 = 0xFFFFBD76      # ac_overheat_toggle
+BD78 = 0xFFFFBD78      # previous throttle sample (f32)
+BF3C = 0xFFFFBF3C      # engine-running flag
+A424 = 0xFFFFA424      # engine-running timer (u16)
+A42C = 0xFFFFA42C      # injectors-off flag
+A98C = 0xFFFFA98C      # coolant temperature (f32)
+B548 = 0xFFFFB548      # engine speed (f32)
+AD44 = 0xFFFFAD44      # throttle position (f32)
+BDB8 = 0xFFFFBDB8      # A/C request switch
+C5E6 = 0xFFFFC5E6      # gate flag
+C6AC = 0xFFFFC6AC      # threshold input (f32)
+BD88 = 0xFFFFBD88      # engine-on-time threshold result (u16)
+BD92 = 0xFFFFBD92      # injector-on pass counter
 
 
 @pytest.fixture(scope="module")
@@ -113,6 +134,100 @@ def test_pj7_drive_dynamic(booted):
     assert pj7(bus) == 1
     harness.call(bus, cpu, 0x2E800, ram={BD68: (1, 0)})
     assert pj7(bus) == 0
+
+
+def f32(bus, addr, value):
+    bus.write32(addr, harness.bits(value))
+
+
+def test_gate_dynamic(booted):
+    """0x2e9a4: ac_clutch_on comes up only with the whole gate satisfied and
+    drops as soon as any single condition fails (the report's §2.4 list)."""
+    _, bus, cpu = booted
+
+    def gate(**over):
+        state = dict(bf3c=1, timer=0x400, injectors_off=0, counter=3,
+                     rpm=2000.0, coolant=90.0, c5e6=0, bd72=0, bd73=0, bd76=1)
+        state.update(over)
+        ram = {
+            BD69: (1, 0xFF),
+            BF3C: (1, state['bf3c']),
+            A424: (2, state['timer']),
+            A42C: (1, state['injectors_off']),
+            BD92: (1, state['counter']),
+            C5E6: (1, state['c5e6']),
+            BD72: (1, state['bd72']),
+            BD73: (1, state['bd73']),
+            BD76: (1, state['bd76']),
+        }
+        f32(bus, B548, state['rpm'])
+        f32(bus, A98C, state['coolant'])
+        harness.call(bus, cpu, 0x2E9A4, ram=ram)
+        return bus.read8(BD69), bus.read8(BD92), bus.read16(BD88)
+
+    on, counter, threshold = gate()
+    assert on == 1
+    assert threshold == 125               # coolant 90 C -> engine-on-time threshold
+    assert counter == 4                   # incremented while the injectors are on
+    assert gate(coolant=0.0)[2] == 625    # cold end of the table
+    assert gate(injectors_off=1)[1] == 0  # counter resets while injectors cut
+
+    blocked = {
+        'engine-running flag 0': dict(bf3c=0),
+        'timer below threshold': dict(timer=100),
+        'injectors off': dict(injectors_off=1),
+        'counter not above 2': dict(counter=2),
+        'rpm below 400 (hysteresis)': dict(rpm=300.0),
+        'rpm at/above 7800': dict(rpm=8000.0),
+        'coolant at/above 118': dict(coolant=120.0),
+        'c5e6 set': dict(c5e6=1),
+        'WOT cut active': dict(bd72=1),
+        'load cut active': dict(bd73=1),
+        'overheat toggle 0': dict(bd76=0),
+    }
+    for label, over in blocked.items():
+        assert gate(**over)[0] == 0, label
+
+
+def test_wot_cut_dynamic(booted):
+    """0x2eb1c: the cut sets only on a rising edge through 60.06 with the
+    counter past 0x9c and is released by the 45.045/0x5e/A-C-switch clause."""
+    _, bus, cpu = booted
+
+    def wot(throttle, previous, counter, ac_switch=0):
+        ram = {BD72: (1, 0xEE), BD78: (4, harness.bits(previous)),
+               BD6C: (2, counter), BDB8: (1, ac_switch)}
+        f32(bus, AD44, throttle)
+        harness.call(bus, cpu, 0x2EB1C, ram=ram)
+        return bus.read8(BD72), bus.read16(BD6C)
+
+    assert wot(70.0, 50.0, 0x9D)[0] == 1        # rising edge, counter past 0x9c
+    assert wot(70.0, 50.0, 0x9D)[1] == 1        # trigger clears the counter
+    assert wot(70.0, 50.0, 0x9C)[0] == 0xEE     # counter not past 0x9c: unchanged
+    assert wot(70.0, 70.0, 0x9D)[0] == 0        # no edge: released
+    assert wot(50.0, 40.0, 0x60, ac_switch=0)[0] == 0xEE   # band, switch off
+    assert wot(50.0, 40.0, 0x60, ac_switch=1)[0] == 0       # band + switch on
+    assert wot(40.0, 40.0, 0x60)[0] == 0        # at/below 45.045: released
+
+
+def test_low_threshold_latch_dynamic(booted):
+    """0x2f0c6: flag = 1 at/below 1.94, cleared above 2.085, previous value in
+    between - it is not set inside the band (not a window)."""
+    _, bus, cpu = booted
+
+    def latch(value, previous):
+        bus.write8(BD6A, previous)
+        f32(bus, C6AC, value)
+        harness.call(bus, cpu, 0x2F0C6)
+        return bus.read8(BD6A)
+
+    assert latch(0.0, 0) == 1
+    assert latch(1.94, 0) == 1
+    assert latch(2.00, 0) == 0      # inside the band: not set
+    assert latch(2.00, 1) == 1      # inside the band: previous value kept
+    assert latch(2.085, 1) == 1     # clear threshold is exclusive
+    assert latch(3.00, 1) == 0
+    assert latch(3.00, 0) == 0
 
 
 def test_tsv_rows_mirror_json(record):

@@ -207,7 +207,7 @@
         "word_assigns": 1
       },
       "README.md": {
-        "reg_pairs": 4,
+        "reg_pairs": 5,
         "call_claims": 0,
         "pool_claims": 0
       },
@@ -357,7 +357,7 @@
         "reg_pairs": 56,
         "call_claims": 7,
         "pool_claims": 16,
-        "word_assigns": 459,
+        "word_assigns": 461,
         "desc_claims": 1
       }
     },

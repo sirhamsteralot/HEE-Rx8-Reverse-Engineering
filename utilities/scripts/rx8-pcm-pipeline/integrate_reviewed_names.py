@@ -127,6 +127,16 @@ for r in rows('source_review/accepted_ram_aliases.tsv'):
 for r in rows('named/lookup_aliases.tsv'):
     bind(r['original'], r['alias'])
 
+# A form whose alias changed since the manifest was written keeps its previous target in
+# the bodies: the address form the TSV renames from is already gone, so the new alias
+# never reaches the old spelling. Carry those historical targets forward as renames of
+# their own, so renaming an alias stays reproducible instead of leaving the old one behind.
+for k, was in prior.get('identifier_map', {}).items():
+    m = ADDRESS_IDENT.fullmatch(k)
+    now = addr_map.get(m.group(1) + m.group(2).lower()) if m else name_map.get(k)
+    if now and was and now != was:
+        name_map.setdefault(was, now)
+
 addr_map = {k: v for k, v in addr_map.items() if k != v}
 name_map = {k: v for k, v in name_map.items() if k != v}
 name_pat = re.compile(r'\b(?:' + '|'.join(re.escape(k) for k in sorted(name_map, key=len, reverse=True)) + r')\b') \

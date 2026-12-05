@@ -3,6 +3,7 @@
 | Date | What changed | Version |
 |------|--------------|---------|
 | 2026-12-05 | Initial report | 1 |
+| 2026-12-05 | Corrected against the disassembly: WOT-cut set/release conditions had the previous-throttle test and the 45.045/0x5e clause inverted, the 1.94/2.085 flag is a low-threshold latch (not a set-inside-window), the `0x2e840` caller was the task (not the `0x2f11c` thunk), the 45.045/0x5e constants are used by `0x2eb1c` only, and the delay-counter pass counts; renamed `ac_pressure_window` → `ac_low_threshold_latch` | 2 |
 
 **Applicable ROMs** — the behavior described here is **assumed identical across
 all ROM bins until proven otherwise**; a row documents any per-ROM difference
@@ -34,14 +35,16 @@ In firmware the clutch request is a single RAM flag `ac_clutch_on`
 (`0xffffbd69`), recomputed each slow-task pass by the A/C compressor control
 batch. The flag can only come on when the engine has been running long enough
 (an engine-on-time table lookup), the injectors are not cut, engine speed is
-inside 600–7800 rpm, coolant temperature is below 118 °C, and no wide-open-
- throttle, load, or overheat cut is active. A second stage
-(`ref_calculateACClutchOn__` `0x2e89c`) turns the request into the relay drive
-flag `ac_clutch_relay_drive` (`0xffffbd68`) with hysteresis: the drive drops
-after 5 request-off passes and engages only after 14 request-on passes. The
-drive flag is written to PJ7 by two output routines — a diagnostic-gated one
-called from the task (`0x2e840`) and a direct one called from the start-up
-sequence (`0x2e800` via thunk `0x2f11c`).
+inside 600–7800 rpm, coolant temperature is below 118 °C, the wide-open-
+throttle and load cut flags are clear, and the overheat toggle is set. A second
+stage (`ref_calculateACClutchOn__` `0x2e89c`) turns the request into the relay
+drive flag `ac_clutch_relay_drive` (`0xffffbd68`) with hysteresis on the delay
+counters: the drive drops on the sixth consecutive request-off pass and
+engages on the fifteenth request-on pass, because the 0x5/0xe thresholds are
+compared before the counters advance. The drive flag is written to PJ7 by two
+output routines — a diagnostic-gated one called from the task (`0x2e840`) and
+a direct one called from the start-up sequence (`0x2e800` via thunk
+`0x2f11c`).
 
 The `ac_clutch_on` flag is also consumed downstream: the idle-speed chain uses
 it to select A/C idle-air compensation and an idle A/C gate
@@ -56,7 +59,7 @@ flowchart LR
     M --> C1[ac_wot_cut_calc 0x2eb1c<br/>-> 0xffffbd72]
     M --> C2[ac_part_load_cut_calc 0x2ebda<br/>-> 0xffffbd73]
     M --> C3[ac_overheat_toggle 0x2f04c<br/>-> 0xffffbd76]
-    M --> C4[ac_pressure_window 0x2f0c6<br/>-> 0xffffbd6a]
+    M --> C4[ac_low_threshold_latch 0x2f0c6<br/>-> 0xffffbd6a]
     M --> G[ac_clutch_on_gate 0x2e9a4<br/>-> ac_clutch_on 0xffffbd69]
     M --> D[ref_calculateACClutchOn__ 0x2e89c<br/>hysteresis -> ac_clutch_relay_drive 0xffffbd68]
     M --> O[ac_clutch_relay_drive_pj7_diag 0x2e840<br/>PJ7 bit 0x80]
@@ -73,7 +76,7 @@ flowchart LR
     subgraph PCM [SH7055F PCM]
         PJ7[PJ7 output<br/>PJDR_W 0xfffff76c bit 0x80] --> PIN[pkg pin 183]
         EXP[SCI0 input expander latch<br/>0xffff9ecd bit 2] --> SWIN[A/C request switch<br/>0xffffbdb8, active low]
-        AN[analog input 0xffffc6ac] --> PW[pressure window 1.94-2.085]
+        AN[analog input 0xffffc6ac] --> PW[low latch: 1 up to 1.94, 0 above 2.085]
     end
     PIN -. board routing, not traced .-> T5AA[harness terminal 5AA<br/>A/C relay]
     T5AA --> RELAY[A/C relay] --> CLUTCH[compressor clutch coil]
@@ -105,12 +108,16 @@ the on-gate, the drive decision and the diagnostic-gated output in that order
 ### 2.3 Condition calculations
 
 - **Wide-open-throttle cut** — `ac_wot_cut_calc` `0x2eb1c` sets
-  `ac_wot_cut_active` `0xffffbd72` when the inferred throttle position
-  `0xffffad44` is at or above 60.06 % (ROM f32 `0x774d4`) with the counter
-  `0xffffbd6c` above 0x9c (ROM `0x774ac`) and the previous position
-  `0xffffbd78` also at or above 60.06 %, or when the throttle is between
-  45.045 % (ROM `0x774d8`) and 60.06 % with the counter above 0x5e (ROM
-  `0x774ae`) and the A/C switch `0xffffbdb8` on.
+  `ac_wot_cut_active` `0xffffbd72` only on a rising edge through 60.06 %: the
+  inferred throttle position `0xffffad44` is at or above 60.06 % (ROM f32
+  `0x774d4`) while the previous sample `0xffffbd78` is below it, and the
+  counter `0xffffbd6c` is above 0x9c (ROM `0x774ac`); the set also clears the
+  counter. The flag is cleared when that counter is above 0x9c without the
+  edge, when the throttle is at or below 45.045 % (ROM `0x774d8`), or when it
+  is above 45.045 % with the counter above 0x5e (ROM `0x774ae`) and the A/C
+  switch `0xffffbdb8` on; the remaining combinations leave it unchanged. The
+  counter increments once per pass (saturating) and `0xffffbd78` latches the
+  throttle position.
 - **Load cut** — `ac_part_load_cut_calc` `0x2ebda` looks up two coolant-keyed
   tables (descriptors `0x6a934` → `0xffffbd7c`, `0x6a948` → `0xffffbd80`) and
   derives the part-throttle cut flag `0xffffbd74` and the rpm-drop cut flag
@@ -119,12 +126,15 @@ the on-gate, the drive decision and the diagnostic-gated output in that order
   is active.
 - **Overheat toggle** — `ac_overheat_toggle` `0x2f04c` sets `0xffffbd93` when
   the inferred coolant temperature `0xffffa98c` reaches 110.0 °C (ROM f32
-  `0x77500`, hysteresis 107.5 °C) and toggles `ac_overheat_toggle`
-  `0xffffbd76` each time the counter `0xffffbd8a` runs down from 0x138 (ROM
-  `0x774be`).
-- **Pressure window** — `ac_pressure_window` `0x2f0c6` sets
-  `ac_pressure_window` `0xffffbd6a` when `0xffffc6ac` is inside
-  1.94–2.085 (ROM f32 `0x77508` plus `0x7750c` = 0.145).
+  `0x77500`, hysteresis 107.5 °C) and drives `ac_overheat_toggle`
+  `0xffffbd76` once per 0x138-count period of the counter `0xffffbd8a` (ROM
+  `0x774be`): it toggles while the overheat flag was already set in the
+  previous pass, and it is set to 1 otherwise.
+- **Low-threshold latch** — `ac_low_threshold_latch` `0x2f0c6` sets
+  `ac_low_threshold_latch` `0xffffbd6a` to 1 while `0xffffc6ac` is at or below
+  1.94 (ROM f32 `0x77508`), clears it to 0 only when the value is above 2.085
+  (1.94 + 0.145 at ROM `0x7750c`), and leaves it unchanged between the two
+  thresholds; the flag is not set inside 1.94–2.085.
 
 ### 2.4 The clutch-on gate
 
@@ -181,7 +191,7 @@ void ac_compressor_control_main(void) {              // 0x2f122, SR mask 0x10
     ac_wot_cut_calc();                               // 0x2eb1c -> 0xffffbd72
     ac_part_load_cut_calc();                         // 0x2ebda -> 0xffffbd73
     ac_overheat_toggle();                            // 0x2f04c -> 0xffffbd76 / 0xffffbd93
-    ac_pressure_window();                            // 0x2f0c6 -> 0xffffbd6a
+    ac_low_threshold_latch();                        // 0x2f0c6 -> 0xffffbd6a
     ac_clutch_on_gate();                             // 0x2e9a4 -> ac_clutch_on 0xffffbd69
     ref_calculateACClutchOn__();                     // 0x2e89c -> ac_clutch_relay_drive 0xffffbd68
     ac_clutch_relay_drive_pj7_diag();                // 0x2e840 -> PJ7
@@ -244,10 +254,10 @@ Functions:
 | 0x00006584 | `task11_entry` | task[11] entry calling the slow batch |
 | 0x000117ac | `slow_task_batch_main` | slow task batch hosting the A/C compressor control call (pool `0x11a00`) |
 | 0x0002f122 | `ac_compressor_control_main` | SR-mask-0x10 A/C task: calls `0x2eb1c`, `0x2ebda`, `0x2f04c`, `0x2f0c6`, `0x2e9a4`, `0x2e89c`, `0x2e840` |
-| 0x0002eb1c | `ac_wot_cut_calc` | WOT/part-throttle cut flag `0xffffbd72` from TP thresholds 60.06/45.045 |
+| 0x0002eb1c | `ac_wot_cut_calc` | rising-edge WOT cut flag `0xffffbd72` (60.06/45.045, counter 0x9c/0x5e) |
 | 0x0002ebda | `ac_part_load_cut_calc` | coolant-keyed lookups (`0x6a934`/`0x6a948`) + load cut composite `0xffffbd73` |
-| 0x0002f04c | `ac_overheat_toggle` | coolant 110.0 °C flag `0xffffbd93`; toggles `0xffffbd76` every 0x138 counts |
-| 0x0002f0c6 | `ac_pressure_window` | `0xffffbd6a` = `0xffffc6ac` inside 1.94–2.085 |
+| 0x0002f04c | `ac_overheat_toggle` | coolant 110.0 °C flag `0xffffbd93`; drives `0xffffbd76` once per 0x138 counts |
+| 0x0002f0c6 | `ac_low_threshold_latch` | `0xffffbd6a` = 1 while `0xffffc6ac` ≤ 1.94, cleared above 2.085 |
 | 0x0002e9a4 | `ac_clutch_on_gate` | sets `ac_clutch_on` `0xffffbd69` from the full gate chain |
 | 0x0002e89c | `ref_calculateACClutchOn__` | hysteresis drive decision → `ac_clutch_relay_drive` `0xffffbd68` |
 | 0x0002e800 | `ac_clutch_relay_drive_pj7` | PJDR bit 0x80 (PJ7) = (`0xffffbd68` == 1); from start-up `0x1102a` via `0x2f11c` |
@@ -265,7 +275,7 @@ RAM:
 | 0xffffbd72 | `ac_wot_cut_active` | u8 | `0x2eb1c` | `0x2e89c`, `0x2e9a4` |
 | 0xffffbd73 | `ac_load_cut_active` | u8 | `0x2ebda` | `0x2e89c`, `0x2e9a4` |
 | 0xffffbd76 | `ac_overheat_toggle` | u8 | `0x2f04c` | `0x2e9a4` |
-| 0xffffbd6a | `ac_pressure_window` | u8 | `0x2f0c6` | fan high-speed decision `0x2f65c` |
+| 0xffffbd6a | `ac_low_threshold_latch` | u8 | `0x2f0c6` | fan high-speed decision `0x2f65c` |
 | 0xffffbd84 | `ac_clutch_on_delay` | u16 | `0x2e89c` | `0x2e89c` (on when ≥ 0xe, ROM `0x774a8`) |
 | 0xffffbd86 | `ac_clutch_off_delay` | u16 | `0x2e89c` | `0x2e89c` (off when ≥ 0x5, ROM `0x774aa`) |
 | 0xffffbd94 | `ac_rpm_above_min` | u8 | `0x2e89c` | `0x2e89c` (600.0 rpm, ROM `0x774c0`) |
@@ -284,16 +294,16 @@ ROM tables / constants / literal pools:
 | 0x0774cc | f32 118.0 (coolant max) | `0x2e9a4` |
 | 0x0774d0 | f32 2.5 (inner 115.5, computed 118 − 2.5) | `0x2e9a4` |
 | 0x0774d4 | f32 60.06 (WOT threshold) | `0x2eb1c` |
-| 0x0774d8 | f32 45.045 (part-throttle threshold) | `0x2eb1c`, `0x2ebda` |
+| 0x0774d8 | f32 45.045 (release threshold) | `0x2eb1c` |
 | 0x0774a8 | u16 0xe (on-delay) | `0x2e89c` |
 | 0x0774aa | u16 0x5 (off-delay) | `0x2e89c` |
 | 0x0774ac | u16 0x9c (WOT counter) | `0x2eb1c` |
-| 0x0774ae | u16 0x5e (part-throttle counter) | `0x2eb1c`, `0x2ebda` |
+| 0x0774ae | u16 0x5e (release counter) | `0x2eb1c` |
 | 0x0774be | u16 0x138 (overheat toggle reload) | `0x2f04c` |
 | 0x077500 | f32 110.0 (overheat threshold) | `0x2f04c` |
 | 0x077504 | f32 2.5 (inner 107.5, computed 110 − 2.5) | `0x2f04c` |
-| 0x077508 | f32 1.94 (pressure window low) | `0x2f0c6` |
-| 0x07750c | f32 0.145 (window top 2.085, computed 1.94 + 0.145) | `0x2f0c6` |
+| 0x077508 | f32 1.94 (latch set threshold) | `0x2f0c6` |
+| 0x07750c | f32 0.145 (latch clear threshold 2.085, computed 1.94 + 0.145) | `0x2f0c6` |
 | 0x2e968 | `0x2e89c` pool: rpm cell / drive cell / on-flag cell (`0xb548`/`0xbd68`/`0xbd69`) + float ptrs | `0x2e89c` |
 | 0x2ea30 | `0x2e9a4` pool: injectors-off / rpm / coolant cells + float ptrs + tbl `0x6a95c` | `0x2e9a4` |
 | 0x2eb58 | `0x2e9a4`/`0x2eb1c` pool: `0xbd69`/`0xbf3c`/`0xa424`/`0xc5e6`/`0xad44`/`0xffffbd72`/`0xffffbd6c` | `0x2e9a4`, `0x2eb1c` |
@@ -342,7 +352,7 @@ annotation + integration + comment-merge passes.
   [`docs/investigations/60E15120_N3J1E/reviews/ac_compressor_clutch/](../investigations/60E15120_N3J1E/reviews/ac_compressor_clutch/README.md)
   (raw-bin re-verification log 121/121, produced by
   [`utilities/scripts/rx8-pcm-pipeline/verify_ac_compressor_clutch_chain.py`](../../utilities/scripts/rx8-pcm-pipeline/verify_ac_compressor_clutch_chain.py)).
-- Tests: `tests/test_ac_compressor_clutch.py` (static + dynamic PJ7 drive).
+- Tests: `tests/test_ac_compressor_clutch.py` (static + dynamic PJ7 drive, gate blocks, WOT-cut edge and 1.94/2.085 latch polarity).
 
 ### 4.5 Validation
 
@@ -356,7 +366,10 @@ annotation + integration + comment-merge passes.
   every alias, plus a regeneration test re-running the verifier against the
   committed log.
 - Dynamic (SH-2E emulator harness): `0x2e800` sets/clears PJDR bit 0x80
-  following `0xffffbd68` (`test_pj7_drive_dynamic`).
+  following `0xffffbd68` (`test_pj7_drive_dynamic`); the gate is exercised
+  condition by condition (`test_gate_dynamic`), and the two decision
+  polarities are pinned by `test_wot_cut_dynamic` and
+  `test_low_threshold_latch_dynamic`.
 - Pipeline validators run from the repo root: `validate_export.py`,
   `validate_reports.py`, `verify_claims.py`, `verify_readability.py`,
   `verify_math_units.py`, and `python -m pytest tests/` — all green with this
@@ -364,12 +377,13 @@ annotation + integration + comment-merge passes.
 
 ### 4.6 Limits
 
-- The purpose of the `ac_overheat_toggle` `0xffffbd76` toggle (0x2f04c, every
-  0x138 counts above 110.0 °C) is not fully verified; the gate only requires
-  it to be 1.
+- The purpose of the `ac_overheat_toggle` `0xffffbd76` toggle (0x2f04c: one
+  drive per 0x138-count period, toggled while the overheat flag was set in the
+  previous pass and forced to 1 otherwise) is not fully verified; the gate
+  only requires it to be 1.
 - `0xffffc6ac` is also read as "load" by the fan high-speed decision `0x2f65c`;
-  the physical signal behind the 1.94–2.085 window in `0x2f0c6` is not fully
-  verified.
+  the physical signal behind the 1.94/2.085 thresholds in `0x2f0c6` is not
+  fully verified.
 - The refrigerant pressure switches on harness terminals 4W/4Z are not traced
   to a firmware input pin in this report.
 - Package-pin → connector-terminal routing (pin 183 → 5AA) is board-level,
