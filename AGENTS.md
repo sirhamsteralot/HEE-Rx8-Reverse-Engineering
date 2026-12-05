@@ -204,8 +204,13 @@ its own branch and is delivered as a pull request for the user to review and mer
 
 Sessions usually run inside the agent box ([`sandbox/agent/`](sandbox/agent/README.md)),
 which holds no git credentials by default — `git push` cannot authenticate there
-unless a key is handed in via the opt-in `SSH_KEYS_PATH` mount. Delivery therefore
-goes through the **GitHub connector** (`connector_github_app`), whose API host is
+unless a key is handed in via the opt-in `SSH_KEYS_PATH` mount. When that mount is
+present, the key lands in `~/.ssh` at container start and git over SSH works
+directly from the box (verified 2026-12-05: `ssh -T git@github.com` authenticated,
+`git ls-remote` and `git push --dry-run` over a `git@github.com:` remote succeeded),
+so such a session may skip the connector and use `git push -u origin <branch>` like
+a host session. Without the mount, delivery goes through the **GitHub connector**
+(`connector_github_app`), whose API host is
 on the box's egress
 allowlist:
 
@@ -249,9 +254,10 @@ allowlist:
   reviewer's choice). Agents never merge, never push to `main`, never force-push.
   After a merge, delete the branch and re-sync: `git checkout main && git pull`
   (fetch needs no credentials, so the box re-syncs itself).
-- A session on the host with working git credentials may use `git push -u origin
-  <branch>` instead of steps 1–2 and open the PR as before; the connector path above
-  is what the agent box has.
+- A session with working git credentials — on the host, or in the agent box with
+  the `SSH_KEYS_PATH` key mount — may use `git push -u origin
+  <branch>` instead of steps 1–2 and open the PR as before; without credentials,
+  the connector path above is what the agent box has.
 - Anything not intended for the repo stays on a scratch branch and is never pushed.
 
 ## Workflow for a typical task
