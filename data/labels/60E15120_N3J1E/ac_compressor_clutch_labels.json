@@ -1,18 +1,53 @@
 {
-  "date": "2026-11-19",
+  "date": "2026-12-05",
   "pass": "ac_compressor_clutch_subsystem_analysis",
-  "basis": "Neighbor of the fuel pump drive path mapped while tracing PEDR/PJDR port writes: PJ7 (pkg pin 183, harness candidate A/C relay 5AA) = ac_clutch_relay_drive 0xffffbd68, computed by ref_calculateACClutchOn__ 0x2e89c from ac_clutch_on 0xffffbd69 with rpm thresholds 600.0/7800.0 at ROM 0x774c0/0x774c4. Static analysis of the canonical export + disassembly + raw ROM bytes; dynamic drive check in tests/test_ac_compressor_clutch.py.",
-  "source": "reference ROM 60E15120_N3J1E (submodules/Mazda_RX8_PCM_ReverseEngineering/Stock_ROMs/60E15120_N3J1E.bin, SHA-256 a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1); split out of fuel_pump_control_labels.json per the report scope-discipline rule: these rows were mapped while tracing the fuel pump port banks but belong to their own subsystems",
+  "basis": "Neighbor of the fuel pump drive path mapped while tracing PEDR/PJDR port writes: PJ7 (pkg pin 183, harness candidate A/C relay 5AA) = ac_clutch_relay_drive 0xffffbd68, computed by ref_calculateACClutchOn__ 0x2e89c from ac_clutch_on 0xffffbd69 with rpm thresholds 600.0/7800.0 at ROM 0x774c0/0x774c4. Static analysis of the canonical export + disassembly + raw ROM bytes; dynamic drive check in tests/test_ac_compressor_clutch.py. Extended with the full gate chain (0x2f122 task, 0x2e9a4 on-gate, 0x2eb1c/0x2ebda/0x2f04c/0x2f0c6 condition calcs, 0x2f868 A/C switch reader) per docs/subsystem-logic/ac_compressor_clutch_report.md.",
+  "source": "reference ROM 60E15120_N3J1E (submodules/Mazda_RX8_PCM_ReverseEngineering/Stock_ROMs/60E15120_N3J1E.bin, SHA-256 a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1); split out of fuel_pump_control_labels.json per the report scope-discipline rule: these rows were mapped while tracing the fuel pump port banks but belong to their own subsystem",
   "function_aliases": {
     "0002e800": {
       "alias": "ac_clutch_relay_drive_pj7",
       "confidence": "high",
-      "evidence": "Writes PJDR_W 0xfffff76c bit 0x80 (PJ7, pkg pin 183) = (DAT_ffffbd68 == 1) via 0x4bbc. Corrects the earlier 'fuel-pump relay candidate' note in reviews/intake_solenoids/README.md: 0xffffbd68 is set by ref_calculateACClutchOn__ 0x2e89c (ac_clutch_on 0xffffbd69, rpm 0xffffb548 thresholds 600.0/7800.0 at ROM 0x774c0/0x774c4), i.e. the A/C compressor clutch. Harness candidate: A/C relay 5AA."
+      "evidence": "Writes PJDR_W 0xfffff76c bit 0x80 (PJ7, pkg pin 183) = (DAT_ffffbd68 == 1) via 0x4bbc. Corrects the earlier 'fuel-pump relay candidate' note in reviews/intake_solenoids/README.md: 0xffffbd68 is set by ref_calculateACClutchOn__ 0x2e89c (ac_clutch_on 0xffffbd69, rpm 0xffffb548 thresholds 600.0/7800.0 at ROM 0x774c0/0x774c4), i.e. the A/C compressor clutch. Harness candidate: A/C relay 5AA. Disasm: cell pool 0x2e884=0xbd68, PJDR pool 0x2e886=0xf76c, mask pool 0x2e888=0x0080, cmp/eq 0x1 at 0x2e812, helpers 0x2054/0x4bbc/0x2064 pools 0x2e88c/0x2e890/0x2e894, SR mask pool 0x2e882=0xe0."
     },
     "0002e840": {
       "alias": "ac_clutch_relay_drive_pj7_diag",
       "confidence": "high",
-      "evidence": "Writes PJDR_W bit 0x80 (PJ7, pkg pin 183) = (FUN_0005c56c(DAT_ffffbd68) == 1) [diag actuator-override gate]. Caller 0x2f11c thunk."
+      "evidence": "Writes PJDR_W bit 0x80 (PJ7, pkg pin 183) = (FUN_0005c56c(DAT_ffffbd68) == 1) [diag actuator-override gate]. Caller 0x2f11c thunk. Disasm: diag gate pool 0x2e898=0x5c56c, cell pool 0x2e884, PJDR pool 0x2e886, mask pool 0x2e888, cmp/eq 0x1 at 0x2e85a, bit helper pool 0x2e890=0x4bbc."
+    },
+    "0002f122": {
+      "alias": "ac_compressor_control_main",
+      "confidence": "high",
+      "evidence": "SR-mask-0x10 A/C compressor task: jsr pool 0x2f164=0x3920 with r4=0x10 (at 0x2f128), then callees via pools 0x2f168=0x2eb1c, 0x2f16c=0x2ebda, 0x2f170=0x2f04c, 0x2f174=0x2f0c6, 0x2f178=0x2e9a4, 0x2f17c=0x2e89c, 0x2f180=0x2e840, tail jmp pool 0x2f184=0x3934 (jsr at 0x2f12e/0x2f134/0x2f13a/0x2f140/0x2f146/0x2f14c/0x2f152, jmp at 0x2f15a). Called from slow_task_batch_main 0x117ac (mov.l @(0x11a00,pc) at 0x11820, pool 0x11a00=0x2f122, jsr at 0x11822). Inherited ref_acCompressorControlMain___ name confirmed."
+    },
+    "0002e9a4": {
+      "alias": "ac_clutch_on_gate",
+      "confidence": "high",
+      "evidence": "Sets ac_clutch_on 0xffffbd69 (pool 0x2eb58) = 1 only when engine-running flag 0xffffbf3c == 1 (pool 0x2eb5a), engine_running_timer 0xffffa424 (pool 0x2eb5c) >= engine-on-time threshold 0xffffbd88, injectors_off 0xffffa42c == 0 (pool 0x2ea30), counter 0xffffbd92 > 2, rpm gates bd96==1/bd97==0 (rpm 0xffffb548 pool 0x2ea32 vs 600.0 at ROM 0x774c0 pool 0x2ea3c with inner 400.0 = 600 + (-200.0, 0xc3480000 at pool 0x2ea38), and 7800.0 at ROM 0x774c4 pool 0x2ea44 with inner 7300.0 = 7800 - 500.0 at ROM 0x774c8 pool 0x2ea40), coolant gate bd98==0 (118.0 at ROM 0x774cc pool 0x2ea4c, inner 115.5 = 118 - 2.5 at ROM 0x774d0 pool 0x2ea48, keyed on 0xffffa98c pool 0x2ea34), 0xffffc5e6==0 (pool 0x2eb5e), bd72==0, bd73==0, bd76==1. bd88 = rx8_lookup_2d_raw_u16 (helper pool 0x2ea54=0x20c4) of coolant against tbl descriptor 0x6a95c (pool 0x2ea50); bd92 incremented via 0x2478 while a42c==0."
+    },
+    "0002eb1c": {
+      "alias": "ac_wot_cut_calc",
+      "confidence": "high",
+      "evidence": "Wide-open/part-throttle A/C cut flag 0xffffbd72 (pool 0x2eb78): set when inferred_throttle_position 0xffffad44 (pool 0x2eb60) >= 60.06 (ROM 0x774d4, pool 0x2eb90) with counter 0xffffbd6c (pool 0x2eb88) > 0x9c (ROM 0x774ac, pool 0x2eb8c) and previous TP 0xffffbd78 (pool 0x2eb94) >= 60.06, or when TP in [45.045 (ROM 0x774d8, pool 0x2ecac), 60.06) with counter > 0x5e (ROM 0x774ae, pool 0x2ecb0) and A/C switch 0xffffbdb8 == 1 (pool 0x2ec94); cleared otherwise, counter saturating (helper 0x2478 pool 0x2eb84), bd78 latches TP (pool 0x2ecb8)."
+    },
+    "0002ebda": {
+      "alias": "ac_part_load_cut_calc",
+      "confidence": "medium",
+      "evidence": "882-byte load-condition batch: coolant-keyed lookups tbl 0x6a934 -> 0xffffbd7c (pools 0x2ecbc/0x2ecc4) and 0x6a948 -> 0xffffbd80 (pools 0x2ecc8/0x2eccc); part-throttle cut flag 0xffffbd74 and rpm-drop cut flag 0xffffbd75 from inputs 0xffffbdb8/0xffffa98c/0xffffb548/0xffffad44/0xffffa7ac/0xffffbbb4/0xffffb534/0xffffaa62/0xffffb53b/0xffffbf9c/0xffffb53a (pool words 0x2ec94/0x2ec96/0x2ec98/0x2ec9a/0x2ec9c/0x2ec9e/0x2eca0/0x2eca2/0x2eca4/0x2eca6/0x2eca8) with counters 0xffffbd6e/0xffffbd70 (hysteresis 0x3e/0x1f, TP 8.0 at ROM 0x774ec, rpm margin -250.0 at ROM 0x774f8); composite 0xffffbd73 = (0xffffbd9d==0 && 0xffffbd9b==1 && 0xffffbd9c==0 && (bd74==1 || bd75==1))."
+    },
+    "0002f04c": {
+      "alias": "ac_overheat_toggle",
+      "confidence": "high",
+      "evidence": "Overheat flag 0xffffbd93 (pool 0x2f0f8): 1 when inferred_coolant_temperature 0xffffa98c (pool 0x2f0f0) >= 110.0 (ROM 0x77500, pool 0x2f0fc), hysteresis 107.5 = 110 - 2.5 (ROM 0x77504, pool 0x2f100). While bd93==1 and old bd93 set, counter 0xffffbd8a (pool 0x2f104) counts down from 0x138 (ROM 0x774be, pool 0x2f10c) and then toggles 0xffffbd76 (pool 0x2f108); bd76==1 is required by the ac_clutch_on gate 0x2e9a4."
+    },
+    "0002f0c6": {
+      "alias": "ac_pressure_window",
+      "confidence": "medium",
+      "evidence": "Pressure-window flag 0xffffbd6a (pool 0x2f0f4) = 1 when 1.94 < 0xffffc6ac (pool 0x2f0f2) <= 2.085 (1.94 at ROM 0x77508 pool 0x2f114, plus 0.145 at ROM 0x7750c pool 0x2f118; fcmp at 0x2f0d2/0x2f0e2). 0xffffc6ac is also read as 'load' by the fan high-speed decision 0x2f65c; the exact physical signal behind the window is not fully verified."
+    },
+    "0002f868": {
+      "alias": "get_ac_switch_status",
+      "confidence": "high",
+      "evidence": "A/C request switch input: 0xffffbdb8 (pool 0x2f888) = (0xffff9ecd & 4) == 0 (pool 0x2f88c; SCI0 input-expander latch byte, active-low switch on bit 2). Consumer: idle target/idle air chains and the fan decisions; also read by 0x2ebda (pool 0x2ec94)."
     }
   },
   "ram_aliases": {
@@ -21,6 +56,57 @@
       "type": "uint8",
       "reader": "0002e800",
       "evidence": "Set by ref_calculateACClutchOn__ 0x2e89c from ac_clutch_on 0xffffbd69 with rpm 0xffffb548 thresholds (pools 0x2e968=0xb548, 0x2e96a=0xbd68, 0x2e96c=0xbd69; floats 600.0/7800.0 at ROM 0x774c0/0x774c4). Drives PJ7 (pkg pin 183); harness candidate A/C relay 5AA - not the fuel pump."
+    },
+    "ffffbd72": {
+      "alias": "ac_wot_cut_active",
+      "type": "uint8",
+      "reader": "0002e89c",
+      "evidence": "WOT/part-throttle cut flag, set by 0x2eb1c (TP thresholds 60.06/45.045 at ROM 0x774d4/0x774d8, counters 0xffffbd6c/0xffffbd78 vs 0x9c/0x5e at ROM 0x774ac/0x774ae). Read at 0x2e91c (pool 0x2e994): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4."
+    },
+    "ffffbd73": {
+      "alias": "ac_load_cut_active",
+      "type": "uint8",
+      "reader": "0002e89c",
+      "evidence": "Load cut flag, set by 0x2ebda from the part-throttle/rpm-drop flags 0xffffbd74/0xffffbd75 (pool words 0x2ec94/0x2ec96/0x2ec98/0x2ec9a/0x2ec9c/0x2ec9e/0x2eca0/0x2eca2/0x2eca4/0x2eca6/0x2eca8 for the inputs). Read at 0x2e928 (pool 0x2e998): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4."
+    },
+    "ffffbd76": {
+      "alias": "ac_overheat_toggle",
+      "type": "uint8",
+      "reader": "0002e9a4",
+      "evidence": "Toggled by 0x2f04c (pool 0x2f108) each time counter 0xffffbd8a runs down from 0x138 (ROM 0x774be) while coolant 0xffffa98c >= 110.0 C (ROM 0x77500). Read at 0x2eae0 (pool 0x2eb80): must be 1 for ac_clutch_on 0xffffbd69 in 0x2e9a4. Exact toggle purpose not fully verified."
+    },
+    "ffffbd6a": {
+      "alias": "ac_pressure_window",
+      "type": "uint8",
+      "reader": "0002f0c6",
+      "evidence": "Set by 0x2f0c6 (pool 0x2f0f4) = 1 when 0xffffc6ac is inside 1.94-2.085 (ROM 0x77508/0x7750c). Also read by the fan high-speed decision 0x2f65c; physical signal behind 0xffffc6ac not fully verified."
+    },
+    "ffffbd84": {
+      "alias": "ac_clutch_on_delay",
+      "type": "uint16",
+      "reader": "0002e89c",
+      "evidence": "Saturating counter (rx8_add_u16_saturate 0x2460, pool 0x2e99c; incremented at 0x2e954/0x2e958, pool 0x2e988). ac_clutch_relay_drive 0xffffbd68 is set to 1 in 0x2e89c only when bd84 >= ROM u16 0x774a8 = 0xe (cmp/hs at 0x2e94a, pool 0x2e9a0); cleared to 0 when ac_clutch_on == 0."
+    },
+    "ffffbd86": {
+      "alias": "ac_clutch_off_delay",
+      "type": "uint16",
+      "reader": "0002e89c",
+      "evidence": "Saturating counter (pool 0x2e98c, helper 0x2460). In 0x2e89c the drive is forced off when bd86 >= ROM u16 0x774aa = 0x5 (cmp/hs at 0x2e900, pool 0x2e990) while ac_clutch_on 0xffffbd69 == 0; bd86 resets to 0 on the on path."
+    },
+    "ffffbd94": {
+      "alias": "ac_rpm_above_min",
+      "type": "uint8",
+      "reader": "0002e89c",
+      "evidence": "= 1 when engine_speed_rpm 0xffffb548 (pool 0x2e968) >= 600.0 (ROM 0x774c0, fcmp/gt at 0x2e8c2), hysteresis inner 400.0 = 600 + (-200.0, 0xc3480000 at pool 0x2e974) at 0x2e8cc; stored via pool 0x2e980. Off-condition in 0x2e89c: bd94 == 0 forces ac_clutch_relay_drive off."
+    },
+    "ffffbd95": {
+      "alias": "ac_rpm_above_max",
+      "type": "uint8",
+      "reader": "0002e89c",
+      "evidence": "= 1 when engine_speed_rpm 0xffffb548 >= 7800.0 (ROM 0x774c4, fcmp/gt at 0x2e8d8), hysteresis inner 7300.0 = 7800 - 500.0 (ROM 0x774c8) at 0x2e8e2; stored via pool 0x2e984. bd95 == 1 forces ac_clutch_relay_drive off in 0x2e89c."
     }
-  }
+  },
+  "rom_unchanged": true,
+  "ghidra_database_updated": false,
+  "pin_sources": "Sh7055h.pdf (SH7055F HW manual ADE 602-155B): PJ7 = pkg pin 183, PJDR_W 0xfffff76c from symbols.tsv; harness terminals 5AA (A/C relay), 4W/4Z (refrigerant pressure switches) from docs/architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md; chip-pin->terminal routing unresolved (board)"
 }

@@ -21506,7 +21506,7 @@ void slow_task_batch_main(void)
   fueling_slow_task();
   FUN_0001465e();
   FUN_00023076();
-  ref_acCompressorControlMain___();
+  ac_compressor_control_main();
   fan_control_task();
   ref_getOBDFuelModificationRequest();
   candidate_secondary_air_on_time_task();
@@ -28186,7 +28186,7 @@ void FUN_00019640(void)
   ref_calculateCruiseControlSwitchVolt();
   FUN_000320bc();
   FUN_0002ced8();
-  ref_getACSwitchStatus();
+  get_ac_switch_status();
   FUN_000312f8();
   FUN_00031318();
   knock_condition_snapshots_init();
@@ -28346,7 +28346,7 @@ void pedal_tp_sensor_batch(void)
   ref_calculateThrottlePedalPercentForSomethingElse_();
   FUN_0001ba20();
   FUN_0001bcae();
-  ref_getACSwitchStatus();
+  get_ac_switch_status();
   FUN_0003ebe4();
   FUN_00049490();
   ref_setSR(uVar1);
@@ -34209,6 +34209,10 @@ uint ref_throttlePlateControl_Related(void)
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * throttle_gear_mode_flags [high]: Sets b2cc/b2cd/b2ce by priority from the gear bytes 0xffffbc41/bc42/bc43 (written by 0x2c15a; 0xffffb534 from 0x24b44 = 1 on this bin); the map select in 0x228dc is b2cc->0x6a458, b2cd->0x6a474, b2ce->0x6a490, else 0x6a4ac; calls ref_throttlePlatePosToTorqueOutput_ 0x21a80; computes b2d4 = idle_air b2a4 + b38c, b2c0 = tbl 0x6a180 (Throttle Position To Torque), b2c4/b2e0 = tbl 0x6a164 (Trans Requested Torque To Throttle Plate Position). Called from 0x21b4c.
+ * RAM 0xffffb2cc throttle_gear_mode_1_2 (uint8): Gear-mode flags b2cc/b2cd/b2ce set by 0x21970 from AT bytes bc41/bc42/bc43 + automatic_transmission b534; select the pedal-to-plate map (0x228dc) and the 0x21970 branch.
+ */
 /* ROM address: 0x00021970; body bytes: 202; decompiled */
 
 undefined4 * throttle_gear_mode_flags(void)
@@ -34887,6 +34891,11 @@ void ch7d_pwm_duty_batch(void)
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ch7d_pwm_enable_condition [high]: b358 = engine_running 0xffffa428==1 && engine_running_timer 0xffffa424 >= the u16 3D-table result (tbl 0x6a340 on coolant-derived b35c and IAT ade0) in 0xffffb386 && coolant valid (>= -50.0f @0x7353c) && 9.0f <= battery 0xffffb590 < 16.0f (@0x73540/0x73544) && 0xffffcd70==0; else b358=0. Called from 0x2253c.
+ * RAM 0xffffb358 ch7d_pwm_enable (uint8): Enable flag from 0x22574 (engine running, timer, coolant valid, battery 9-16V, !cd70); gates b368 counter and forces b354=0 in 0x22630 when clear.
+ * RAM 0xffffcd70 throttle_fault_latch (uint8): Stuck-duty latch: 0x4a11c ORs six flags c91d/c912/c914/c96d/c96f/c971, written by the stall monitor 0x416bc from b354 stuck <10% or >=90% (counters c911-c918); read by 0x22574 -> disables the PWM duty loop (b358=0 -> b354=0).
+ */
 /* ROM address: 0x00022574; body bytes: 188; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00022ee0 (188 bytes). Names prefixed ref_
@@ -34942,6 +34951,10 @@ uint ch7d_pwm_enable_condition(void)
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
+ */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ch7d_pwm_duty_control_loop [high]: Closed-loop duty b354 (0-100%): PID-ish on 0xffffaa78 (filtered AN11/AN23 pair ratio) -- P (aa78-30.0f @0x7355c)*4.5f (@0x73550), I b364 += (aa78-30)*0.1875f (@0x73554), D (b36c-aa78)*0.75f (@0x73558), hysteresis 39/44/40/45 -> b389/b38a (@0x7354c/0x73548); feedforward/limit tbls 0x6a2cc/0x6a2f4 (aa78), 0x6a324 (rpm, maf aa38), 0x6a2e0 (battery) -> b360 = b378*min(b370,b374); timer b368 -> tbl 0x6a308; b354=0 when b358==0. Called from 0x2253c.
+ * RAM 0xffffb354 ch7d_pwm_duty_percent (float): 0-100% PWM duty computed by 0x22630 (PID loop on 0xffffaa78, limit b360, enable b358 -> 0); read by 0x25198 (clamp/100 -> b570 -> 0xb2c0) and stall monitors 0x4162e/0x416bc.
  */
 /* ROM address: 0x00022630; body bytes: 442; decompiled */
 
@@ -35120,6 +35133,9 @@ LAB_00022932:
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * pedal_demand_filter_coeffs [high]: b3d4 = first_order_filter(a9bc, b3d4, 0.1, 1e-5); rate-decay flag b3ed at +/-2.0; filter coefficients from 2D tables 0x6a354/0x6a368/0x6a37c/0x6a390 (rpm) selected by gear flags/auto trans 0xffffb534, coolant tables 0x6a3a4/0x6a3b8, base thresholds 0x6a3cc/0x6a3e0/0x6a3f4-0x6a430; base position b38c compared against b3dc with 2.0 hysteresis -> b3ee. Called from batch 0x22f86.
+ */
 /* ROM address: 0x00022a14; body bytes: 646; decompiled */
 
 undefined4 pedal_demand_filter_coeffs(void)
@@ -35294,6 +35310,11 @@ undefined4 throttle_base_position_filter(void)
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
+ */
+/* [ADDITIONAL SOURCE REVIEW]
+ * throttle_servo_override [high]: Servo/homing override in batch 0x22f86. dir b400 = (b4b0 >= readValue_float(0xffff807c, default 15.0f @0x6f438)+0.5f @0x747c4, band 0x747c8=0.0f); mode byte ccbc; duty b3f8: mode!=1 -> 0.0; mode==1 && b401==0 -> min(b410+learned, learned+0.5f @0x747b8) while b401==0; else decay max(5.0f @0x747bc, b3f8-0.05f @0x747c0) while the word counters b3fc/b3fe exceed 2 (0x747b4/0x747b6). Pools 0x22e9e-0x22f18 verified: 0x22ea0=0xb4b0, 0x22ea2=0xccbc, 0x22ea4=0xb3f8, 0x22ea6=0xb410, 0x22ebc=0xffffb400, 0x22ec0=0xffffb3fc, 0x22ec4=0xffffb3fe, 0x22ec8/0x22f18=0xffffb401.
+ * RAM 0xffffb3f8 throttle_servo_override_duty (float): Servo/homing override duty float written by 0x22db4 (pool 0x22ea4=0xb3f8); 0.0 when mode ccbc!=1; decay max(5.0, b3f8-0.05) with counters b3fc/b3fe; read by 0x231f0 (ccbc branch) and by its own decay path.
+ * RAM 0xffffb400 throttle_servo_direction (uint8): Direction byte written by 0x22db4 (pool 0x22ebc=0xffffb400): 1 when target b4b0 >= learned 0xffff807c + 0.5f. No other reader found in ROM (whole-ROM pool scan).
  */
 /* ROM address: 0x00022db4; body bytes: 274; decompiled */
 
@@ -35638,6 +35659,10 @@ undefined4 learned_pedal_value_calc(void)
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
+ */
+/* [ADDITIONAL SOURCE REVIEW]
+ * throttle_target_plate_position [high]: Arbitrated plate target: b424 = clamp(b2b8, b418=tbl 0x6a4c8(coolant), b38c+b2a4) when b2cf==1 (DSC torque limit), = max(b38c+b2a4, b2bc) when b2d0==1 (DSC mode C max opening), else clamp(b38c+b2a4, 0, 84.0) with fuel-cut decel reduction via tbls 0x6a4dc/0x6a4f0/0x6a504 (descriptors 0x6a4c8/0x6a4dc/0x6a4f0/0x6a504) -> b434/b422; b410 = FUN_0005ccb4(b424) stored with fmov.s at 0x2353e (float in b424 units, PIDs 0x004c/0x091a; 0x5ccb4 quantizes to 1/512 for the PID export and decodes back for descriptor codes 5/7). Called from batch 0x22f86.
+ * RAM 0xffffb424 throttle_target_plate_percent (float): Arbitrated plate target percent from 0x233ec (DSC limit b2cf/b2b8, DSC mode C b2d0/b2bc, idle air + base b2a4+b38c, fuel-cut decel, clamp 84.0); passed through the PID 0x091a export 0x5ccb4 into the float b410.
  */
 /* ROM address: 0x000233ec; body bytes: 300; decompiled */
 
@@ -46130,6 +46155,14 @@ undefined4 ac_clutch_relay_drive_pj7_diag(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffffbd72 ac_wot_cut_active (uint8): WOT/part-throttle cut flag, set by 0x2eb1c (TP thresholds 60.06/45.045 at ROM 0x774d4/0x774d8, counters 0xffffbd6c/0xffffbd78 vs 0x9c/0x5e at ROM 0x774ac/0x774ae). Read at 0x2e91c (pool 0x2e994): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4.
+ * RAM 0xffffbd73 ac_load_cut_active (uint8): Load cut flag, set by 0x2ebda from the part-throttle/rpm-drop flags 0xffffbd74/0xffffbd75 (pools 0x2ec90-0x2eca8 for the inputs). Read at 0x2e928 (pool 0x2e998): forces ac_clutch_relay_drive 0xffffbd68 = 0 in 0x2e89c and blocks ac_clutch_on 0xffffbd69 in 0x2e9a4.
+ * RAM 0xffffbd84 ac_clutch_on_delay (uint16): Saturating counter (rx8_add_u16_saturate 0x2460, pool 0x2e99c; incremented at 0x2e954/0x2e958, pool 0x2e988). ac_clutch_relay_drive 0xffffbd68 is set to 1 in 0x2e89c only when bd84 >= ROM u16 0x774a8 = 0xe (cmp/hs at 0x2e94a, pool 0x2e9a0); cleared to 0 when ac_clutch_on == 0.
+ * RAM 0xffffbd86 ac_clutch_off_delay (uint16): Saturating counter (pool 0x2e98c, helper 0x2460). In 0x2e89c the drive is forced off when bd86 >= ROM u16 0x774aa = 0x5 (cmp/hs at 0x2e900, pool 0x2e990) while ac_clutch_on 0xffffbd69 == 0; bd86 resets to 0 on the on path.
+ * RAM 0xffffbd94 ac_rpm_above_min (uint8): = 1 when engine_speed_rpm 0xffffb548 (pool 0x2e968) >= 600.0 (ROM 0x774c0, fcmp/gt at 0x2e8c2), hysteresis inner 400.0 = 600 + (-200.0, 0xc3480000 at pool 0x2e974) at 0x2e8cc; stored via pool 0x2e980. Off-condition in 0x2e89c: bd94 == 0 forces ac_clutch_relay_drive off.
+ * RAM 0xffffbd95 ac_rpm_above_max (uint8): = 1 when engine_speed_rpm 0xffffb548 >= 7800.0 (ROM 0x774c4, fcmp/gt at 0x2e8d8), hysteresis inner 7300.0 = 7800 - 500.0 (ROM 0x774c8) at 0x2e8e2; stored via pool 0x2e984. bd95 == 1 forces ac_clutch_relay_drive off in 0x2e89c.
+ */
 /* ROM address: 0x0002e89c; body bytes: 204; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0002ed54 (204 bytes). Names prefixed ref_
@@ -46140,41 +46173,42 @@ void ref_calculateACClutchOn__(void)
 {
   if (engine_speed_rpm_ffffb548 < 600.0) {
     if (engine_speed_rpm_ffffb548 < 400.0) {
-      DAT_ffffbd94 = '\0';
+      ac_rpm_above_min_ffffbd94 = '\0';
     }
   }
   else {
-    DAT_ffffbd94 = '\x01';
+    ac_rpm_above_min_ffffbd94 = '\x01';
   }
   if (engine_speed_rpm_ffffb548 < 7800.0) {
     if (engine_speed_rpm_ffffb548 < 7300.0) {
-      DAT_ffffbd95 = '\0';
+      ac_rpm_above_max_ffffbd95 = '\0';
     }
   }
   else {
-    DAT_ffffbd95 = '\x01';
+    ac_rpm_above_max_ffffbd95 = '\x01';
   }
   if (ac_clutch_on_ffffbd69 == '\0') {
-    if ((((4 < DAT_ffffbd86) || (DAT_ffffbd94 == '\0')) || (DAT_ffffbd95 == '\x01')) ||
-       ((DAT_ffffbd72 == '\x01' || (DAT_ffffbd73 == '\x01')))) {
+    if ((((4 < ac_clutch_off_delay_ffffbd86) || (ac_rpm_above_min_ffffbd94 == '\0')) || (ac_rpm_above_max_ffffbd95 == '\x01')) ||
+       ((ac_wot_cut_active_ffffbd72 == '\x01' || (ac_load_cut_active_ffffbd73 == '\x01')))) {
       ac_clutch_relay_drive_ffffbd68 = 0;
     }
-    DAT_ffffbd84 = 0;
-    DAT_ffffbd86 = rx8_add_u16_saturate((int)(short)DAT_ffffbd86,1);
+    ac_clutch_on_delay_ffffbd84 = 0;
+    ac_clutch_off_delay_ffffbd86 = rx8_add_u16_saturate((int)(short)ac_clutch_off_delay_ffffbd86,1);
   }
   else {
-    if (0xd < DAT_ffffbd84) {
+    if (0xd < ac_clutch_on_delay_ffffbd84) {
       ac_clutch_relay_drive_ffffbd68 = 1;
     }
-    DAT_ffffbd84 = rx8_add_u16_saturate((int)(short)DAT_ffffbd84,1);
-    DAT_ffffbd86 = 0;
+    ac_clutch_on_delay_ffffbd84 = rx8_add_u16_saturate((int)(short)ac_clutch_on_delay_ffffbd84,1);
+    ac_clutch_off_delay_ffffbd86 = 0;
   }
   return;
 }
 
 
-/* [CROSS-ECU / RX8DEFS REVIEW]
- * Descriptor 0x0006a95c: Engine On Time Threshold (RX8Defs data pointer, axes and dimensions match).
+/* [ADDITIONAL SOURCE REVIEW]
+ * ac_clutch_on_gate [high]: Sets ac_clutch_on 0xffffbd69 (pool 0x2eb58) = 1 only when engine-running flag 0xffffbf3c == 1 (pool 0x2eb5a), engine_running_timer 0xffffa424 (pool 0x2eb5c) >= engine-on-time threshold 0xffffbd88, injectors_off 0xffffa42c == 0 (pool 0x2ea30), counter 0xffffbd92 > 2, rpm gates bd96==1/bd97==0 (rpm 0xffffb548 pool 0x2ea32 vs 600.0 at ROM 0x774c0 pool 0x2ea3c with inner 400.0 = 600 + (-200.0, 0xc3480000 at pool 0x2ea38), and 7800.0 at ROM 0x774c4 pool 0x2ea44 with inner 7300.0 = 7800 - 500.0 at ROM 0x774c8 pool 0x2ea40), coolant gate bd98==0 (118.0 at ROM 0x774cc pool 0x2ea4c, inner 115.5 = 118 - 2.5 at ROM 0x774d0 pool 0x2ea48, keyed on 0xffffa98c pool 0x2ea34), 0xffffc5e6==0 (pool 0x2eb5e), bd72==0, bd73==0, bd76==1. bd88 = rx8_lookup_2d_raw_u16 (helper pool 0x2ea54=0x20c4) of coolant against tbl descriptor 0x6a95c (pool 0x2ea50); bd92 incremented via 0x2478 while a42c==0.
+ * RAM 0xffffbd76 ac_overheat_toggle (uint8): Toggled by 0x2f04c (pool 0x2f108) each time counter 0xffffbd8a runs down from 0x138 (ROM 0x774be) while coolant 0xffffa98c >= 110.0 C (ROM 0x77500). Read at 0x2eae0 (pool 0x2eb80): must be 1 for ac_clutch_on 0xffffbd69 in 0x2e9a4. Exact toggle purpose not fully verified.
  */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
@@ -46182,7 +46216,7 @@ void ref_calculateACClutchOn__(void)
  */
 /* ROM address: 0x0002e9a4; body bytes: 320; decompiled */
 
-undefined1 * FUN_0002e9a4(void)
+undefined1 * ac_clutch_on_gate(void)
 
 {
   byte snapshot_engine_injectors_off_ffffa42c;
@@ -46231,9 +46265,9 @@ undefined1 * FUN_0002e9a4(void)
         puVar2 == (undefined1 *)((int)&vector_Poweron_Reset + 1))))) &&
       ((puVar2 = (undefined1 *)(int)DAT_ffffbd97, puVar2 == (undefined1 *)0x0 &&
        ((puVar2 = &DAT_ffffbd98, DAT_ffffbd98 == '\0' && (DAT_ffffc5e6 == '\0')))))) &&
-     ((DAT_ffffbd72 == '\0' &&
-      ((DAT_ffffbd73 == '\0' &&
-       (puVar2 = (undefined1 *)(uint)DAT_ffffbd76,
+     ((ac_wot_cut_active_ffffbd72 == '\0' &&
+      ((ac_load_cut_active_ffffbd73 == '\0' &&
+       (puVar2 = (undefined1 *)(uint)ac_overheat_toggle_ffffbd76,
        puVar2 == (undefined1 *)((int)&vector_Poweron_Reset + 1))))))) {
     ac_clutch_on_ffffbd69 = 1;
   }
@@ -46251,13 +46285,16 @@ undefined1 * FUN_0002e9a4(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * ac_wot_cut_calc [high]: Wide-open/part-throttle A/C cut flag 0xffffbd72 (pool 0x2eb78): set when inferred_throttle_position 0xffffad44 (pool 0x2eb60) >= 60.06 (ROM 0x774d4, pool 0x2eb90) with counter 0xffffbd6c (pool 0x2eb88) > 0x9c (ROM 0x774ac, pool 0x2eb8c) and previous TP 0xffffbd78 (pool 0x2eb94) >= 60.06, or when TP in [45.045 (ROM 0x774d8, pool 0x2ecac), 60.06) with counter > 0x5e (ROM 0x774ae, pool 0x2ecb0) and A/C switch 0xffffbdb8 == 1 (pool 0x2ec94); cleared otherwise, counter saturating (helper 0x2478 pool 0x2eb84), bd78 latches TP (pool 0x2ecb8).
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0002eb1c; body bytes: 126; decompiled */
 
-void FUN_0002eb1c(void)
+void ac_wot_cut_calc(void)
 
 {
   float snapshot_inferred_throttle_position_ffffad44;
@@ -46265,11 +46302,11 @@ void FUN_0002eb1c(void)
   if (((DAT_ffffbd6c < 0x9d) || (60.06 <= DAT_ffffbd78)) || (inferred_throttle_position_ffffad44 < 60.06)) {
     if (((0x9c < DAT_ffffbd6c) || (inferred_throttle_position_ffffad44 <= 45.045)) ||
        ((0x5e < DAT_ffffbd6c && (inferred_ram_bdb8_ffffbdb8_ffffbdb8 == '\x01')))) {
-      DAT_ffffbd72 = 0;
+      ac_wot_cut_active_ffffbd72 = 0;
     }
   }
   else {
-    DAT_ffffbd72 = 1;
+    ac_wot_cut_active_ffffbd72 = 1;
     DAT_ffffbd6c = 0;
   }
   snapshot_inferred_throttle_position_ffffad44 = inferred_throttle_position_ffffad44;
@@ -46283,13 +46320,16 @@ void FUN_0002eb1c(void)
  * Descriptor 0x0006a934: Table 2D - 164 (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006a948: Table 2D - 165 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ac_part_load_cut_calc [medium]: 882-byte load-condition batch: coolant-keyed lookups tbl 0x6a934 -> 0xffffbd7c (pools 0x2ecbc/0x2ecc4) and 0x6a948 -> 0xffffbd80 (pools 0x2ecc8/0x2eccc); part-throttle cut flag 0xffffbd74 and rpm-drop cut flag 0xffffbd75 from inputs 0xffffbdb8/0xffffa98c/0xffffb548/0xffffad44/0xffffa7ac/0xffffbbb4/0xffffb534/0xffffaa62/0xffffb53b/0xffffbf9c/0xffffb53a (pools 0x2ec90-0x2eca8) with counters 0xffffbd6e/0xffffbd70 (hysteresis 0x3e/0x1f, TP 8.0 at ROM 0x774ec, rpm margin -250.0 at ROM 0x774f8); composite 0xffffbd73 = (0xffffbd9d==0 && 0xffffbd9b==1 && 0xffffbd9c==0 && (bd74==1 || bd75==1)).
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0002ebda; body bytes: 882; decompiled */
 
-undefined4 FUN_0002ebda(void)
+undefined4 candidate_ac_part_load_cut_calc(void)
 
 {
   char cVar1;
@@ -46386,10 +46426,10 @@ undefined4 FUN_0002ebda(void)
   DAT_ffffbd70 = rx8_add_u16_saturate((int)(short)DAT_ffffbd70,1);
   if (((DAT_ffffbd9d == '\0') && (DAT_ffffbd9b == '\x01')) &&
      ((DAT_ffffbd9c == '\0' && ((DAT_ffffbd74 == '\x01' || (DAT_ffffbd75 == '\x01')))))) {
-    DAT_ffffbd73 = 1;
+    ac_load_cut_active_ffffbd73 = 1;
   }
   else {
-    DAT_ffffbd73 = 0;
+    ac_load_cut_active_ffffbd73 = 0;
   }
   if (cVar1 == '\0') {
     DAT_ffffbd8c = rx8_add_u16_saturate((int)(short)DAT_ffffbd8c,1);
@@ -46416,12 +46456,15 @@ undefined4 FUN_0002ebda(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * ac_overheat_toggle [high]: Overheat flag 0xffffbd93 (pool 0x2f0f8): 1 when inferred_coolant_temperature 0xffffa98c (pool 0x2f0f0) >= 110.0 (ROM 0x77500, pool 0x2f0fc), hysteresis 107.5 = 110 - 2.5 (ROM 0x77504, pool 0x2f100). While bd93==1 and old bd93 set, counter 0xffffbd8a (pool 0x2f104) counts down from 0x138 (ROM 0x774be, pool 0x2f10c) and then toggles 0xffffbd76 (pool 0x2f108); bd76==1 is required by the ac_clutch_on gate 0x2e9a4.
+ */
 /* ROM address: 0x0002f04c; body bytes: 122; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0002f504 (122 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0002f04c(void)
+void ac_overheat_toggle(void)
 
 {
   char cVar1;
@@ -46437,15 +46480,15 @@ void FUN_0002f04c(void)
   }
   if (DAT_ffffbd8a == 0) {
     if ((DAT_ffffbd93 == '\x01') && (DAT_ffffbd8a = 0x138, cVar1 != '\0')) {
-      if (DAT_ffffbd76 == '\x01') {
-        DAT_ffffbd76 = '\0';
+      if (ac_overheat_toggle_ffffbd76 == '\x01') {
+        ac_overheat_toggle_ffffbd76 = '\0';
       }
       else {
-        DAT_ffffbd76 = '\x01';
+        ac_overheat_toggle_ffffbd76 = '\x01';
       }
     }
     else {
-      DAT_ffffbd76 = '\x01';
+      ac_overheat_toggle_ffffbd76 = '\x01';
     }
   }
   if (DAT_ffffbd8a != 0) {
@@ -46455,21 +46498,25 @@ void FUN_0002f04c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * ac_pressure_window [medium]: Pressure-window flag 0xffffbd6a (pool 0x2f0f4) = 1 when 1.94 < 0xffffc6ac (pool 0x2f0f2) <= 2.085 (1.94 at ROM 0x77508 pool 0x2f114, plus 0.145 at ROM 0x7750c pool 0x2f118; fcmp at 0x2f0d2/0x2f0e2). 0xffffc6ac is also read as 'load' by the fan high-speed decision 0x2f65c; the exact physical signal behind the window is not fully verified.
+ * RAM 0xffffbd6a ac_pressure_window (uint8): Set by 0x2f0c6 (pool 0x2f0f4) = 1 when 0xffffc6ac is inside 1.94-2.085 (ROM 0x77508/0x7750c). Also read by the fan high-speed decision 0x2f65c; physical signal behind 0xffffc6ac not fully verified.
+ */
 /* ROM address: 0x0002f0c6; body bytes: 42; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0002f57e (42 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0002f0c6(void)
+void candidate_ac_pressure_window(void)
 
 {
   if (1.94 < inferred_ram_c6ac_ffffc6ac_ffffc6ac) {
     if (2.085 < inferred_ram_c6ac_ffffc6ac_ffffc6ac) {
-      DAT_ffffbd6a = 0;
+      ac_pressure_window_ffffbd6a = 0;
     }
   }
   else {
-    DAT_ffffbd6a = 1;
+    ac_pressure_window_ffffbd6a = 1;
   }
   return;
 }
@@ -46488,22 +46535,25 @@ void jump_to_ac_clutch_relay_drive_pj7(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * ac_compressor_control_main [high]: SR-mask-0x10 A/C compressor task: jsr pool 0x2f164=0x3920 with r4=0x10 (at 0x2f128), then callees via pools 0x2f168=0x2eb1c, 0x2f16c=0x2ebda, 0x2f170=0x2f04c, 0x2f174=0x2f0c6, 0x2f178=0x2e9a4, 0x2f17c=0x2e89c, 0x2f180=0x2e840, tail jmp pool 0x2f184=0x3934 (jsr at 0x2f12e/0x2f134/0x2f13a/0x2f140/0x2f146/0x2f14c/0x2f152, jmp at 0x2f15a). Called from slow_task_batch_main 0x117ac (mov.l @(0x11a00,pc) at 0x11820, pool 0x11a00=0x2f122, jsr at 0x11822). Inherited ref_acCompressorControlMain___ name confirmed.
+ */
 /* ROM address: 0x0002f122; body bytes: 60; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0002f5da (60 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void ref_acCompressorControlMain___(void)
+void ac_compressor_control_main(void)
 
 {
   undefined4 uVar1;
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  FUN_0002eb1c();
-  FUN_0002ebda();
-  FUN_0002f04c();
-  FUN_0002f0c6();
-  FUN_0002e9a4();
+  ac_wot_cut_calc();
+  candidate_ac_part_load_cut_calc();
+  ac_overheat_toggle();
+  candidate_ac_pressure_window();
+  ac_clutch_on_gate();
   ref_calculateACClutchOn__();
   ac_clutch_relay_drive_pj7_diag();
   ref_setSR(uVar1);
@@ -46717,7 +46767,7 @@ char fan_low_speed_decision(void)
   if (((((((DAT_ffffbdaa == '\x01') || ((DAT_ffffbdab == '\x01' && (DAT_ffffb0cd == '\x01')))) ||
          ((engine_running_flag_ffffaa68 == '\0' &&
           ((((DAT_ffffbda0 == '\x01' && (DAT_ffffccc6 == '\0')) && (DAT_ffffa8ea == '\0')) &&
-           (apv_target_state_ffffbf8d == '\0')))))) || ((ac_clutch_relay_drive_ffffbd68 == '\x01' || (DAT_ffffbd6a == '\x01')))) &&
+           (apv_target_state_ffffbf8d == '\0')))))) || ((ac_clutch_relay_drive_ffffbd68 == '\x01' || (ac_pressure_window_ffffbd6a == '\x01')))) &&
        ((evap_test_running_ffffd040 == '\0' && (cVar1 = '\0', DAT_ffffd0a8 == '\0')))) ||
       ((cVar1 = '\x01', DAT_ffffd264 == '\x01' || (cVar1 = DAT_ffffd269, DAT_ffffd269 == '\x01'))))
      && (DAT_ffffd263 == '\0')) {
@@ -46779,7 +46829,7 @@ uint fan_high_speed_decision(void)
           (((DAT_ffffbdac == '\0' && (ac_clutch_relay_drive_ffffbd68 == '\x01')) && (inferred_ram_bdb8_ffffbdb8_ffffbdb8 == '\x01')))) ||
          ((((engine_running_flag_ffffaa68 == '\0' && (DAT_ffffbda0 == '\x01')) && (DAT_ffffccc6 == '\0')) &&
           ((DAT_ffffa8ea == '\0' && (apv_target_state_ffffbf8d == '\0')))))) ||
-        ((DAT_ffffbd6a == '\x01' ||
+        ((ac_pressure_window_ffffbd6a == '\x01' ||
          (((DAT_ffffbdb2 == '\0' && (DAT_ffffbdb3 == '\x01')) && (DAT_ffffbdb4 == '\0')))))))) ||
       ((DAT_ffffc5e6 == '\x01' || ((DAT_ffffd264 == '\x01' && (DAT_ffffd269 == '\0')))))) &&
      (DAT_ffffd263 == '\0')) {
@@ -46799,12 +46849,15 @@ uint fan_high_speed_decision(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * get_ac_switch_status [high]: A/C request switch input: 0xffffbdb8 (pool 0x2f888) = (0xffff9ecd & 4) == 0 (pool 0x2f88c; SCI0 input-expander latch byte, active-low switch on bit 2). Consumer: idle target/idle air chains and the fan decisions; also read by 0x2ebda (pool 0x2ec94).
+ */
 /* ROM address: 0x0002f868; body bytes: 32; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0002fd20 (32 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-bool ref_getACSwitchStatus(void)
+bool get_ac_switch_status(void)
 
 {
   inferred_ram_bdb8_ffffbdb8_ffffbdb8 = (DAT_ffff9ecd & 4) == 0;

@@ -4,7 +4,8 @@
 Covers data/labels/60E15120_N3J1E/ac_compressor_clutch_labels.json (split out
 of fuel_pump_control_labels.json per the report scope-discipline rule — PJ7
 was mapped while tracing the fuel pump port banks but is the A/C clutch
-relay, harness candidate 5AA; ROADMAP C item 92):
+relay, harness candidate 5AA; see
+docs/subsystem-logic/ac_compressor_clutch_report.md):
 
   * every function alias address exists in the decompiled function index;
   * the cited literal-pool words and float constants match the raw ROM bytes
@@ -123,3 +124,68 @@ def test_tsv_rows_mirror_json(record):
         assert fn_rows.get("%08x" % int(addr, 16)) == e["alias"]
     for addr, e in record["ram_aliases"].items():
         assert ram_rows.get(addr) == e["alias"]
+
+
+def w32(rom, addr):
+    return struct.unpack(">I", rom[addr:addr + 4])[0]
+
+
+def test_0x2f122_task_pools_and_call_site(rom):
+    # ac_compressor_control_main 0x2f122: callee + helper pools
+    assert w32(rom, 0x2F164) == 0x3920          # SR-mask helper
+    assert w32(rom, 0x2F168) == 0x2EB1C          # ac_wot_cut_calc
+    assert w32(rom, 0x2F16C) == 0x2EBDA          # ac_part_load_cut_calc
+    assert w32(rom, 0x2F170) == 0x2F04C          # ac_overheat_toggle
+    assert w32(rom, 0x2F174) == 0x2F0C6          # ac_pressure_window
+    assert w32(rom, 0x2F178) == 0x2E9A4          # ac_clutch_on_gate
+    assert w32(rom, 0x2F17C) == 0x2E89C          # ref_calculateACClutchOn__
+    assert w32(rom, 0x2F180) == 0x2E840          # ac_clutch_relay_drive_pj7_diag
+    assert w32(rom, 0x2F184) == 0x3934           # SR restore (tail jmp)
+    assert w32(rom, 0x11A00) == 0x2F122          # call site in 0x117ac (jsr at 0x11822)
+    assert w16(rom, 0x11822) == 0x420B
+
+
+def test_0x2e9a4_on_gate_pools(rom):
+    assert w16(rom, 0x2EA30) == 0xA42C          # injectors_off
+    assert w16(rom, 0x2EA32) == 0xB548          # rpm
+    assert w16(rom, 0x2EA34) == 0xA98C          # coolant
+    assert w32(rom, 0x2EA50) == 0x6A95C         # engine-on-time table descriptor
+    assert w32(rom, 0x2EA54) == 0x20C4          # lookup helper
+    assert w16(rom, 0x2EB58) == 0xBD69          # ac_clutch_on
+    assert w16(rom, 0x2EB5A) == 0xBF3C          # engine-running flag
+    assert w16(rom, 0x2EB5C) == 0xA424          # engine-running timer
+    assert w16(rom, 0x2EB5E) == 0xC5E6          # gate flag
+    assert w32(rom, 0x2EB80) == 0xFFFFBD76      # overheat toggle (loaded at 0x2eae0)
+    assert struct.unpack(">f", rom[0x774CC:0x774D0])[0] == 118.0
+    assert struct.unpack(">f", rom[0x774D0:0x774D4])[0] == 2.5
+
+
+def test_0x2e89c_delay_thresholds(rom):
+    assert w32(rom, 0x2E988) == 0xFFFFBD84      # on-delay counter pool
+    assert w32(rom, 0x2E98C) == 0xFFFFBD86      # off-delay counter pool
+    assert w32(rom, 0x2E990) == 0x774AA         # off threshold ptr
+    assert w32(rom, 0x2E9A0) == 0x774A8         # on threshold ptr
+    assert w16(rom, 0x774A8) == 0xE
+    assert w16(rom, 0x774AA) == 0x5
+    assert w32(rom, 0x2E994) == 0xFFFFBD72      # wot cut pool
+    assert w32(rom, 0x2E998) == 0xFFFFBD73      # load cut pool
+    assert w32(rom, 0x2E980) == 0xFFFFBD94      # rpm min flag pool
+    assert w32(rom, 0x2E984) == 0xFFFFBD95      # rpm max flag pool
+
+
+def test_0x2f868_ac_switch_pools(rom):
+    assert w16(rom, 0x2F888) == 0xBDB8          # output cell
+    assert w32(rom, 0x2F88C) == 0xFFFF9ECD      # SCI0 expander latch
+
+
+def test_reverify_log_is_regenerable():
+    import importlib.util
+    path = REPO / "utilities" / "scripts" / "rx8-pcm-pipeline" / "verify_ac_compressor_clutch_chain.py"
+    spec = importlib.util.spec_from_file_location("verify_ac_compressor_clutch_chain", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    lines, passed, total = mod.run()
+    assert passed == total, f"{total - passed} checks fail"
+    committed = (REPO / "docs" / "investigations" / "60E15120_N3J1E" / "reviews"
+                 / "ac_compressor_clutch" / "rawbin_reverify_log.txt").read_text(encoding="utf-8")
+    assert committed.replace("\r\n", "\n") == mod.render(lines, passed, total)

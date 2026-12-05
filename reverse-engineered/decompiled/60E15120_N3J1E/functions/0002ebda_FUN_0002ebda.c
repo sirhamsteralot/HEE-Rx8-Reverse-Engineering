@@ -2,13 +2,16 @@
  * Descriptor 0x0006a934: Table 2D - 164 (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006a948: Table 2D - 165 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ac_part_load_cut_calc [medium]: 882-byte load-condition batch: coolant-keyed lookups tbl 0x6a934 -> 0xffffbd7c (pools 0x2ecbc/0x2ecc4) and 0x6a948 -> 0xffffbd80 (pools 0x2ecc8/0x2eccc); part-throttle cut flag 0xffffbd74 and rpm-drop cut flag 0xffffbd75 from inputs 0xffffbdb8/0xffffa98c/0xffffb548/0xffffad44/0xffffa7ac/0xffffbbb4/0xffffb534/0xffffaa62/0xffffb53b/0xffffbf9c/0xffffb53a (pools 0x2ec90-0x2eca8) with counters 0xffffbd6e/0xffffbd70 (hysteresis 0x3e/0x1f, TP 8.0 at ROM 0x774ec, rpm margin -250.0 at ROM 0x774f8); composite 0xffffbd73 = (0xffffbd9d==0 && 0xffffbd9b==1 && 0xffffbd9c==0 && (bd74==1 || bd75==1)).
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0002ebda; body bytes: 882; decompiled */
 
-undefined4 FUN_0002ebda(void)
+undefined4 candidate_ac_part_load_cut_calc(void)
 
 {
   char cVar1;
@@ -105,10 +108,10 @@ undefined4 FUN_0002ebda(void)
   DAT_ffffbd70 = rx8_add_u16_saturate((int)(short)DAT_ffffbd70,1);
   if (((DAT_ffffbd9d == '\0') && (DAT_ffffbd9b == '\x01')) &&
      ((DAT_ffffbd9c == '\0' && ((DAT_ffffbd74 == '\x01' || (DAT_ffffbd75 == '\x01')))))) {
-    DAT_ffffbd73 = 1;
+    ac_load_cut_active_ffffbd73 = 1;
   }
   else {
-    DAT_ffffbd73 = 0;
+    ac_load_cut_active_ffffbd73 = 0;
   }
   if (cVar1 == '\0') {
     DAT_ffffbd8c = rx8_add_u16_saturate((int)(short)DAT_ffffbd8c,1);

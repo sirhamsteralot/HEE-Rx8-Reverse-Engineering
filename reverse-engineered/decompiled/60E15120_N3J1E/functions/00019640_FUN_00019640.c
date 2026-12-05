@@ -36,7 +36,7 @@ void FUN_00019640(void)
   ref_calculateCruiseControlSwitchVolt();
   FUN_000320bc();
   FUN_0002ced8();
-  ref_getACSwitchStatus();
+  get_ac_switch_status();
   FUN_000312f8();
   FUN_00031318();
   knock_condition_snapshots_init();

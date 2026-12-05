@@ -2,22 +2,22 @@
   "duplicate_lines_dropped": 0,
   "cross_ecu_lines_dropped": 0,
   "math_units_lines_dropped": 0,
-  "headers_reordered": 382,
+  "headers_reordered": 389,
   "empty_blocks_removed": 0,
   "monoliths_changed": [
     "firmware_decompiled.c",
     "named/firmware_named.c"
   ],
-  "function_files_changed": 102,
+  "function_files_changed": 103,
   "function_bodies_verified_in_both_monoliths": 3355,
-  "asr_blocks": 851,
+  "asr_blocks": 859,
   "applied_total": {
     "duplicate_lines_dropped": 6,
-    "cross_ecu_lines_dropped": 78,
+    "cross_ecu_lines_dropped": 81,
     "math_units_lines_dropped": 33,
-    "headers_reordered": 27346,
-    "empty_blocks_removed": 63,
-    "function_files_changed": 7320
+    "headers_reordered": 28506,
+    "empty_blocks_removed": 66,
+    "function_files_changed": 7629
   },
   "monoliths_changed_total": [
     "firmware_decompiled.c",
