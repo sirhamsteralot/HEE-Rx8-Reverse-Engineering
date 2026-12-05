@@ -37,7 +37,7 @@ void pedal_tp_sensor_batch(void)
   ref_calculateThrottlePedalPercentForSomethingElse_();
   FUN_0001ba20();
   FUN_0001bcae();
-  ref_getACSwitchStatus();
+  get_ac_switch_status();
   FUN_0003ebe4();
   FUN_00049490();
   ref_setSR(uVar1);

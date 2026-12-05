@@ -6,6 +6,7 @@
 | 2026-11-19 | §2.4: spell out the fuel-demand threshold term (`0xffffbdd5`) and its inputs, cross-link the load/fueling derivation | 2 |
 | 2026-11-19 | Scope discipline: neighboring relay outputs (PD7 starter, PE0 DBW, PJ7 A/C clutch) moved out of the body and memory map into §4.6 with ROADMAP cross-links | 3 |
 | 2026-11-22 | Corrected against the disassembly: task attribution of the start-up prime, `bddc <= 0x3e` window, `bde0` owner (`0x2fcac`), third request term and hold counter, the baro/battery table split and 200/190 margins of `0x2f9fc`, diagnostic modes 5/7, PD7 chain address; memory map extended to 12 functions / 13 cells | 4 |
+| 2026-12-05 | §4.6 PJ7 entry now links the dedicated A/C compressor clutch report | 5 |
 
 **Applicable ROMs** — the behavior described here is **assumed identical across
 all ROM bins until proven otherwise**; a row documents any per-ROM difference
@@ -346,7 +347,9 @@ key addresses — no body sections or memory-map rows above):
 - **A/C compressor clutch relay** — PJ7 (PJDR `0xfffff76c` bit 0x80) driven by
   `0x2e800` / `0x2e840` from `ac_clutch_relay_drive` `0xffffbd68` (computed by
   `0x2e89c` from `0xffffbd69` + rpm thresholds at ROM `0x774c0`/`0x774c4`);
-  harness candidate terminal 5AA. ROADMAP C item 92; label record
+  harness candidate terminal 5AA. Analyzed in
+  [`ac_compressor_clutch_report.md`](ac_compressor_clutch_report.md); label
+  record
   [`ac_compressor_clutch_labels.json`](../../data/labels/60E15120_N3J1E/ac_compressor_clutch_labels.json),
   tests `tests/test_ac_compressor_clutch.py`.
 - **Starter relay (PD7)** and **cranking detection** — PD7 (PDDR `0xfffff746`
