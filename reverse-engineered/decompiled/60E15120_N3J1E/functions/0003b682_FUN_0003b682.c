@@ -6,9 +6,9 @@
 void FUN_0003b682(void)
 
 {
-  ref_validateAddressCopy_float_ADDRESS__(&DAT_ffff86ec);
-  ref_validateAddressCopy_float_ADDRESS__(&DAT_ffff86f4);
-  ref_validateAddressCopy_float_ADDRESS__(&DAT_ffff86fc);
+  ref_validateAddressCopy_float_ADDRESS__(&fuel_consumed_accumulator_ffff86ec);
+  ref_validateAddressCopy_float_ADDRESS__(&fuel_level_window_min_e2ram_ffff86f4);
+  ref_validateAddressCopy_float_ADDRESS__(&fuel_level_window_max_e2ram_ffff86fc);
   return;
 }
 

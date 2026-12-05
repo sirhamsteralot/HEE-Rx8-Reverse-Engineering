@@ -12,12 +12,12 @@ char FUN_0003b3ea(void)
     DAT_ffffc597 = 0;
     DAT_ffffc598 = '\0';
     DAT_ffffc599 = '\0';
-    DAT_ffffc58f = 'N';
+    fuel_level_debounce_counter_ffffc58f = 'N';
     cVar1 = '\x01';
   }
   else {
     if ((DAT_ffffd1ad == '\x01') || (DAT_ffffc590 == '\x01')) {
-      DAT_ffffc58f = 'N';
+      fuel_level_debounce_counter_ffffc58f = 'N';
     }
     else {
       bVar3 = false;
@@ -41,10 +41,10 @@ char FUN_0003b3ea(void)
         }
       }
       if ((!bVar3) && (!bVar2)) {
-        DAT_ffffc58f = 'N';
+        fuel_level_debounce_counter_ffffc58f = 'N';
       }
     }
-    if (DAT_ffffc58f == '\0') {
+    if (fuel_level_debounce_counter_ffffc58f == '\0') {
       cVar1 = ref_getFaultStatus__(9);
       if (cVar1 == '\0') {
         DAT_ffffc596 = 1;

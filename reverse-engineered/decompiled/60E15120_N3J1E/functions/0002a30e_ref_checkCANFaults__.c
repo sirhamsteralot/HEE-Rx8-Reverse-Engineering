@@ -12,13 +12,13 @@ void ref_checkCANFaults__(void)
   FUN_0000de46();
   ref_EBCMCommEval();
   FUN_0000df08();
-  FUN_0000df6a();
+  candidate_can430_comm_timeout_check();
   FUN_0000dfb2();
   FUN_0003819e();
   FUN_0002b8fe();
   ref_CANRX216TimeoutCount();
   FUN_0002913e();
-  FUN_00032da0();
+  can430_rx_freshness_countdown();
   FUN_0002b264();
   ref_canRX4B1Timer();
   FUN_0002b992();

@@ -7,7 +7,7 @@
    are inherited hypotheses.
    
    [WIRING REVIEW 2026-09-08]
-   Candidate APV control wrapper (0x31c6c/0x31ece/0x31f0a/0x31f32/0x31bec). pinout v3: APV motor 3J/3G, signal 3B, power 1S, return 1U (all HP ³); colours L/R, G/B, R/G, R/W. Electrical proof still absent. */
+   Candidate APV control wrapper (0x31c6c/0x31ece/0x31f0a/0x31f32/0x31bec). pinout v3: APV motor 3J/3G, signal 3B, power 1S, return 1U (all HP ^3); colours L/R, G/B, R/G, R/W. Electrical proof still absent. */
 
 void apv_control_task(void)
 

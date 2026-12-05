@@ -19,7 +19,7 @@ undefined4 ref_canInitVals(void)
   FUN_00028dea();
   FUN_00028e1a();
   jump_to_FUN_00029134();
-  jump_to_FUN_00032d96();
+  jump_to_can430_rx_freshness_reload();
   jump_to_FUN_0002b220();
   jump_to_FUN_0004bda2();
   uVar1 = jump_to_FUN_0002b988();

@@ -25,8 +25,8 @@ void FUN_00038a18(void)
   FUN_000381f8();
   FUN_0004b4ac();
   FUN_0004b4f0();
-  FUN_0004e60a();
-  FUN_0004e5f0();
+  fuel_level_raw_to_percent();
+  fuel_level_percent_snap();
   FUN_0004e72c();
   FUN_0004e7aa();
   FUN_0004e7da();
@@ -48,7 +48,7 @@ void FUN_00038a18(void)
   FUN_0003d7ac();
   FUN_0003ae50();
   FUN_0003b1f4();
-  FUN_0003b614();
+  fuel_level_monitor_state_init();
   FUN_0003c028();
   FUN_0003c0f4();
   FUN_0003c2ac();

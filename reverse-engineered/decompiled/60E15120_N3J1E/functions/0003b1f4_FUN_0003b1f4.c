@@ -9,7 +9,7 @@ void FUN_0003b1f4(void)
   DAT_ffffc58c = 4;
   DAT_ffffc58d = 4;
   DAT_ffffc58e = 0x1f;
-  DAT_ffffc58f = 0x4e;
+  fuel_level_debounce_counter_ffffc58f = 0x4e;
   return;
 }
 

@@ -13,7 +13,7 @@ void FUN_000547ee(void)
   }
   dtc_set_fault_x0(0x7f,uVar1);
   dtc_set_fault_x0(0x80);
-  if (DAT_ffffa403 == '\0') {
+  if (can430_comm_timeout_flag_ffffa403 == '\0') {
     uVar1 = 2;
   }
   else {

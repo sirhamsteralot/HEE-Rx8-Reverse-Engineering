@@ -3,7 +3,7 @@
  * Descriptor 0x0006bad4: Table 2D - 389 Check DataType (RX8Defs data pointer, axes and dimensions match).
  */
 /* [ADDITIONAL SOURCE REVIEW]
- * post_cat_trim_threshold_calc [medium]: Time-indexed thresholds: cda0 = lookup_2d(32*cd88, tbl 0x6bac8), cda4 = lookup_2d(·, tbl 0x6bad4); fcmp at 0x4a7b2/0x4a7be: cd78 < cda0 -> 0xffffcd80 = 1, cd78 >= cda4 -> 0xffffcd81 = 1; called from 0x390fc section 1.
+ * post_cat_trim_threshold_calc [medium]: Time-indexed thresholds: cda0 = lookup_2d(32*cd88, tbl 0x6bac8), cda4 = lookup_2d(*, tbl 0x6bad4); fcmp at 0x4a7b2/0x4a7be: cd78 < cda0 -> 0xffffcd80 = 1, cd78 >= cda4 -> 0xffffcd81 = 1; called from 0x390fc section 1.
  * RAM 0xffffcd78 post_cat_trim_filtered (float): Filtered post-catalyst (rear-O2) fuel trim: 0x4a356 writes first_order_filter(0xffffb074 inferred_trim_b074, 0xffffcd78, k=0.03); compared against time-indexed thresholds by 0x4a770 (fcmp at 0x4a7b2/0x4a7be).
  */
 /* [READABILITY RECONSTRUCTION]

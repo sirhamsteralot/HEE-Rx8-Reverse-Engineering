@@ -9,7 +9,7 @@
    are inherited hypotheses.
    
    [WIRING REVIEW 2026-09-08]
-   Firmware fact: ADC6 raw 0xffff9ef0 * 5/65536 -> float 0xffffcab0. pinout v3: APV opening-angle signal at PCM 3B (wire R/G, HP ³) — candidate APV feedback; PCM 3B -> AN6 (pkg pin 92) not board-verified. See reconstructed/rx8_apv.c. */
+   Firmware fact: ADC6 raw 0xffff9ef0 * 5/65536 -> float 0xffffcab0. pinout v3: APV opening-angle signal at PCM 3B (wire R/G, HP ^3) -- candidate APV feedback; PCM 3B -> AN6 (pkg pin 92) not board-verified. See reconstructed/rx8_apv.c. */
 
 void apv_position_voltage_scale(void)
 

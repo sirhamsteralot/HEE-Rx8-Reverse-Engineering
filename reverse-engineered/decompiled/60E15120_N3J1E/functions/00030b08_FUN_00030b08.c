@@ -12,7 +12,7 @@
  * RAM 0xffffbf0d secondary_split_off_delay_counter (uint8): Loaded from raw-u8 lookup tbl 0x6aba4(coolant) on the becc 1->0 edge, decrements while becc==0; consumed by 0x30f5c delay logic.
  * RAM 0xffffbf10 split_covers_amounts_ab_flag (uint8): bf10 = bef0 >= bec8+beec (0.005 hysteresis) in 0x30b08.
  * RAM 0xffffbf11 split_covers_amounts_bc_flag (uint8): bf11 = bef0 >= bed8+beec (0.005 hysteresis) in 0x30b08.
- * RAM 0xffffbf24 split_high_rpm_threshold (float): lookup_2d_descriptor_scaled(coolant, tbl 0x6ac74) in 0x30b08; table data 0x78548 is flat u16 0x186a = 6250 rpm (scale 1.0) — the high-RPM override threshold.
+ * RAM 0xffffbf24 split_high_rpm_threshold (float): lookup_2d_descriptor_scaled(coolant, tbl 0x6ac74) in 0x30b08; table data 0x78548 is flat u16 0x186a = 6250 rpm (scale 1.0) -- the high-RPM override threshold.
  * RAM 0xffffbf28 secondary_allowed_rpm_threshold (float): lookup_2d_descriptor_scaled(coolant, tbl 0x6ac60 'Secondary Injectors Allowed Threshold - Coolant Temperature Based', data 0x78510, axis 0x784ec): u16 cells 3000 rpm at <= 0 C, 0 above ~20 C; confirmed by ROM cell dump and emulator lookup in 0x30b08.
  * RAM 0xffffbf2c primary_baro_correction (float): lookup_2d_descriptor_scaled(baro, tbl 0x6ab84 'Primary Injector Max Barometric Pressure Correction') in 0x30b08; scales bec8 into bf04 at throttle >= 60%.
  * RAM 0xffffbf04 split_fuel_gate_threshold (float): bf04 = bec8 (fuel_amount_per_rotation_a), or bec8*bf2c when throttle >= 60% WOT; beb0 is compared against it for bf38 in 0x30b08.
