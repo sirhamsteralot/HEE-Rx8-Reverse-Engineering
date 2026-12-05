@@ -126,6 +126,13 @@ base = b  # some scripts name it `base`
 # UTF-8 text with a size budget: they must stay pure ASCII (see ascii_export.py).
 # Route every write under the export dir through the transliteration so any
 # pipeline pass reproduces the committed ASCII artifacts (rule 6d).
+#
+# NOTE: this patches Path.write_text process-wide for every script that
+# imports paths -- a broad but deliberate side effect; the pipeline passes
+# are short-lived one-shot processes, so nothing else shares their import.
+# The bare `except Exception` in _write_text_ascii is a defensive fallback:
+# any self value the root check cannot resolve falls through to the original
+# write unchanged instead of breaking an unrelated caller.
 _orig_write_text = Path.write_text
 _ASCII_WRITE_ROOTS = (DEC / "functions", DEC / "named" / "firmware_named.c", DEC / "firmware_decompiled.c")
 
