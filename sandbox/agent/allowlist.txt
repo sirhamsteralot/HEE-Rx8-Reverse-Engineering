@@ -33,3 +33,10 @@
 ^objects\.githubusercontent\.com$
 ^media\.githubusercontent\.com$
 ^github-cloud\.s3\.amazonaws\.com$
+
+# GitHub over SSH: git push/fetch with the agent's own key, handed in through
+# the opt-in SSH_KEYS_PATH mount. Port 22 has no path (ConnectPort is 443
+# only); ssh.github.com:443 carries SSH through the same CONNECT tunnel as
+# HTTPS. Deleting this line: git over SSH stops at the proxy and the box falls
+# back to credential-free HTTPS (clone/fetch of public repositories).
+^ssh\.github\.com$
