@@ -20,6 +20,8 @@ and load in any Agent Skills client (Claude Code, Codex, Mistral Vibe, …).
 | [`sh2e-firmware-re/`](sh2e-firmware-re/SKILL.md) | Analyzing SH-2E/SH7055F ROM code: triage, labeling, disassembly/decompilation review, emulator validation, writing subsystem reports. |
 | [`rx8-uds-obd-diagnostics/`](rx8-uds-obd-diagnostics/SKILL.md) | Working on the virtual OBD-II/UDS diagnostic port, CAN traffic, datalog replay, or UDS service behavior. |
 | [`calibration-map-extraction/`](calibration-map-extraction/SKILL.md) | Extracting calibration tables/scalars, cross-ROM diffing, or maintaining the RomRaider/ECUFlash XML definitions. |
+| [`ghidra-re/`](ghidra-re/SKILL.md) | Deep Ghidra analysis of firmware binaries: stripped-binary function discovery, crypto/auth routine hunting, bundled headless scripts. Vendored from OrbitCurve. |
+| [`reverse-engineering/`](reverse-engineering/SKILL.md) | General six-phase RE workflow with bundled triage script and a firmware/IoT track (`references/firmware-iot.md`). Vendored from juank115. |
 
 ## Provenance and licenses
 
@@ -33,5 +35,14 @@ only the curated, repo-specific adaptations):
 | [Washabii14/agent-skills](https://github.com/Washabii14/agent-skills) (`automotive-embedded-skills`) | MIT ([text](licenses/MIT.txt)) | UDS/CAN diagnostics, calibration-toolchain and boot/flashing practices (`rx8-uds-obd-diagnostics`, `calibration-map-extraction`) |
 | [DjSpacies/ecu-tuning-skill](https://github.com/DjSpacies/ecu-tuning-skill) | see upstream repo | tune/log review posture: offline proposals as diffs, conservative defaults (`calibration-map-extraction`) |
 
+Two upstream skills are vendored verbatim (with their bundled scripts and
+references, so they stay functional):
+
+| Vendored skill | Upstream source | License |
+|---|---|---|
+| [`ghidra-re/`](ghidra-re/SKILL.md) | [OrbitCurve/firmware-reverse-engineering](https://github.com/OrbitCurve/firmware-reverse-engineering) | Apache-2.0 ([text](licenses/APACHE-2.0.txt)) |
+| [`reverse-engineering/`](reverse-engineering/SKILL.md) | [juank115/reverse-engineerskill](https://github.com/juank115/reverse-engineerskill) | MIT ([text](licenses/MIT.txt)) |
+
 License texts are in [`licenses/`](licenses/). Copyright remains with the
-upstream authors; modifications here are marked in each skill's frontmatter.
+upstream authors; modifications to the adapted skills are marked in each
+skill's frontmatter.
