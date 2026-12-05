@@ -71,9 +71,12 @@ RUN git lfs install --system \
 # git-over-SSH rides the same CONNECT-only proxy as HTTPS: `github.com` is
 # rewritten to ssh.github.com:443 (the only permitted port) through an nc
 # CONNECT tunnel to the egress proxy, so no new port and no raw-TCP path open.
-# Host trust is pinned to GitHub's published keys (api.github.com/meta, the
-# same keys serve ssh.github.com), so no first-connect prompt can trick a
-# session into trusting a hostile host.
+# Host trust: the keys are pulled from GitHub's official published list
+# (api.github.com/meta; the same keys serve ssh.github.com) at build time, and
+# checked against the fingerprints GitHub documents — that documented set is
+# the trust anchor, so a tampered or stale meta response fails the build instead
+# of pinning a hostile key, and no first-connect prompt can trick a session
+# into trusting anything.
 RUN mkdir -p /etc/ssh/ssh_config.d \
  && printf '%s\n' \
       'Host github.com' \
@@ -82,11 +85,22 @@ RUN mkdir -p /etc/ssh/ssh_config.d \
       '  User git' \
       '  ProxyCommand nc -X connect -x egress:8888 %h %p' \
       > /etc/ssh/ssh_config.d/github-proxy.conf \
- && printf '%s\n' \
-      'ssh.github.com,github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' \
-      'ssh.github.com,github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=' \
-      'ssh.github.com,github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=' \
-      > /etc/ssh/ssh_known_hosts
+ && curl -fsSL https://api.github.com/meta \
+      | jq -r '.ssh_keys[]' \
+      | sed 's/^/ssh.github.com,github.com /' > /etc/ssh/ssh_known_hosts \
+ && got=$(python3 - <<'PY'
+import base64, hashlib
+for line in open('/etc/ssh/ssh_known_hosts'):
+    digest = hashlib.sha256(base64.b64decode(line.split()[2])).digest()
+    print('SHA256:' + base64.b64encode(digest).rstrip(b'=').decode())
+PY
+) \
+ && expected=$(printf '%s\n' \
+      'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU' \
+      'SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM' \
+      'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s' \
+      | sort) \
+ && [ "$(printf '%s\n' "$got" | sort)" = "$expected" ]
 
 RUN groupadd --gid 1000 agent \
  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash agent \

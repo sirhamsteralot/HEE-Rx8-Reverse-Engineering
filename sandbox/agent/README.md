@@ -194,7 +194,7 @@ How it moves:
 | mount | compose bind-mounts `SSH_KEYS_PATH` at `/mnt/ssh-keys`, **read-only**; unset, the mount is the empty `ssh-keys.empty/` directory and the box stays credential-free |
 | copy | `entrypoint.sh` (root bootstrap, once per container start) copies the contents into `~/.ssh` in the `agent-home` volume with `600`/`700` permissions — the read-only root filesystem is never written and host ownership is never touched |
 | route | the image rewrites `github.com` SSH remotes to `ssh.github.com:443` through an OpenBSD-netcat CONNECT tunnel to the egress proxy (`/etc/ssh/ssh_config.d/github-proxy.conf`), so SSH rides the same allowlisted HTTPS-only path — port 22 stays impossible |
-| trust | GitHub's published host keys are pinned in `/etc/ssh/ssh_known_hosts` (from `api.github.com/meta`), so no first-connect prompt can be social-engineered into trusting a hostile host |
+| trust | GitHub's published host keys are fetched at **build time** from the official list (`api.github.com/meta`) and fingerprint-checked against the set GitHub documents (docs.github.com, "GitHub's SSH key fingerprints"), so a tampered or stale response fails the build; the result in `/etc/ssh/ssh_known_hosts` leaves no first-connect prompt to be social-engineered |
 
 What to weigh first:
 
@@ -388,7 +388,7 @@ that has been built or run here.
 | allowlisted feature-flag host (`experiments.mistral.services`) via the proxy | `HTTP 404` — the proxy let it out, the host answered for `/` (before the entry: `Proxying refused on filtered domain`) |
 | browser opener in the box | `/usr/local/bin/xdg-open` is the stub and `BROWSER=xdg-open` — every opener call reports the URL for the host instead of failing |
 | agent CLI in the box | `vibe` resolves on `PATH` — the image-pinned shim, or the per-start upgrade in the `agent-home` volume when it ran |
-| GitHub host keys pinned | `ssh.github.com,github.com` lines present in `/etc/ssh/ssh_known_hosts` — from GitHub's published `api.github.com/meta` keys |
+| GitHub host keys pinned | `ssh.github.com,github.com` lines present in `/etc/ssh/ssh_known_hosts` — fetched at build time from `api.github.com/meta`, fingerprints matching GitHub's documented set |
 | SSH key mount (default) | empty — `SSH_KEYS_PATH` unset, the box starts with no key material (the git-over-SSH check is skipped; it needs a real key) |
 | direct egress without the proxy | no response — the sandbox network has no route out |
 | `docker compose config` | `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `pids_limit: 2048`, exactly one host bind — the working tree at `/work/repo` (read-write) — plus the `agent-home` volume |
