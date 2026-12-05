@@ -50,6 +50,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       gosu \
       jq \
       less \
+      netcat-openbsd \
+      openssh-client \
       procps \
     && rm -rf /var/lib/apt/lists/*
 
@@ -65,6 +67,26 @@ RUN python -m pip install --no-cache-dir uv "pytest==9.2.0" \
 
 RUN git lfs install --system \
  && git config --system --add safe.directory '*'
+
+# git-over-SSH rides the same CONNECT-only proxy as HTTPS: `github.com` is
+# rewritten to ssh.github.com:443 (the only permitted port) through an nc
+# CONNECT tunnel to the egress proxy, so no new port and no raw-TCP path open.
+# Host trust is pinned to GitHub's published keys (api.github.com/meta, the
+# same keys serve ssh.github.com), so no first-connect prompt can trick a
+# session into trusting a hostile host.
+RUN mkdir -p /etc/ssh/ssh_config.d \
+ && printf '%s\n' \
+      'Host github.com' \
+      '  HostName ssh.github.com' \
+      '  Port 443' \
+      '  User git' \
+      '  ProxyCommand nc -X connect -x egress:8888 %h %p' \
+      > /etc/ssh/ssh_config.d/github-proxy.conf \
+ && printf '%s\n' \
+      'ssh.github.com,github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' \
+      'ssh.github.com,github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=' \
+      'ssh.github.com,github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=' \
+      > /etc/ssh/ssh_known_hosts
 
 RUN groupadd --gid 1000 agent \
  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash agent \

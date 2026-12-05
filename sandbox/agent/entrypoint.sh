@@ -8,6 +8,18 @@
 set -euo pipefail
 
 if [ "$(id -u)" = 0 ]; then
+  # Opt-in SSH key handoff: compose mounts SSH_KEYS_PATH at /mnt/ssh-keys
+  # read-only (an empty directory by default, which keeps the box
+  # credential-free). The copy lands in the home volume — never on the
+  # read-only rootfs — private to the agent user: ssh refuses keys a group or
+  # other could read, so every file is 600 regardless of host permissions.
+  if [ -n "$(ls -A /mnt/ssh-keys 2>/dev/null)" ]; then
+    install -d -m 700 /home/agent/.ssh
+    ( cd /mnt/ssh-keys \
+        && find . \( -type d -exec install -d -m 700 "/home/agent/.ssh/{}" \; \) \
+               -o \( -type f -exec install -m 600 "{}" "/home/agent/.ssh/{}" \; \) \
+    ) || true
+  fi
   chown -R agent:agent /home/agent 2>/dev/null || true
   exec gosu agent /usr/local/bin/entrypoint.sh "$@"
 fi

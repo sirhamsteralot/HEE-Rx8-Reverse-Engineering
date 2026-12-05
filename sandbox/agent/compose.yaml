@@ -77,6 +77,12 @@ services:
       - ${REPO_PATH:-../..}:/work/repo
       # Agent state: config, sessions, skills caches. The repo is not copied here.
       - agent-home:/home/agent
+      # Opt-in SSH keys for git over SSH (push and fetch): set SSH_KEYS_PATH in
+      # .env to the host directory holding the key(s), e.g. SSH_KEYS_PATH=/home/me/.ssh.
+      # Unset, the mount is an empty directory and the box stays credential-free;
+      # entrypoint.sh copies the keys into the agent-home volume at container
+      # start (never onto the read-only rootfs, never chowned on the host).
+      - ${SSH_KEYS_PATH:-./ssh-keys.empty}:/mnt/ssh-keys:ro
     # The privileged caps exist only for the root bootstrap (chown of the home
     # volume + gosu); nothing else in the box runs with capabilities. The repo
     # mount keeps the host's user and group ids and is never chowned here.
