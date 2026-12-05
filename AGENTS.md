@@ -207,7 +207,9 @@ which holds no git credentials by default — `git push` cannot authenticate the
 unless a key is handed in via the opt-in `SSH_KEYS_PATH` mount. When that mount is
 present, the key lands in `~/.ssh` at container start and git over SSH works
 directly from the box (verified 2026-12-05: `ssh -T git@github.com` authenticated,
-`git ls-remote` and `git push --dry-run` over a `git@github.com:` remote succeeded),
+`git ls-remote` and a real `git push` over a `git@github.com:` remote succeeded —
+with `-c lfs.locksverify=false`, since the LFS locks API on `lfs.github.com` is not
+on the egress allowlist),
 so such a session may skip the connector and use `git push -u origin <branch>` like
 a host session. Without the mount, delivery goes through the **GitHub connector**
 (`connector_github_app`), whose API host is
