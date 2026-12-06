@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * wdt_keyed_reset [high]: Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then TCSR 0xffffec10 = 0x5a00 and keyed write 0xa53c (pools 0x59a=0xec10, 0x5ac=0xa53c) - SH keyed WDT/RSTCSR write idiom (0x5a/0xa5 upper bytes).
+ * wdt_keyed_reset [high]: Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot stores the low word of long pool 0x5ac (0xa53c) as a word write (mov.w r0,@r4) to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR.
  */
 /* ROM address: 0x00000572; body bytes: 20; decompiled */
 

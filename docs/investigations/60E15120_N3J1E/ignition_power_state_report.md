@@ -85,7 +85,7 @@ and reacts to it at three levels: boot entry, running supervision, and shutdown.
 # --- boot (vector 0/2 -> 0x8b8 ref_Manual_Reset) ---
 boot_init_wait_nmi_high()          # 0x8cc: WDT/MSTCR keyed writes, ICR_W = 0,
                                    # 0x8ea: wait while (ICR_W 0xffffed18 & 0x8000) == 0
-wdt_keyed_reset()                  # 0x572: RSTCSR = 0x5a1f, TCSR = 0x5a00 then 0xa53c
+wdt_keyed_reset()                  # 0x572: RSTCSR = 0x5a1f, TCNT = 0 via keyed 0x5a00, then TCSR = 0xa53c
 reset_handler_warm_cold_select()   # 0x4e0:
 if param == 0 and (RAM[0xffffdffc] != 0x5aa5a55a and wdt_overflow_reset_check(7) == 0):
     entry = cold_entry_ring_dispatch_loop        # 0x6c8
@@ -356,5 +356,7 @@ E2RAM persistence:
 [`eeprom_content_map_report.md`](eeprom_content_map_report.md); fan after-run:
 [`cooling_fan_control_report.md`](cooling_fan_control_report.md); CAN gating and
 0x212 arbitration: [`dsc_can_arbitration_report.md`](dsc_can_arbitration_report.md);
-UDS: [`uds_mode22_dispatch_report.md`](uds_mode22_dispatch_report.md); hardware
+UDS: [`uds_mode22_dispatch_report.md`](uds_mode22_dispatch_report.md); power management
+(watchdogs, main relay / power latch):
+[`power_management_report.md`](../../subsystem-logic/power_management_report.md); hardware
 terminals: [`mazda-rx-8-pcm-pinout-series-1.md`](../../architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md).

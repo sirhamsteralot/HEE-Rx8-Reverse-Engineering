@@ -15,7 +15,7 @@ void cold_entry_ring_dispatch_loop(void)
   
   DAT_ffffdfb8 = 0;
   do {
-    FUN_00000364();
+    candidate_reset_cause_dispatch();
     sVar2 = FUN_000003e0();
     if (sVar2 != 0) {
       pcVar1 = (char *)FUN_000003b0();

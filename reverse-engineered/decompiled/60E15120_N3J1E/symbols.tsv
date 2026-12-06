@@ -95,7 +95,7 @@ address	name	type	source
 00000334	LAB_00000334	Label	DEFAULT
 00000338	FUN_00000338	Function	DEFAULT
 00000354	LAB_00000354	Label	DEFAULT
-00000364	FUN_00000364	Function	DEFAULT
+00000364	candidate_reset_cause_dispatch	Function	DEFAULT
 0000038a	LAB_0000038a	Label	DEFAULT
 00000392	LAB_00000392	Label	DEFAULT
 000003aa	LAB_000003aa	Label	DEFAULT
@@ -168,7 +168,7 @@ address	name	type	source
 000005fc	LAB_000005fc	Label	DEFAULT
 0000060a	LAB_0000060a	Label	DEFAULT
 00000610	LAB_00000610	Label	DEFAULT
-00000624	FUN_00000624	Function	DEFAULT
+00000624	boot_clean_marker_check	Function	DEFAULT
 00000632	LAB_00000632	Label	DEFAULT
 00000636	FUN_00000636	Function	DEFAULT
 000006b0	LAB_000006b0	Label	DEFAULT
@@ -373,7 +373,7 @@ address	name	type	source
 0000135c	DAT_0000135c	Label	DEFAULT
 00001360	DAT_00001360	Label	DEFAULT
 00001364	ref_resetWatchdog_00001364	Function	USER_DEFINED
-00001378	FUN_00001378	Function	DEFAULT
+00001378	main_application_loop	Function	DEFAULT
 00001388	LAB_00001388	Label	DEFAULT
 000013b6	LAB_000013b6	Label	DEFAULT
 000013c6	LAB_000013c6	Label	DEFAULT
@@ -1593,9 +1593,9 @@ address	name	type	source
 00004c70	FUN_00004c70	Function	DEFAULT
 00004c76	FUN_00004c76	Function	DEFAULT
 00004c7a	FUN_00004c7a	Function	DEFAULT
-00004c80	FUN_00004c80	Function	DEFAULT
+00004c80	shutdown_peripheral_quiesce	Function	DEFAULT
 00004cb6	FUN_00004cb6	Function	DEFAULT
-00004cf0	FUN_00004cf0	Function	DEFAULT
+00004cf0	interrupt_priorities_zero_all	Function	DEFAULT
 00004d24	DAT_00004d24	Label	DEFAULT
 00004d26	DAT_00004d26	Label	DEFAULT
 00004d28	DAT_00004d28	Label	DEFAULT
@@ -1604,8 +1604,8 @@ address	name	type	source
 00004d2e	ref_setRegisters	Function	USER_DEFINED
 00004d9e	LAB_00004d9e	Label	DEFAULT
 00004dea	FUN_00004dea	Function	DEFAULT
-00004dee	FUN_00004dee	Function	DEFAULT
-00004e06	jump_to_FUN_00004dee	Function	DEFAULT
+00004dee	ubc_setup_disable	Function	DEFAULT
+00004e06	jump_to_ubc_setup_disable	Function	DEFAULT
 00004e0a	FUN_00004e0a	Function	DEFAULT
 00004e0e	FUN_00004e0e	Function	DEFAULT
 00004e12	FUN_00004e12	Function	DEFAULT
@@ -1680,7 +1680,7 @@ address	name	type	source
 00005018	PTR_ref_setSR_PARAM_00005018	Label	DEFAULT
 0000501c	PTR_FUN_0000501c	Label	DEFAULT
 00005020	FUN_00005020	Function	DEFAULT
-00005024	ref_writeWatchdog_disable_00005024	Function	USER_DEFINED
+00005024	wdt_disable	Function	USER_DEFINED
 00005032	ref_writeWatchdog_disable_00005032	Function	DEFAULT
 00005036	FUN_00005036	Function	DEFAULT
 0000503a	FUN_0000503a	Function	DEFAULT
@@ -1690,7 +1690,7 @@ address	name	type	source
 0000505e	FUN_0000505e	Function	DEFAULT
 00005062	FUN_00005062	Function	DEFAULT
 000050a6	FUN_000050a6	Function	DEFAULT
-000050aa	FUN_000050aa	Function	DEFAULT
+000050aa	candidate_gpio_port_direction_setup	Function	DEFAULT
 0000514e	DAT_0000514e	Label	DEFAULT
 00005150	DAT_00005150	Label	DEFAULT
 00005152	DAT_00005152	Label	DEFAULT
@@ -1744,7 +1744,7 @@ address	name	type	source
 000051bc	DAT_000051bc	Label	DEFAULT
 000051c0	DAT_000051c0	Label	DEFAULT
 000051c4	DAT_000051c4	Label	DEFAULT
-000051c8	FUN_000051c8	Function	DEFAULT
+000051c8	candidate_gpio_port_control_setup	Function	DEFAULT
 0000522a	FUN_0000522a	Function	DEFAULT
 0000527e	ref_callsFlash_0000527e	Function	USER_DEFINED
 0000528e	ref_callsFlash_0000528e	Function	DEFAULT
@@ -2116,7 +2116,7 @@ address	name	type	source
 00005ddc	FUN_00005ddc	Function	DEFAULT
 00005dec	FUN_00005dec	Function	DEFAULT
 00005dfc	FUN_00005dfc	Function	DEFAULT
-00005e0c	wdt_iti_fatal_trap	Function	DEFAULT
+00005e0c	fatal_trap_vec_0xd6	Function	DEFAULT
 00005e12	FUN_00005e12	Function	DEFAULT
 00005e22	FUN_00005e22	Function	DEFAULT
 00005e32	FUN_00005e32	Function	DEFAULT
@@ -2154,7 +2154,7 @@ address	name	type	source
 00005eb4	DAT_00005eb4	Label	DEFAULT
 00005eb8	PTR_FUN_00005eb8	Label	DEFAULT
 00005ebc	FUN_00005ebc	Function	DEFAULT
-00005ec8	FUN_00005ec8	Function	DEFAULT
+00005ec8	wdt_iti_fatal_trap_vec_0xe0	Function	DEFAULT
 00005ece	FUN_00005ece	Function	DEFAULT
 00005ede	FUN_00005ede	Function	DEFAULT
 00005eee	jump_to_can_rx_isr_handler	Function	DEFAULT
@@ -13036,7 +13036,7 @@ address	name	type	source
 00022f48	DAT_00022f48	Label	DEFAULT
 00022f4c	PTR_DAT_00022f4c	Label	DEFAULT
 00022f50	PTR_rx8_max_float_00022f50	Label	DEFAULT
-00022f54	FUN_00022f54	Function	DEFAULT
+00022f54	candidate_power_latch_init_batch	Function	DEFAULT
 00022f80	jump_to_FUN_000486a0	Function	DEFAULT
 00022f86	dbw_control_batch	Function	DEFAULT
 00023076	FUN_00023076	Function	DEFAULT
@@ -48108,7 +48108,7 @@ ffffdfe4	DAT_ffffdfe4	Label	DEFAULT
 ffffdfe5	DAT_ffffdfe5	Label	DEFAULT
 ffffdfe6	DAT_ffffdfe6	Label	DEFAULT
 ffffdfe7	DAT_ffffdfe7	Label	DEFAULT
-ffffdfec	DAT_ffffdfec	Label	DEFAULT
+ffffdfec	boot_clean_marker_ffffdfec	Label	DEFAULT
 ffffdff0	DAT_ffffdff0	Label	DEFAULT
 ffffdff1	DAT_ffffdff1	Label	DEFAULT
 ffffdff2	DAT_ffffdff2	Label	DEFAULT

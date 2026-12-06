@@ -17,10 +17,10 @@ fidelity), C = P2 residual (static labeling & gap closure), D = P2/P5
 
 **Status.** Groups A and B are complete. Group D is complete apart from register
 item **D18** (fitted MCU variant). Group C is reopened — open items
-32–34, 36–37, 39, 42–61, 64, 91, 92 (the former per-subsystem fold-back
+33–34, 36–37, 39, 42–61, 64, 91, 92 (the former per-subsystem fold-back
 items 62–63 and 65–90 were folded into their source items — fold map in this
 file's git history). Groups E and F remain open as listed below. Pick up
-**C item 32** next.
+**C item 33** next.
 
 **Repository baseline.** `.gitattributes` pins `* text=auto`: a clone that does not
 set `core.autocrlf` keeps a clean tree instead of reporting every text file as
@@ -74,14 +74,6 @@ or orphaned entry fails as stale).
 #### C.1 New subsystem coverage — analyze, report, label
 
 
-- **C item 32 (open)** — **power management / watchdog / main relay.** The PB15
-  external-WDT heartbeat (`0x31c` / `0x11cc`, routing unverified per design doc
-  §5.6) and the WDT ITI vector `0x7ffa8` are noted, but there is no
-  main-relay/power-latch or power-state analysis; ties into the warm/cold reset
-  split and key-off state machine already mapped in
-  [ignition_power_state_report.md](docs/investigations/60E15120_N3J1E/ignition_power_state_report.md)
-  (reset split 0x4e0, magic 0x5aa5a55a @0xffffdffc, key-off state machine
-  0x252c2 → halt 0x9ea2).
 - **C item 33 (open)** — **sensor acquisition / ADC front-end.**
   `ref_getSensorStuff__` `0x60c8` and `ref_readADCResult` `0x6fb0` are named,
   but per-sensor scaling, fault and rationality handling is not consolidated

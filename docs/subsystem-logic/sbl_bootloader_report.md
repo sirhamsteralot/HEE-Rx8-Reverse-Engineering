@@ -480,7 +480,7 @@ Functions (ROM addresses are reference-ROM addresses; index names from
 | `0x00000256` | `FUN_00000256` | RX buffer append at 0xffffdfae |
 | `0x0000031c` | `service_wdt_overflow_and_toggle_pb15` | WDT keyed service + PB15 heartbeat |
 | `0x00000338` | `FUN_00000338` | ring post / RX buffer dispatch |
-| `0x00000364` | `FUN_00000364` | cold-loop RX/ring poll step |
+| `0x00000364` | `sbl_ring_rx_poll` | cold-loop RX/ring poll step (also labeled candidate_reset_cause_dispatch by the power-management pass) |
 | `0x000003b0` | `FUN_000003b0` | ring record pointer (ring at 0xffffd4e0) |
 | `0x000003d4` | `FUN_000003d4` | ring index reset |
 | `0x000003e0` | `FUN_000003e0` | pending ring-record count |
@@ -511,7 +511,7 @@ Functions (ROM addresses are reference-ROM addresses; index names from
 | `0x00001272` | `FUN_00001272` | RX buffer pointer (0xffffdfa2) |
 | `0x000012a2` | `FUN_000012a2` | BOOT-mode GPIO init |
 | `0x00001364` | `ref_resetWatchdog_00001364` | keyed WDT reset |
-| `0x00001378` | `FUN_00001378` | SBL CAN command loop + service dispatch; loop head `0x1388`, tail `0x141a`–`0x1450` runs the inactivity relock (`r12==0` && cnt `>= 0x5f6` → `0x16dc(0)` at `0x1428`) / inter-frame abort (`r12!=0` && cnt `>= 0x2e` → `0x11c4` + `r12=0` at `0x1448`) |
+| `0x00001378` | `sbl_can_command_loop` | SBL CAN command loop (also labeled main_application_loop by the power-management pass) + service dispatch; loop head `0x1388`, tail `0x141a`–`0x1450` runs the inactivity relock (`r12==0` && cnt `>= 0x5f6` → `0x16dc(0)` at `0x1428`) / inter-frame abort (`r12!=0` && cnt `>= 0x2e` → `0x11c4` + `r12=0` at `0x1448`) |
 | `0x0000154c` | `FUN_0000154c` | ISO-TP first frame |
 | `0x000015a6` | `FUN_000015a6` | ISO-TP consecutive frame |
 | `0x00001624` | `FUN_00001624` | ISO-TP single frame |

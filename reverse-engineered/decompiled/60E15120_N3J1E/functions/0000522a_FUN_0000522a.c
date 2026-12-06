@@ -20,7 +20,7 @@ void FUN_0000522a(void)
   PJIOR_W = 0x80;
   PKIOR_W = 0x9fff;
   PLIOR_W = 0x720;
-  FUN_000051c8();
+  candidate_gpio_port_control_setup();
   return;
 }
 

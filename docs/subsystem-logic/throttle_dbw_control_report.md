@@ -627,7 +627,7 @@ u16 diag22_pid1410_injector_pulse_time(void) {        // 0x56f6c
 
 | 0x0000b23c | `ch7d_pwm_off_init` | 0 % duty, 1-count period |
 
-| 0x000051c8 | `FUN_000051c8` (init) | `PBCRL_W`=0x4000 at `0x51de`, `PBCRH_W`=0x1450, `PBIOR_W`=0xf484 |
+| 0x000051c8 | `gpio_port_control_setup` (init) | `PBCRL_W`=0x4000 at `0x51de`, `PBCRH_W`=0x1450, `PBIOR_W`=0xf484 |
 
 | 0x0003a0ec | `relay_output_pair_pd7_pe0` | PD7 = (cfb6==1), PE0 = (cfb7==0) |
 

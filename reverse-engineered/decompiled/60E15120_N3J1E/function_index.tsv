@@ -13,7 +13,7 @@ address	name	body_bytes	status	file
 00000256	FUN_00000256	110	decompiled	functions/00000256_FUN_00000256.c
 0000031c	service_wdt_overflow_and_toggle_pb15	28	decompiled	functions/0000031c_FUN_0000031c.c
 00000338	FUN_00000338	44	decompiled	functions/00000338_FUN_00000338.c
-00000364	FUN_00000364	76	decompiled	functions/00000364_FUN_00000364.c
+00000364	candidate_reset_cause_dispatch	76	decompiled	functions/00000364_FUN_00000364.c
 000003b0	FUN_000003b0	36	decompiled	functions/000003b0_FUN_000003b0.c
 000003d4	FUN_000003d4	12	decompiled	functions/000003d4_FUN_000003d4.c
 000003e0	FUN_000003e0	24	decompiled	functions/000003e0_FUN_000003e0.c
@@ -23,7 +23,7 @@ address	name	body_bytes	status	file
 000004e0	reset_handler_warm_cold_select	146	decompiled_with_warnings	functions/000004e0_ref_resetHandler_.c
 00000572	wdt_keyed_reset	20	decompiled	functions/00000572_ref_resetWatchdog_.c
 000005b0	wdt_overflow_reset_check	116	decompiled	functions/000005b0_ref_checkWatchdogTimer_OVRCOUNT.c
-00000624	FUN_00000624	18	decompiled	functions/00000624_FUN_00000624.c
+00000624	boot_clean_marker_check	18	decompiled	functions/00000624_FUN_00000624.c
 00000636	FUN_00000636	128	decompiled	functions/00000636_FUN_00000636.c
 000006c8	cold_entry_ring_dispatch_loop	206	decompiled	functions/000006c8_FUN_000006c8.c
 000007c0	FUN_000007c0	70	decompiled	functions/000007c0_FUN_000007c0.c
@@ -52,7 +52,7 @@ address	name	body_bytes	status	file
 00001272	FUN_00001272	6	decompiled	functions/00001272_FUN_00001272.c
 000012a2	FUN_000012a2	166	decompiled	functions/000012a2_FUN_000012a2.c
 00001364	ref_resetWatchdog_00001364	20	decompiled	functions/00001364_ref_resetWatchdog_.c
-00001378	FUN_00001378	422	decompiled	functions/00001378_FUN_00001378.c
+00001378	main_application_loop	422	decompiled	functions/00001378_FUN_00001378.c
 0000154c	FUN_0000154c	90	decompiled_with_warnings	functions/0000154c_FUN_0000154c.c
 000015a6	FUN_000015a6	98	decompiled_with_warnings	functions/000015a6_FUN_000015a6.c
 00001624	FUN_00001624	48	decompiled	functions/00001624_FUN_00001624.c
@@ -178,13 +178,13 @@ address	name	body_bytes	status	file
 00004c70	FUN_00004c70	6	decompiled	functions/00004c70_FUN_00004c70.c
 00004c76	FUN_00004c76	4	decompiled	functions/00004c76_FUN_00004c76.c
 00004c7a	FUN_00004c7a	4	decompiled	functions/00004c7a_FUN_00004c7a.c
-00004c80	FUN_00004c80	54	decompiled	functions/00004c80_FUN_00004c80.c
+00004c80	shutdown_peripheral_quiesce	54	decompiled	functions/00004c80_FUN_00004c80.c
 00004cb6	FUN_00004cb6	58	decompiled	functions/00004cb6_FUN_00004cb6.c
-00004cf0	FUN_00004cf0	52	decompiled	functions/00004cf0_FUN_00004cf0.c
+00004cf0	interrupt_priorities_zero_all	52	decompiled	functions/00004cf0_FUN_00004cf0.c
 00004d2e	ref_setRegisters	188	decompiled	functions/00004d2e_ref_setRegisters.c
 00004dea	FUN_00004dea	4	decompiled	functions/00004dea_FUN_00004dea.c
-00004dee	FUN_00004dee	24	decompiled	functions/00004dee_FUN_00004dee.c
-00004e06	jump_to_FUN_00004dee	4	decompiled	functions/00004e06_thunk_FUN_00004dee.c
+00004dee	ubc_setup_disable	24	decompiled	functions/00004dee_FUN_00004dee.c
+00004e06	jump_to_ubc_setup_disable	4	decompiled	functions/00004e06_thunk_FUN_00004dee.c
 00004e0a	FUN_00004e0a	4	decompiled	functions/00004e0a_FUN_00004e0a.c
 00004e0e	FUN_00004e0e	4	decompiled	functions/00004e0e_FUN_00004e0e.c
 00004e12	FUN_00004e12	4	decompiled	functions/00004e12_FUN_00004e12.c
@@ -192,7 +192,7 @@ address	name	body_bytes	status	file
 00004f00	FUN_00004f00	214	decompiled	functions/00004f00_FUN_00004f00.c
 00004fd6	FUN_00004fd6	4	decompiled	functions/00004fd6_FUN_00004fd6.c
 00005020	FUN_00005020	4	decompiled	functions/00005020_FUN_00005020.c
-00005024	ref_writeWatchdog_disable_00005024	14	decompiled	functions/00005024_ref_writeWatchdog_disable_.c
+00005024	wdt_disable	14	decompiled	functions/00005024_ref_writeWatchdog_disable_.c
 00005032	ref_writeWatchdog_disable_00005032	4	decompiled	functions/00005032_ref_writeWatchdog_disable_.c
 00005036	FUN_00005036	4	decompiled	functions/00005036_FUN_00005036.c
 0000503a	FUN_0000503a	4	decompiled	functions/0000503a_FUN_0000503a.c
@@ -202,8 +202,8 @@ address	name	body_bytes	status	file
 0000505e	FUN_0000505e	4	decompiled	functions/0000505e_FUN_0000505e.c
 00005062	FUN_00005062	68	decompiled	functions/00005062_FUN_00005062.c
 000050a6	FUN_000050a6	4	decompiled	functions/000050a6_FUN_000050a6.c
-000050aa	FUN_000050aa	164	decompiled	functions/000050aa_FUN_000050aa.c
-000051c8	FUN_000051c8	98	decompiled	functions/000051c8_FUN_000051c8.c
+000050aa	candidate_gpio_port_direction_setup	164	decompiled	functions/000050aa_FUN_000050aa.c
+000051c8	candidate_gpio_port_control_setup	98	decompiled	functions/000051c8_FUN_000051c8.c
 0000522a	FUN_0000522a	84	decompiled	functions/0000522a_FUN_0000522a.c
 0000527e	ref_callsFlash_0000527e	16	decompiled	functions/0000527e_ref_callsFlash__.c
 0000528e	ref_callsFlash_0000528e	4	decompiled	functions/0000528e_ref_callsFlash__.c
@@ -314,7 +314,7 @@ address	name	body_bytes	status	file
 00005ddc	FUN_00005ddc	16	decompiled	functions/00005ddc_FUN_00005ddc.c
 00005dec	FUN_00005dec	16	decompiled	functions/00005dec_FUN_00005dec.c
 00005dfc	FUN_00005dfc	16	decompiled	functions/00005dfc_FUN_00005dfc.c
-00005e0c	wdt_iti_fatal_trap	6	decompiled	functions/00005e0c_FUN_00005e0c.c
+00005e0c	fatal_trap_vec_0xd6	6	decompiled	functions/00005e0c_FUN_00005e0c.c
 00005e12	FUN_00005e12	16	decompiled	functions/00005e12_FUN_00005e12.c
 00005e22	FUN_00005e22	16	decompiled	functions/00005e22_FUN_00005e22.c
 00005e32	FUN_00005e32	16	decompiled	functions/00005e32_FUN_00005e32.c
@@ -324,7 +324,7 @@ address	name	body_bytes	status	file
 00005e68	FUN_00005e68	16	decompiled	functions/00005e68_FUN_00005e68.c
 00005e78	jump_to_can_rx_isr_handler	6	decompiled	functions/00005e78_thunk_FUN_00009c86.c
 00005ebc	FUN_00005ebc	12	decompiled	functions/00005ebc_FUN_00005ebc.c
-00005ec8	FUN_00005ec8	6	decompiled	functions/00005ec8_FUN_00005ec8.c
+00005ec8	wdt_iti_fatal_trap_vec_0xe0	6	decompiled	functions/00005ec8_FUN_00005ec8.c
 00005ece	FUN_00005ece	16	decompiled	functions/00005ece_FUN_00005ece.c
 00005ede	FUN_00005ede	16	decompiled	functions/00005ede_FUN_00005ede.c
 00005eee	jump_to_can_rx_isr_handler	6	decompiled	functions/00005eee_thunk_FUN_00009c86.c
@@ -1129,7 +1129,7 @@ address	name	body_bytes	status	file
 00022d26	throttle_base_position_filter	58	decompiled	functions/00022d26_FUN_00022d26.c
 00022db4	throttle_servo_override	274	decompiled	functions/00022db4_FUN_00022db4.c
 00022f1c	FUN_00022f1c	42	decompiled	functions/00022f1c_FUN_00022f1c.c
-00022f54	FUN_00022f54	44	decompiled	functions/00022f54_FUN_00022f54.c
+00022f54	candidate_power_latch_init_batch	44	decompiled	functions/00022f54_FUN_00022f54.c
 00022f80	jump_to_FUN_000486a0	6	decompiled	functions/00022f80_thunk_FUN_000486a0.c
 00022f86	dbw_control_batch	240	decompiled	functions/00022f86_FUN_00022f86.c
 00023076	FUN_00023076	30	decompiled	functions/00023076_FUN_00023076.c

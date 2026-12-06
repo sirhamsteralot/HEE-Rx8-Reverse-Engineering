@@ -82,7 +82,7 @@ FUNCTIONS = [
     ("000005b0", "wdt_overflow_reset_check", "high",
      "Was ref_checkWatchdogTimer_OVRCOUNT: loops param times - stores 0x624() result into reset cause 0xffffdfa8 (pool 0x6b6=0xdfa8), jsr 0x364 (pool 0x6ba=0x364), remaining 0x3e0 (0x6bc), ring 0x3b0 (0x6be); returns 0 when a record was processed; otherwise counts WDT TCSR 0xffffec10 (pool 0x6b8=0xec10) OVF bit 0x80, servicing via 0x31c (pool 0x6c0). Called from 0x4e0 with r4=7: any overflow => warm reset."),
     ("00000572", "wdt_keyed_reset", "high",
-     "Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then TCSR 0xffffec10 = 0x5a00 and keyed write 0xa53c (pools 0x59a=0xec10, 0x5ac=0xa53c) - SH keyed WDT/RSTCSR write idiom (0x5a/0xa5 upper bytes)."),
+     "Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 to 0xffffec10 = TCNT reload to 0 (key 0x5A, Sh7055h.pdf 13.2.4; pool 0x59a=0xec10), then keyed TCSR write 0xa53c (delay-slot long pool 0x5ac=0xa53c) = TCSR 0x3c: interval mode, TME=1, CKS=100. Corrected per power_management pass: 0x5a00 is the TCNT key, not TCSR."),
     ("0000a850", "external_wdt_heartbeat_pulse", "high",
      "External watchdog heartbeat on PB15: under SR mask 0xe0 (pool 0xa88a=0xe0, jsr 0x2054 pool 0xa894=0x2054) sets PBDR_W 0xfffff738 (pool 0xa88e=0xf738) |= 0x8000 (pool 0xa89c=0x8000), busy-waits 0x96*8 via 0x239c (pools 0xa890=0x96, 0xa8a0=0x239c), then PBDR &= 0x7fff (pool 0xa88c=0x7fff). Called from the 0x9ea2 shutdown wait loop, 0x60c8 and 0xd518."),
     ("0000d518", "shutdown_ram_swap_semaphore_mark", "high",

@@ -109,9 +109,9 @@
    "evidence": "Fatal report/halt core called by 0x5348 with the vector code in r4; calls halt loop 0xa4be (bsr at 0xa300/0xa344/0xa382/0xa3d4)."
   },
   "00005e0c": {
-   "alias": "wdt_iti_fatal_trap",
+   "alias": "fatal_trap_vec_0xd6",
    "confidence": "high",
-   "evidence": "WDT overflow ITI (IVT 0x358 -> trampoline 0x30b8): calls 0x5348(0xd6) - deliberate halt; WDT is serviced by polling (0x31c), OVF is flag-only (E3)."
+   "evidence": "CORRECTED (was wdt_iti_fatal_trap): IVT slot 0x7ffa8 = VBR 0x7fc50 + 0x358 = vec 214 = SCI3 TXI3 per Sh7055h.pdf table 7.3, not WDT ITI; slot -> 0x30b8 -> this body calls 0x5348(0xd6) - deliberate halt. WDT ITI is vec 224 (slot 0x7ffd0 -> 0x3220 -> 0x5ec8 wdt_iti_fatal_trap_vec_0xe0). See power_management_labels.json."
   },
   "000059a4": {
    "alias": "atu_ch8_cmp_isr_ch0",

@@ -61,7 +61,7 @@ so even that one is fully resolved. Nothing here is an unknown call anymore.
 ```c
 // Class A — 4-byte bra thunk (14 rows), e.g. 0x4e06:
 //   word 0xaff2 = bra 0x4dee ; delay slot 0x0009 (nop)
-void thunk_0x4e06(...) { goto FUN_00004dee; }          // target = addr+4+sgn12(disp)*2
+void thunk_0x4e06(...) { goto ubc_setup_disable; }     // target = addr+4+sgn12(disp)*2
 
 // Class B — 6-byte pool-jmp thunk (37 rows), e.g. 0x6360:
 //   word 0xd31e = mov.l @(0x63dc,pc),r3 ; 0x432b = jmp @r3 ; 0x0009 nop
@@ -147,7 +147,7 @@ target without claiming semantics for it.
 - Export artifacts renamed via name integration (see §4).
 - `tests/test_thunk_audit.py` — standalone pytest re-checking all 53 bodies,
   pool/bra targets, the 0x35d36 r14 trace and the TSV/JSON/export consistency.
-- This report + `../reviews/thunk_audit/README.md`.
+- This report + [`../reviews/thunk_audit/README.md`](../reviews/thunk_audit/README.md).
 
 ## 7. Validation
 
@@ -163,10 +163,10 @@ target without claiming semantics for it.
   called with r14 = 0x00037ea4 exactly as caller 0x35a8c sets it is traced
   0x35d36 → 0x37ea4 and writes the shadow data+complement cells
   0xffffc28e/0xffffc38e (proves the jsr_reg trampoline dynamically). See
-  `../reviews/thunk_audit/README.md` for the recorded output.
+  [`../reviews/thunk_audit/README.md`](../reviews/thunk_audit/README.md) for the recorded output.
 - Pipeline validators `validate_export.py`, `validate_reports.py`,
   `verify_claims.py` run from the repo root — clean (recorded in
-  `../reviews/thunk_audit/README.md`).
+  [`../reviews/thunk_audit/README.md`](../reviews/thunk_audit/README.md)).
 - Binary-level rule: every label above cites ROM words/pools re-read this pass,
   not decompiled C alone.
 
@@ -176,7 +176,7 @@ target without claiming semantics for it.
 
 | ROM address | New label | Class | Proven target |
 |---|---|---|---|
-| 0x00004e06 | `jump_to_FUN_00004dee` | bra | 0x00004dee (`FUN_00004dee`) |
+| 0x00004e06 | `jump_to_ubc_setup_disable` | bra | 0x00004dee (`ubc_setup_disable`) |
 | 0x00005e78 | `jump_to_can_rx_isr_handler` | pool_jmp | 0x00009c86 (`can_rx_isr_handler`) |
 | 0x00005eee | `jump_to_can_rx_isr_handler` | pool_jmp | 0x00009c86 (`can_rx_isr_handler`) |
 | 0x00006360 | `jump_to_FUN_00011492` | pool_jmp | 0x00011492 (`FUN_00011492`) |

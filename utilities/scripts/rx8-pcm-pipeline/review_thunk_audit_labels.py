@@ -225,8 +225,8 @@ def main():
                 old['_raw'] = None
                 replaced += 1
                 continue
-            if old['alias'].startswith('jump_to_FUN_') or old['alias'].startswith('jump_to_candidate_'):
-                # stale thunk auto-name: the target was relabeled by a later pass -
+            if old['alias'].startswith('jump_to_'):
+                # stale thunk name: the target was relabeled by a later pass -
                 # re-derive the thunk name from the target's current label
                 old['alias'] = rec['alias']
                 old['confidence'] = rec['confidence']

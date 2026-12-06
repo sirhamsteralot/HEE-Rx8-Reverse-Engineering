@@ -7,8 +7,9 @@ both directions.
 
   * TSV -> JSON: every accepted_ram_aliases.tsv / accepted_function_aliases.tsv
     / accepted_lookup_aliases.tsv row appears in at least one labels JSON
-    (ram_aliases / function_aliases / lookup_aliases dicts, or a `functions`
-    list with an address field) with the same alias.
+    (ram_aliases / function_aliases / corrected_function_aliases /
+    lookup_aliases dicts, or a `functions` list with an address field) with the
+    same alias.
   * JSON -> TSV: every labels-JSON alias entry has a TSV row for the same
     address with the same alias (this is verify_claims.py check 4 as a test).
   * Evidence: every TSV row and every JSON alias entry carries a non-empty
@@ -79,10 +80,11 @@ def json_index():
             if isinstance(entry, dict):
                 idx["ram"].setdefault(addr.lower(), set()).add(
                     (entry.get("alias"), bool((entry.get("evidence") or "").strip())))
-        for addr, entry in data.get("function_aliases", {}).items():
-            if isinstance(entry, dict):
-                idx["function"].setdefault(addr.lower(), set()).add(
-                    (entry.get("alias"), bool((entry.get("evidence") or "").strip())))
+        for key in ("function_aliases", "corrected_function_aliases"):
+            for addr, entry in data.get(key, {}).items():
+                if isinstance(entry, dict):
+                    idx["function"].setdefault(addr.lower(), set()).add(
+                        (entry.get("alias"), bool((entry.get("evidence") or "").strip())))
         for entry in data.get("functions", []):
             if isinstance(entry, dict) and entry.get("address"):
                 idx["function"].setdefault(entry["address"].lower(), set()).add(

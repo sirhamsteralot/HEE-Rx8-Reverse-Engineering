@@ -92,8 +92,8 @@ hand-rolled dispatcher:
 - **Watchdog**: internal WDT is serviced by **polling**, not an ISR —
   `service_wdt_overflow_and_toggle_pb15` **0x31c** (keyed 0xa53c write to TCSR
   0xffffec10, PB15 heartbeat on 0xfffff738 bit15) called from 0x11a / 0x5b0 /
-  0x6c8 (boot + task paths). The WDT overflow interrupt itself (IVT 0x358) is a
-  **fatal trap**: 0x5e0c → `fatal_interrupt_trap`(0xd6) which raises the mask, reports
+  0x6c8 (boot + task paths). The WDT overflow interrupt itself (IVT 0x380, vec 224,
+  slot 0x7ffd0) is a **fatal trap**: 0x3220 → 0x5ec8 → `fatal_interrupt_trap`(0xe0) which raises the mask, reports
   via 0xa330 and spins forever — as do most unused ATU-II sub-vectors.
 - **Software timers**: there is no central timer-decrement ISR; timers are
   **per-task counters advanced each time the owning task runs** (the task period
@@ -210,7 +210,7 @@ CMI10B (IVT 0x2c8) -> 0x5b3c: TSR10 = 0xb
 arm: task[8] 0x648e -> 0x759e -> 0x7778: TSR10 = 0xb; 0x7b58(); TIER10 |= 4 (CMFB); ch10 via TSTR3 bit0
 CAN RX (IVT 0x378) -> 0x5e78 -> 0x9c86 -> 0x9630(1, 12, &0xffff7394) -> target -1 -> 0x11d88 inline:
     mailbox 14 (0x7e0) -> UDS RX buffer 0xffffddc8, clear RXPR
-WDT: polled: 0x31c (keyed 0xa53c -> TCSR 0xffffec10, PB15 toggle); ITI (IVT 0x358) = fatal trap 0x5e0c -> 0x5348(0xd6)
+WDT: polled: 0x31c (keyed 0xa53c -> TCSR 0xffffec10, PB15 toggle); ITI (IVT 0x380, vec 224, slot 0x7ffd0) = fatal trap 0x3220 -> 0x5ec8 -> 0x5348(0xe0)
 ```
 
 ## 3. Key tables / structures
@@ -286,7 +286,8 @@ unexpected interrupt is a deliberate halt. The **20 with real handlers**:
 | 0x37c | 223 | 0x5ebc | HCAN0 IRR bit0 → 0x9c9c (CAN status/error path) |
 | 0x39c | 231 | 0x5ef4 → 0x9c9c | second HCAN flag entry: sets 0xffffe612 bit0 → 0x9c9c → 0xa19e → post 0x9630(1,11) → inline 0x11ea8 (UDS-session dispatch 0x680de on DAT_ffffdde1) — dynamically verified: harness call returns |
 | 0x398 | 230 | 0x5eee → 0x9c86 | second CAN-related entry |
-| 0x358 | 214 | 0x5e0c → 0x5348(0xd6) | WDT overflow = **fatal trap** (Sh7055h.pdf table 7.3; E3) — counted among the 99 |
+| 0x380 | 224 | 0x3220 → 0x5ec8 → 0x5348(0xe0) | WDT ITI = **fatal trap** (Sh7055h.pdf table 7.3; E3) — counted among the 99 |
+| 0x358 | 214 | 0x30b8 → 0x5e0c → 0x5348(0xd6) | SCI3 TXI3 = fatal trap (Sh7055h.pdf table 7.3) — counted among the 99 |
 | 0x0–0xfc | 0–63 | stubs 0x53a0–0x53c2 | reserved vectors: load a code into r4, bra 0x5348 → fatal trap |
 
 So the *live* timing loops are: **CMI10B per crank sector** (OS tick),
@@ -314,7 +315,7 @@ backup `backups/pre_os_scheduling_labels.zip`):
   `msg_queue_task_slot2`, 0x96fe `msg_queue_task_slot3`, 0x64e8 `slow_task_entry`,
   0x11534 `slow_background_task`, 0x11c98 `crank_tick_message_handler`, 0x5348
   `fatal_interrupt_trap`, 0xa330 `fatal_trap_report_halt`, 0x5e0c
-  `wdt_iti_fatal_trap`, 0x59a4/0x59b2/0x59c0/0x59ce/0x59dc/0x59ea
+  `fatal_trap_vec_0xd6`, 0x59a4/0x59b2/0x59c0/0x59ce/0x59dc/0x59ea
   `atu_ch8_cmp_isr_ch0/3/1/4/2/5`, 0x5a4c `knock_adc_trigger_isr`, 0x5ce2/0x5cfe/0x5d0a
   `adc_eoc_isr_bank0/1/2`, and 0x9630 `ref_osTaskScheduler` →
   `os_schedule_task_event` (upgrade of the inherited ref_ name on new dynamic
@@ -388,7 +389,7 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 
 ## 8. Files
 
-- This report: `docs/investigations/60E15120_N3J1E/os_scheduling_deep_dive_report.md`
+- This report: [`os_scheduling_deep_dive_report.md`](os_scheduling_deep_dive_report.md)
 - Cross-link added to [`os_scheduler_can_ivt_report.md`](os_scheduler_can_ivt_report.md) (Related reports line + §12 addendum).
 - Labeling pass artifacts (§6): `data/labels/60E15120_N3J1E/os_scheduling_labels.json`;
   appended rows in `labeling/source_review/accepted_{function,ram,lookup}_aliases.tsv`;
@@ -477,7 +478,7 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 | 0x005b2e | `FUN_00005b2e` |
 | 0x005b3c | `cmi10b_tick_isr` (CMI10B handler) |
 | 0x005b56 | `FUN_00005b56` |
-| 0x005e0c | `wdt_iti_fatal_trap` (WDT ITI trap) |
+| 0x005e0c | `fatal_trap_vec_0xd6` (vec 214 = SCI3 TXI3 trap; WDT ITI is vec 224 at 0x5ec8) |
 | 0x005e78 | `jump_to_can_rx_isr_handler` (CAN RX thunk -> 0x9c86 `can_rx_isr_handler`) |
 | 0x005f1c | `os_post_message` (post) |
 | 0x006010 | `os_queue_dequeue_record` |
@@ -590,7 +591,7 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 | 0x00d87c | scheduler group pointer table → 0xd9cc, 0xd944, 0x67d00 (8 B records {target, nargs, handler}) |
 | 0x00d9cc / 0x00d944 / 0x00d9f4… | group 0 / group 1 / group 2 descriptor records |
 | 0x00a0de–0x00a22c | post wrappers (0x9630 with fixed group/idx) |
-| 0x07fc50 | IVT at VBR (236 slots; used: 0x2c8 CMI10B, 0x378 CAN RX, 0x358 WDT ITI, …) |
+| 0x07fc50 | IVT at VBR (236 slots; used: 0x2c8 CMI10B, 0x378 CAN RX, 0x380 WDT ITI, 0x358 SCI3 TXI3, …) |
 
 #### Registers
 

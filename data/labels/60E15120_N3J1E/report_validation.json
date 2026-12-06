@@ -397,6 +397,18 @@
       "rom_refs": 125,
       "rom_claims": 0
     },
+    "subsystem-logic/power_management_report.md": {
+      "map_rows": 58,
+      "fn_checked": 35,
+      "ram_checked": 6,
+      "data_rows": 7,
+      "io_rows": 10,
+      "grouped_rows": 1,
+      "unnamed_rows": 0,
+      "declared_unbacked": 0,
+      "rom_refs": 58,
+      "rom_claims": 0
+    },
     "subsystem-logic/sbl_bootloader_report.md": {
       "map_rows": 119,
       "fn_checked": 87,

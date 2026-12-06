@@ -11,7 +11,7 @@ undefined4 FUN_00000450(undefined1 *param_1)
   uint uVar3;
   
   puVar2 = &DAT_ffffdfe4;
-  if (DAT_ffffdfec != 'U') {
+  if (boot_clean_marker_ffffdfec != 'U') {
     return 0xffffffff;
   }
   uVar3 = 0;
@@ -22,7 +22,7 @@ undefined4 FUN_00000450(undefined1 *param_1)
     *param_1 = uVar1;
     param_1 = param_1 + 1;
   } while (uVar3 < 8);
-  DAT_ffffdfec = 0xaa;
+  boot_clean_marker_ffffdfec = 0xaa;
   return 1;
 }
 
