@@ -14,7 +14,8 @@ and the label record
   routines use: 0xf816/0xf800 (bank 0), 0xf836 (bank 1 top), 0xf840/0xf848/0xf84e
   (bank 2).
 - **Blocking sweep 0x6884.** `mov #0x33,r7` at 0x6890 (0xe733) is reused for bank 1
-  — the bank-1 start block contains `mov.b r7,@r2` (0x2570 at 0x68a8) and no second
+  — the bank-1 start block contains `mov.b r7,@r5` (0x2570 at 0x68a8, r5 = ADCSR1
+  0xfffff838 from pool 0x6a00) and no second
   literal; bank 2 loads `mov #0x2b,r7` (0xe22b) at 0x68be. ADST is cleared with
   `and #0xdf` and set again with `or #0x20`; the ADF poll mask is the pool word
   0x6a06 = 0x0080; the destination base is the long pool 0x6a1c = 0xffff9ee4; the
@@ -57,7 +58,8 @@ and the label record
 - **Scaling and window constants.** Every literal re-read from the raw ROM: MAF
   0x7490 = 0x38a00000 and bounds 0x6c102 = 0xfae1 / 0x6c104 = 0x0ac0; pedal
   0x9610 = 0x38a00000, gain 0x6eeb8 = 6.341, APP2 offset 0x6eec4 = 3.488 V, bounds
-  0xf5c3 / 0x11ec, hold limit byte 0x6c144 = 3; temperature scales 0x18f20 / 0x1bf04
+  0xf5c3 / 0x11ec, out-of-band-counter gate byte 0x6c144 = 3; temperature scales
+  0x18f20 / 0x1bf04
   = 0x38a00000 with bounds 0xfcff / 0x9ff (coolant) and 0xf6c8 / 0x51e (intake air);
   battery 0x738c = 65536.0 and 0x6c14c = 20.0; plate 25.0 / 31.25 / 0.0 / -31.25 at
   0x6f3e4–0x6f3f0; tank pressure 0x4e894 = 5/1024; knock reference window 0x6c17c =
@@ -81,8 +83,29 @@ and the label record
   and trampolines, EOC bodies, state-machine and copy pools, group-start immediates,
   trigger-literal uniqueness, scaling and window constants, callgraph edges,
   labels-JSON ↔ TSV coverage, export integration and generator idempotency.
+- **Harvest group start.** `adc_bank0_result_harvest` 0x6b94 is a fall-through chain
+  (`cmp/eq 0xc` at 0x6bac → 0x6bc8, `8` at 0x6bb2 → 0x6be0, `4` at 0x6bb8 → 0x6bf8,
+  `1` at 0x6bbe → 0x6c0a) that runs from the top of the group down; each block
+  stores `mov.w` copies at descending displacements and the last store is the pool
+  word 0x6c28 = 0xf800 = ADDR0H (`mov.w r3,@r4`, r4 = 0xffff9ee4). The bank-1 harvest
+  ends at 0x6cd6 with pool 0x6d60 = 0xf820 = ADDR12H (+0x18 = 0xffff9efc), the
+  bank-2 one at 0x6d48 with pool 0x6d6c = 0xf840 = ADDR24H (`add 0x30,r4`). Every
+  group therefore starts at the bank's channel 0; the code selects a channel count,
+  not an offset. Emulator: each of the 12 (entry, code) cases refreshes exactly the
+  low channels of its bank and leaves the rest at their previous value.
+- **Pedal cell granularity and counter.** 0x94f0 copies both raws into the word cells
+  0xffffa112/0xffffa114 at entry (`mov.w r0,@r4` at 0x94f6/0x94fa, r4 = pool 0x9608 =
+  0xffffa112), recomputes the flag bytes through pool 0x960c = 0xffffa110
+  (`mov.b r2,@(r0,r3)` at 0x95c4, `mov.b r12,@r9` at 0x95de, `mov.b r6,@r10` at
+  0x95e0) and keeps the byte counters at 0xffffa116/0xffffa117 (pool 0x9614) with the
+  gate byte 0x6c144 = 3 (pool 0x9620). The counter-gated store is the word write
+  `mov.w r3,@(r0,r13)` at 0x957c (r13 = 0xffffa112, r0 = 2*k), the in-band one at
+  0x9588, and the volts are read back from 0xffffa112 + 2*k at 0x9590. Emulator: the
+  word cells carry the current raw on every call, the counters step 1/2/3 and reset
+  in band, and saturate at 0xff.
 - **Dynamic tests.** [`tests/test_sensor_acquisition_dynamic.py`](../../../../../tests/test_sensor_acquisition_dynamic.py)
-  (13 tests) — log [`dynamic_validation_log.txt`](dynamic_validation_log.txt).
+  (26 tests, one skipped: bank 2 has no 12-channel group) — log
+  [`dynamic_validation_log.txt`](dynamic_validation_log.txt).
 
 ## Unresolved
 

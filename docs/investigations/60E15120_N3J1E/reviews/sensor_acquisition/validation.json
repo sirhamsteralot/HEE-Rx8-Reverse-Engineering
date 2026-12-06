@@ -29,12 +29,12 @@
   },
   "dynamic_tests": {
     "file": "tests/test_sensor_acquisition_dynamic.py",
-    "passed": 13,
-    "total": 13,
+    "passed": 25,
+    "total": 26,
     "covers": [
       "0x6884 latches all 32 scripted channels into 0xffff9ee4 + 2n",
       "0x6884 seeds 0xffff9f27 = 0, 0xffff9f28 = 0xff and clears the three group-stuck flags, leaving the group codes alone",
-      "0x6b94 / 0x6c4c / 0x6cdc copy the bank-0, bank-1 and bank-2 groups",
+      "0x6b94 / 0x6c4c / 0x6cdc copy the bank-0, bank-1 and bank-2 groups for every group code (0x0C / 8 / 4 / 1), each group starting at the bank's first channel (AN0 / AN12 / AN24) and leaving the other cells untouched",
       "0x6d7c / 0x6de2 / 0x6ec4 write the ADCSR bytes per group code, including the 0x40 ISR-mode variant",
       "0x6a4c pass pattern 12/12/8, 12/8 and 4/4 plus the ISR-mode switch on the fourth 12-channel pass",
       "0x6f16 writes the trigger-mode ADCSR bytes, both ADCR bit 7 and both trigger-request bytes, and sets 0xffff9f27",
@@ -43,6 +43,7 @@
       "0x73a0 / 0x7298 temperature scaling and the coolant / intake-air bound codes",
       "0x7438 MAF status codes at the bound words",
       "0x94f0 pedal volts and range flags at the bound words",
+      "0x94f0 word cells 0xffffa112/0xffffa114 carry the current AN4/AN5 raw, 0xffffa116 + ch counts consecutive out-of-band samples (saturating at 0xff, cleared in band) and the flag byte is recomputed per sample",
       "0x3c55e 0.2 V / 4.8 V window flags",
       "0x6a28 group-stuck check"
     ]

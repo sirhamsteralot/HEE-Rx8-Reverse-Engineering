@@ -67,3 +67,34 @@ The pedal-to-demand transform, plate limp substitution and learned-zero handling
 conversion and the tank-pressure leak model live in their own reports. The front end
 in this report ends where a scaled value or a fault flag leaves the acquisition
 chain.
+
+## F. Re-check of the harvest group start and the pedal cells
+
+Two statements were re-derived from the raw ROM bytes after the first review pass,
+because both had been inferred from a structural reading rather than from the
+store destinations.
+
+1. **Group start.** A first reading took the group code as an offset into the bank
+   (`0x0C` -> channel 0, `8` -> 4, `4` -> 8, `1` -> 11). The fall-through chain in
+   0x6b94 disproves it: `cmp/eq 0xc` (0x6bac) branches to 0x6bc8, which copies
+   from the top of the group downwards and falls into the `8` block at 0x6be0,
+   then `4` at 0x6bf8 and `1` at 0x6c0a; the final store `mov.w r3,@r4` (0x6c0e)
+   takes its source from pool 0x6c28 = 0xf800 = ADDR0H and writes offset 0 of
+   0xffff9ee4 = AN0. Bank 1 ends at pool 0x6d60 = 0xf820 = ADDR12H (0xffff9efc),
+   bank 2 at pool 0x6d6c = 0xf840 = ADDR24H (`add 0x30,r4` at 0x6d42). The code is
+   a channel count and every group starts at the bank's channel 0.
+2. **Pedal cells.** The report had described 0xffffa110/0xffffa111 as the
+   debounced raws and the counters as gating them. The store granularity settles
+   it: the raws live in the 16-bit words 0xffffa112/0xffffa114 (entry copies at
+   0x94f6/0x94fa from pool 0x9604 = 0xffff9ee4, `mov.w`), the flag is a byte per
+   channel at 0xffffa110 + ch (pool 0x960c), the counters are bytes at
+   0xffffa116 + ch (pool 0x9614), and the counter-gated store `mov.w r3,@(r0,r13)`
+   (0x957c, r13 = pool 0x9608 = 0xffffa112) writes to the same word it reads back
+   for the volts at 0x9590.
+
+   Because the entry copy writes the current raw unconditionally, the gated store
+   cannot hold a value back: the word cell always carries the sample as measured,
+   and the counter (saturating at 0xff, cleared by an in-band sample) is the piece
+   of state that persists across calls. The report's earlier "holds its raw value
+   for three samples" wording was wrong on that point and was corrected, and the
+   emulator case `test_pedal_out_of_band_counter_and_cells` now pins it.

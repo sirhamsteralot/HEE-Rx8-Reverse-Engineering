@@ -52,11 +52,11 @@ are first converted to volts and then linearised through a calibration table.
 
 Every analogue input is also checked against an upper and a lower window, and
 each window has a fault code: `0` in band, `1` above the upper bound, `2` below
-the lower bound. The front end itself substitutes nothing — an out-of-range
-input keeps its last in-band value for a few samples (the pedal path holds its
-raw value for three samples), then passes through unchanged with its flag set,
-and the subsystem that owns the sensor decides what to do (limp value, default
-substitution, diagnostic trouble code).
+the lower bound. The front end itself substitutes nothing: an out-of-range
+sample reaches its owning subsystem unchanged, carrying the flag and, on the
+pedal path, a per-channel counter of consecutive out-of-range samples, and that
+subsystem decides what to do (limp value, default substitution, diagnostic
+trouble code).
 
 ## 2. How it works, step by step
 
@@ -136,21 +136,22 @@ they refresh.
 | AN3 | 0xfffff806 | 0xffff9eea | `maf_adc_raw_ffff9eea` | MAF |
 | AN4 / AN5 | 0xfffff808 / 0xfffff80a | 0xffff9eec / 0xffff9eee | `adc_an4_pedal_raw_ffff9eec` / `adc_an5_pedal_raw_ffff9eee` | accelerator pedal APP1/APP2 |
 | AN6 | 0xfffff80c | 0xffff9ef0 | `adc6_raw_apv_position_ffff9ef0` | intake-valve position feedback |
-| AN7 | 0xfffff80e | 0xffff9ef2 | — | rear O2 (converted by 0xd1e0) |
 | AN9 | 0xfffff812 | 0xffff9ef6 | `adc_an9_raw_ffff9ef6` | tank-pressure sensor |
 | AN10 | 0xfffff814 | 0xffff9ef8 | `knock_sensor_adc_raw_ffff9ef8` | knock sensor |
 | AN14 | 0xfffff824 | 0xffff9f00 | `adc_an14_battery_raw_ffff9f00` | battery voltage |
 | AN18 / AN19 | 0xfffff82c / 0xfffff82e | 0xffff9f08 / 0xffff9f0a | `adc_an18_plate_tp1_raw_ffff9f08` / `adc_an19_plate_tp2_raw_ffff9f0a` | throttle plate TP1/TP2 |
 | AN21 | 0xfffff832 | 0xffff9f0e | `adc_an21_knock_reference_raw_ffff9f0e` | knock-sensor reference level |
 | AN23 / AN11 | 0xfffff836 / 0xfffff816 | 0xffff9f12 / 0xffff9efa | — | correlation pair (§2.9) |
-| AN25 | 0xfffff842 | 0xffff9f16 | — | PCM board temperature (0x3ebbc → `0xffffc6ac`, UDS PID 0x1782; §4.6) |
 | AN28 / AN29 | 0xfffff848 / 0xfffff84a | 0xffff9f1c / 0xffff9f1e | `adc_an28_ect_raw_ffff9f1c` / `adc_an29_iat_raw_ffff9f1e` | coolant / intake-air temperature |
 | AN0–AN2, AN8, AN12, AN13, AN15–AN17, AN20, AN22, AN24, AN26, AN27, AN30, AN31 | per addressing rule | 0xffff9ee4 … 0xffff9f22 | — | no consumer traced (§4.6) |
 
 The staged scan writes only the channels of the group it just refreshed; a
 group code `N` means "the `N` lowest channels of the bank" (`0xC` = 12,
 `8` = 8, `4` = 4, `1` = 1), so cells of unrefreshed channels keep their previous
-value. The full sweep refreshes all 32.
+value. The full sweep refreshes all 32. Two further channels are latched into
+this array but consumed by other subsystems — AN7 `0xffff9ef2` (rear O2) and
+AN25 `0xffff9f16` (PCM board temperature) — so they are listed in §4.6, not
+here.
 
 ### 2.4 Acquisition path A — the blocking full sweep
 
@@ -275,16 +276,14 @@ or multiplied by the input's divider/amplifier factor:
 | Battery voltage | AN14 `0xffff9f00` | blend → `raw / 65536 × 20.0` | `0xffff9f68` volts | 0x738c = 65536.0, 0x6c14c = 20.0, blend `0xffff9f6c` |
 | Intake-valve position | AN6 `0xffff9ef0` | `raw × 5/65536` | `0xffffcab0` volts | 0x43a86 (`apv_position_voltage_scale`) |
 | Tank pressure | AN9 `0xffff9ef6` | `raw >> 6 × 5/1024` (same value as `× 5/65536` on the 10-bit code) | `0xffffcfa0` volts, `0xffffcfa4` counts | 0x4e802, 0x4e894 = `0x3ba00000` |
-| Rear O2 | AN7 `0xffff9ef2` | `raw × 5/65536` | `0xffffa3e4` volts | 0xd1e0 |
-| Knock (signal) | AN10 `0xffff9ef8` | sampled/filtered by the knock loop | `0xffffa37a` raw, `0xffffa374` filtered | 0xc3ce |
-| Knock (reference) | AN21 `0xffff9f0e`, and AN24 by 0x6fb0 | `× 5/65536` for the AN21 window check; raw word for the AN24 reference | `0xffffa326` reference | window 0x6c17c = `0x3ef9`, 0x6c17e = `0xc831` |
+| Knock reference | AN24, read by 0x6fb0 (§2.7) | raw word, no scaling | `0xffffa326` reference | 0x6fb0 |
 | AN23/AN11 pair | `0xffffa1fa`/`0xffffa1fc`, `0xffffa1fe`/`0xffffa200` | difference/200.0, then a ratio against the AN23 sample | `0xffffa1d4` filtered ratio, `0xffffa1d8` raw ratio | 0x6c10c = 200.0, 0x6c138 = 16.25, filter 0x6c108 = 0.25 |
 
 The conversion factors are the calibration side of the subsystem; the curves
 themselves (MAF scaling 0x69788, CLT sensor scaling 0x6977c, IAT sensor scaling
 0x69824) are labelled calibration tables in the editor definitions.
 
-### 2.9 Range checks, hold behaviour and fault codes
+### 2.9 Range checks, fault codes and the pedal out-of-band counter
 
 Each chain compares the raw (or blended) count against a two-word window and
 writes a code: `0` in band, `1` above the upper bound, `2` below the lower bound.
@@ -292,7 +291,7 @@ writes a code: `0` in band, `1` above the upper bound, `2` below the lower bound
 | Path | Window (raw counts) | Flag | Consumer |
 |---|---|---|---|
 | MAF | `0x0ac0` … `0xfae1` (below `0x0ac0` → 2, at/above `0xfae2` → 1) | `0xffff9f7c` | fueling |
-| Pedal APP1/APP2 | `0x11ec` … `0xf5c3` (0.350 V … 4.804 V) | `0xffffa110` / `0xffffa111`, debounced raw in `0xffffa112`/`0xffffa114`, counters `0xffffa116`/`0xffffa117` with limit 3 (pool 0x6c144) | throttle/DBW (P2258/P2259/P2260/P2270) |
+| Pedal APP1/APP2 | `0x11ec` … `0xf5c3` (0.350 V … 4.804 V) | flag bytes `0xffffa110` / `0xffffa111`, word cells `0xffffa112` / `0xffffa114`, counters `0xffffa116` / `0xffffa117` (saturate at `0xff`, re-store gate 3 = pool 0x6c144) | throttle/DBW (P2258/P2259/P2260/P2270) |
 | Throttle plate TP1/TP2 | windows at 0x6f3dc / 0x6f3e0, `0xffffa226`/`0xffffa227` sample counters | `0xffffa220` / `0xffffa221` | throttle/DBW |
 | Coolant | `0x09ff` … `0xfcff` | `0xffff9f74` | cooling, fueling |
 | Intake air | `0x051e` … `0xf6c8` | `0xffff9f64` | fueling |
@@ -309,12 +308,19 @@ fault-present byte `0xffffc5d7`, and report through `ref_getFaultStatus__`
 
 Two behaviours are worth naming because they are easy to misread as faults:
 
-- **Hold, not substitution.** A pedal sample outside the window is kept out of
-  `0xffffa112`/`0xffffa114` only while the out-of-band counter is below 3; from
-  the third consecutive sample onwards the out-of-range raw is adopted unchanged
-  and the flag stays set. No cell in the front end is overwritten with a default
-  or limp value — the substitution (clamp, learned zero, limp plate) lives in the
-  throttle subsystem.
+- **Per-sample flag and cells, persisted counter.** The pedal path keeps three
+  kinds of cell apart: the flag bytes `0xffffa110`/`0xffffa111` (`0xffffa110 + ch`,
+  one byte per channel), the 16-bit debounced-raw words `0xffffa112`/`0xffffa114`
+  (`0xffffa112 + 2*ch`), and the out-of-band counter bytes `0xffffa116`/`0xffffa117`
+  (`0xffffa116 + ch`). The flag is recomputed from the current sample on every
+  call. The two words carry the current AN4/AN5 raw on every call: `0x94f0` copies
+  both raws into them at entry, and the counter-gated store further down writes
+  the same value, so an out-of-range sample is not held back and no cell is
+  replaced by a default or limp value — the substitution (clamp, learned zero,
+  limp plate) lives in the throttle subsystem. What does persist is the counter:
+  it counts consecutive out-of-band samples, saturates at `0xff`, and is cleared
+  by an in-band sample; the readers of the two word cells take the sample as
+  measured and the counter as the persistence signal.
 - **Write-only and unreachable state.** The bump counters `0xffff9ee0`…`e2` have
   no reader in the ROM, and the three group-stuck flags (`0xffff9f2a`,
   `0xffff9f2d`, `0xffff9f30`) are written 0 by every routine that touches them;
@@ -326,6 +332,7 @@ Two behaviours are worth naming because they are easy to misread as faults:
 ```python
 # --- constants -------------------------------------------------------------------
 RESULT_BASE = 0xffff9ee4        # ANn result word at RESULT_BASE + 2*n, AN0..AN31
+BANK_AN = (0, 12, 24)           # bank 0/1/2 start at AN0 / AN12 / AN24
 ADCSR = (0xfffff818, 0xfffff838, 0xfffff858)     # bank 0/1/2 status
 ADCR  = (0xfffff819, 0xfffff839, 0xfffff859)     # bank 0/1/2 control
 ADDR  = lambda n: 0xfffff800 + 2*n if n < 12 else (0xfffff820 + 2*(n-12) if n < 24
@@ -377,8 +384,9 @@ adc_scan_state_machine():                        # 0x6a4c
 adc_bank0_result_harvest():                      # 0x6b94 (0x6c4c / 0x6cdc identical shape)
     code = byte 0xffff9f2b
     if code == 0: return
-    first = {0x0C: 0, 8: 4, 4: 8, 1: 11}[code]   # lowest channel of the group
-    for n in range(first, first + {0x0C: 12, 8: 8, 4: 4, 1: 1}[code]):
+    count = {0x0C: 12, 8: 8, 4: 4, 1: 1}[code]   # the code is a channel count, not an offset
+    first = BANK_AN[bank]                        # every group starts at the bank's channel 0
+    for n in range(first, first + count):
         word[RESULT_BASE + 2*n] = word[ADDR(n)]
     byte 0xffff9f29 = byte 0xffff9f2a = 0
 
@@ -428,10 +436,20 @@ maf_sensor_scaling():                            # 0x7438
     0xffff9f7c = 2 if raw < 0x0ac0 else (1 if raw >= 0xfae2 else 0)
 
 pedal_adc_raw_to_volts():                        # 0x94f0
+    for ch in (0, 1):                            # word cells: 0xffffa112 + 2*ch
+        word[0xffffa112 + 2*ch] = word[0xffff9eec + 2*ch]   # seed both raw cells
     for ch, offset in ((0, 0.0), (1, 3.488)):
-        raw = word[0xffff9eec + 2*ch]
-        0xffffa108 + 4*ch = offset + raw * 6.341 * 5/65536
-        0xffffa110 + ch = 2 if raw < 0x11ec else (1 if raw > 0xf5c3 else 0)
+        sample = word[0xffff9eec + 2*ch]
+        in_band = 0x11ec <= sample <= 0xf5c3
+        if in_band:
+            byte 0xffffa116 + ch = 0             # out-of-band counter
+        elif byte 0xffffa116 + ch < 0xff:
+            byte 0xffffa116 + ch += 1            # saturates at 0xff
+        if in_band or byte 0xffffa116 + ch >= 3:  # re-store: same word, same sample
+            word[0xffffa112 + 2*ch] = sample
+        raw = word[0xffffa112 + 2*ch]            # volts read the word cell back
+        0xffffa108 + 4*ch = offset + raw * 6.341 * 5/65536   # float cells
+        byte 0xffffa110 + ch = 2 if sample < 0x11ec else (1 if sample > 0xf5c3 else 0)
 
 clt_sensor_scaling_fault():                      # 0x73a0 (head 0x7398)
     0xffff9f76 = blend(word[0xffff9f1c], previous, 0x100)
@@ -487,8 +505,6 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
 | 0x0000aee8 | `adc_pair_correlation_fault_compute` | AN23/AN11 ratio + range rationality |
 | 0x0000ad2a | `jump_to_adc_pair_correlation_fault_compute` | thunk of 0xaee8 |
 | 0x0000c276 | `knock_reference_adc_read` | calls 0x6fb0, stores the reference in 0xffffa326 |
-| 0x0000c290 | `ref_knockSensorADCFault` | AN21 window check against 0x6c17c/0x6c17e |
-| 0x0000c3ce | `knock_voltage_sample` | knock signal sample/filter from AN10 |
 | 0x000018e62 | `ref_adcCoolantTemp2Volts` | AN28 count → 0xffffa984 volts |
 | 0x00001be32 | `ref_adcIAT2Volts` | AN29 count → 0xffffadd4 volts |
 | 0x00007298 | `iat_sensor_scaling_fault` | IAT blend, table 0x69824, fault 0xffff9f64 (head 0x7290) |
@@ -496,10 +512,8 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
 | 0x00007338 | `ref_readECMVoltage__` | battery blend → 0xffff9f68 = raw/65536 × 20.0 (head 0x7330) |
 | 0x000043a86 | `apv_position_voltage_scale` | AN6 → 0xffffcab0 volts |
 | 0x00004e802 | `ftp_adc_to_volts` | AN9 → 0xffffcfa0/0xffffcfa4 (`>>6`, × 5/1024) |
-| 0x0000d1e0 | `ref_getRearO2Voltage` | AN7 → 0xffffa3e4 volts |
 | 0x00003c55e | `ref_adcVoltageOutOfRangeCheck_` | 0.2 V / 4.8 V window on `fr4` → 0xffffc5d2/0xffffc5d3 |
 | 0x000066a00 | `ref_getFaultStatus__` | fault-slot query used by the window callers (slots 0xc, 0xd) |
-| 0x0000a850 | `external_wdt_heartbeat_pulse` | pulsed by the 0x60c8 task body around the sweep |
 
 **RAM cells**
 
@@ -574,7 +588,6 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
 | 0x00018f20 / 0x0001bf04 / 0x000738c / 0x0006c14c | temperature and battery scales: 0x38a00000, 65536.0, 20.0 |
 | 0x0006c146 / 0x0006c148 / 0x0006c152 / 0x0006c154 | IAT bounds 0xf6c8 / 0x51e, coolant bounds 0xfcff / 0x09ff |
 | 0x0006f3e4 / 0x0006f3e8 / 0x0006f3ec / 0x0006f3f0 | plate gains and offsets: 25.0, 31.25, 0.0, -31.25 |
-| 0x0006c17c / 0x0006c17e | knock-reference window 0x3ef9 / 0xc831 |
 | 0x0006c108 / 0x0006c10c / 0x0006c138 / 0x000b038 / 0x0007dd94 / 0x0007dd96 / 0x0007dd98 / 0x0007dd9c | pair rationality: filter 0.25, divisor 200.0, ratio offset 16.25, fallback 16383.75, bounds 0xc28f / 0x5c29, ratio limits ±0.005 |
 | 0x0004e894 | tank-pressure scale 0x3ba00000 (5/1024) |
 | 0x0007ab64 / 0x0007ab68 / 0x0007ab6c | window helper: debounce 13, bounds 0.2 V / 4.8 V |
@@ -601,8 +614,8 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   (wired into `rebuild.sh` after the power-management step).
 - Label record: [`data/labels/60E15120_N3J1E/sensor_acquisition_labels.json`](../../data/labels/60E15120_N3J1E/sensor_acquisition_labels.json).
 - Four entry points are tracked in the record's `code_entry_points` instead of
-  being aliased, because they are the head of a body that already carries an
-  alias at the next address: 0x7290 (head of 0x7298), 0x7330 (head of 0x7338),
+  being aliased, because each alias sits at the address after the head: 0x7290
+  (head of 0x7298), 0x7330 (head of 0x7338),
   0x7398 (head of 0x73a0), 0xb398 (head of 0xb3aa). 0x6b5c and 0x6b90 are also
   entry points only — two-instruction `rts; nop` bodies reached from the
   end-of-conversion vectors.
@@ -632,8 +645,9 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
    AN18/AN19 (`0xffff9f08`/`0xffff9f0a` read by `plate_tp_range_check_and_scaling`
    0xb3aa); [`docs/learnings.md`](../learnings.md) and
    [`throttle_dbw_control_report.md`](throttle_dbw_control_report.md) §2.3/§4.3
-   already carry the correct assignment. Corrected in the emulator guide in this
-   change.
+   carry the same assignment. The emulator guide and the four emulator profiles
+   under [`utilities/scripts/emu/profiles/`](../../utilities/scripts/emu/profiles/)
+   (the ADC note and the throttle sensor's ADC channel) name AN18 for TP1.
 2. **Access width of the result copies.** The decompiled view renders the sweep's
    copies as byte stores (`DAT_ffff9ee4 = ADDR0H_B`) because Ghidra models the
    even-half result register as a byte. In the ROM every copy is a 16-bit
@@ -649,6 +663,19 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
    the body refreshes the entire bank-2 group (AN24…AN31) selected by
    `0xffff9f31`, exactly like 0x6b94 and 0x6c4c do for banks 0 and 1. The alias is
    kept for continuity (§4.6).
+5. **A group code is a channel count, not an offset.** Read from its compare chain
+   alone, the harvest looked as if it skipped into the bank (`0x0C` → channel 0,
+   `8` → 4, `4` → 8, `1` → 11). The store destinations settle it: each block copies
+   from the top of its group downwards, the chain falls through to the `1` block,
+   and the last store of every harvest takes its source from ADDR0H, ADDR12H,
+   ADDR24H (pool words 0x6c28 = `0xf800`, 0x6d60 = `0xf820`, 0x6d6c = `0xf840`).
+   Every group therefore starts at the bank's channel 0 (§2.3, §3).
+6. **Pedal cell widths.** The three kinds of pedal cell differ in width: flag byte
+   `0xffffa110 + ch`, raw word `0xffffa112 + 2*ch`, counter byte `0xffffa116 + ch`.
+   `0x94f0` copies both raws into the word cells at entry (0x94f6/0x94fa, pool
+   0x9604 = `0xffff9ee4`), so the counter-gated store at 0x957c re-writes the
+   sample it has just read: no sample is held back, and the counter (cleared in
+   band, saturating at `0xff`) is the state that outlives the call (§2.9, §3).
 
 ### 4.4 Files
 
@@ -679,7 +706,9 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   — static and emulator tests pass. Dynamic coverage (log in the review folder):
   the sweep latches all 32 scripted channels into `0xffff9ee4`…`0xffff9f22` and
   seeds `0xffff9f27`/`0xffff9f28`/the three stuck flags; the three harvests
-  refresh their channel groups; the group-start routines write
+  refresh their channel groups for every group code (0x0C / 8 / 4 / 1), each
+  group starting at the bank's first channel (AN0 / AN12 / AN24) and leaving the
+  cells of the other channels untouched; the group-start routines write
   `0x33/0x23/0x13/0x10`, `0x73/0x63/0x53/0x50` (ISR mode) and
   `0x2b/0x1b/0x18`; the pass pattern produces the 12/12/8, 12/8 and 4/4
   groups and sets ISR mode on the fourth 12-channel pass; 0x6fb0 returns the
@@ -687,14 +716,17 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   sets both trigger-request bits and `0xffff9f27`; the scaling chains produce
   10.0 V from AN14 `0x8000`, 140.0 °C / -40.0 °C at the coolant bounds and
   -40.0 °C at the intake-air bound with the expected fault codes; the MAF,
-  pedal and plate windows assert exactly at their bound words; and the
+  pedal and plate windows assert exactly at their bound words; the pedal chain
+  keeps the current raw in the word cells `0xffffa112`/`0xffffa114`, counts
+  consecutive out-of-band samples in `0xffffa116 + ch` (saturating at `0xff`,
+  cleared in band) and recomputes the flag byte per sample; and the
   0.2 V / 4.8 V helper sets the two flag bytes.
 - `validate_reports.py` (this report's memory map is machine-checked),
   `verify_claims.py`, `verify_readability.py`, `verify_math_units.py` and
   `tests/test_reviewed_name_foldback.py` pass on this tree, and
   `python -m pytest tests/` reports 505 of 508 passing. The three remaining
-  failures are line-ending byte comparisons on files this change does not touch
-  (`data/maps/60E15120_N3J1E/scalars.tsv`, the upstream defs snapshot under
+  failures are line-ending byte comparisons on files outside this subsystem's
+  artifacts (`data/maps/60E15120_N3J1E/scalars.tsv`, the upstream defs snapshot under
   `data/definitions/romraider/`, and `review_throttle_dbw_labels_apply.py`'s
   CRLF-written `function_index.tsv`): this checkout materialises CRLF where the
   generators write LF, and `git status` reports those files unchanged.
@@ -711,10 +743,19 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   traced consumer: AN0–AN2, AN8, AN12, AN13, AN15–AN17, AN20, AN22, AN24, AN26,
   AN27, AN30, AN31. Whether they are unused pins, mirrored inputs of the external
   expander or untraced monitors is not established; they are therefore not
-  labelled. AN7 and AN25 do have consumers outside this subsystem —
-  `ref_getRearO2Voltage` (0xd1e0) and the PCM board-temperature conversion 0x3ebbc
-  (`AN25` → `0xffffc6ac`, exposed as UDS PID 0x1782) — and are listed here, not
-  analysed.
+  labelled.
+- **Channels and entry points of neighbouring subsystems.** Mapped while tracing
+  the converter, consumed elsewhere, and not analysed here, with the result
+  register each channel is latched from: AN7 `0xffff9ef2` (ADDR7 `0xfffff80e`,
+  rear-O2 voltage `0xffffa3e4` via `ref_getRearO2Voltage` 0xd1e0); AN10
+  `0xffff9ef8` (ADDR10 `0xfffff814`, knock signal via `knock_voltage_sample`
+  0xc3ce); AN21 `0xffff9f0e` (ADDR21 `0xfffff832`, knock reference, window words
+  0x6c17c = `0x3ef9` / 0x6c17e = `0xc831` read by `ref_knockSensorADCFault`
+  0xc290); AN25 `0xffff9f16` (ADDR25 `0xfffff842`, PCM board temperature
+  `0xffffc6ac` via `ref_pcmBoardTempADCtoVolts` 0x3ebbc, exposed as UDS PID
+  0x1782); and the external-watchdog heartbeat `external_wdt_heartbeat_pulse`
+  0xa850 that the 0x60c8 task body pulses around the sweep
+  ([power_management_report.md](power_management_report.md) covers it).
 - **Write-only and unreachable state.** `0xffff9ee0`…`e2` have no reader; the
   three group-stuck flags are never written non-zero, so `adc_group_stuck_check`
   (0x6a28) and the internal record `0xDC` of 0xa3ac are dead code in this build.
@@ -733,11 +774,16 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
 - **Neighbouring items kept out of scope.** The knock algorithm itself, the
   lambda/rear-O2 conversion and the tank-pressure leak model belong to their own
   reports; the pedal-to-demand, plate-limp and learned-zero handling belongs to
-  [`throttle_dbw_control_report.md`](throttle_dbw_control_report.md). The board
-  temperature channel of §4.6 has no subsystem report — tracked as a ROADMAP item
-  together with the converter-input census. `0xffffad10` (the voltage the
-  0.2 V/4.8 V helper checks) has readers in 0x1ad4c, 0x3c2bc, 0x3c3d4, 0x556da and
-  0x56fb0 but no located writer, so its production path is unresolved.
+  [`throttle_dbw_control_report.md`](throttle_dbw_control_report.md). The PCM
+  board-temperature channel has no subsystem report — tracked in
+  [`ROADMAP.md`](../../ROADMAP.md) together with the converter-input census.
+  `0xffffad10` (the voltage the 0.2 V/4.8 V helper checks) has readers in 0x1ad4c,
+  0x3c2bc, 0x3c3d4, 0x556da and 0x56fb0 but no located writer, so its production
+  path is unresolved.
+- **Emulator model.** The emulated converter returns scripted per-channel results
+  and raises ADF one tick after ADST, so the dynamic checks §4.5 lists prove the
+  firmware's stores, polling and group selection, not conversion timing or bank
+  sequencing ([`emulator-re-guide.md`](../architecture/emulator-re-guide.md)).
 - No hardware execution was performed; nothing here flashes a vehicle.
 
 ### 4.7 Related reports

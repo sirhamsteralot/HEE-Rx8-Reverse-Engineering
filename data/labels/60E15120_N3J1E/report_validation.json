@@ -422,15 +422,15 @@
       "rom_claims": 0
     },
     "subsystem-logic/sensor_acquisition_report.md": {
-      "map_rows": 114,
-      "fn_checked": 37,
+      "map_rows": 109,
+      "fn_checked": 33,
       "ram_checked": 48,
-      "data_rows": 24,
+      "data_rows": 23,
       "io_rows": 5,
       "grouped_rows": 21,
       "unnamed_rows": 0,
       "declared_unbacked": 0,
-      "rom_refs": 114,
+      "rom_refs": 109,
       "rom_claims": 0
     },
     "subsystem-logic/starting_cranking_report.md": {

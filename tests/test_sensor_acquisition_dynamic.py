@@ -6,7 +6,8 @@ scripted A/D channels and RAM state, and checks the behaviour the report
 
 - the blocking sweep 0x6884 latches all 32 channels into 0xffff9ee4 + 2*AN and
   seeds the scan-state cells;
-- the three harvests (0x6b94 / 0x6c4c / 0x6cdc) copy their bank's group;
+- the three harvests (0x6b94 / 0x6c4c / 0x6cdc) copy their bank's group, every
+  group (0x0C / 8 / 4 / 1) starting at the bank's first channel;
 - the group-start routines (0x6d7c / 0x6de2 / 0x6ec4) write the ADCSR bytes for
   each group code, with the bank-1 ISR-mode variant adding 0x40;
 - the pass scheduler 0x6a4c produces the 12/12/8, 12/8 and 4/4 patterns and sets
@@ -98,6 +99,35 @@ def test_harvests_copy_their_bank_group(booted, adc):
         assert bus.read16(RESULT_BASE + 2 * n) == 0x2000 + n, n
     assert bus.read8(0xFFFF9F2A) == 0 and bus.read8(0xFFFF9F2D) == 0 \
         and bus.read8(0xFFFF9F30) == 0
+
+
+HARVEST_GROUPS = [
+    # (entry, group-code cell, first channel of the bank, bank channel count)
+    (0x6B94, 0xFFFF9F2B, 0, 12),
+    (0x6C4C, 0xFFFF9F2E, 12, 12),
+    (0x6CDC, 0xFFFF9F31, 24, 8),
+]
+
+
+@pytest.mark.parametrize("entry, code_cell, first_an, bank_channels", HARVEST_GROUPS)
+@pytest.mark.parametrize("code", [0x0C, 0x08, 0x04, 0x01])
+def test_harvest_groups_start_at_the_bank_first_channel(booted, adc, entry, code_cell,
+                                                        first_an, bank_channels, code):
+    """A group code is a channel count, not an offset: every group the harvest
+    copies starts at the bank's channel 0 (AN0 / AN12 / AN24)."""
+    _, bus, cpu = booted
+    if code == 0x0C and bank_channels < 12:
+        pytest.skip("bank 2 has no 12-channel group")
+    count = {0x0C: 12, 0x08: 8, 0x04: 4, 0x01: 1}[code]
+    for n in range(32):
+        adc.channels["AN%d" % n] = 0x3000 + n
+        bus.write16(RESULT_BASE + 2 * n, 0xDEAD)
+    bus.write8(code_cell, code)
+    harness.call(bus, cpu, entry, max_steps=200000)
+    for n in range(first_an, first_an + count):
+        assert bus.read16(RESULT_BASE + 2 * n) == 0x3000 + n, (hex(code), n)
+    for n in [x for x in range(32) if not first_an <= x < first_an + count]:
+        assert bus.read16(RESULT_BASE + 2 * n) == 0xDEAD, (hex(code), n)
 
 
 def test_group_start_routines_write_the_scan_bytes(booted):
@@ -219,6 +249,36 @@ def test_maf_window_status(booted):
         bus.write16(0xFFFF9EEA, raw)
         harness.call(bus, cpu, 0x7438, max_steps=200000)
         assert bus.read8(0xFFFF9F7C) == status, (hex(raw), bus.read8(0xFFFF9F7C))
+
+
+def test_pedal_out_of_band_counter_and_cells(booted):
+    """0x94f0: the two result cells at 0xffffa112/0xffffa114 are 16-bit words that
+    carry the current AN4/AN5 raw on every call (seeded at entry, re-stored by the
+    counter-gated path); the out-of-band counter 0xffffa116+a is a byte per
+    channel, incremented while the sample is outside [0x11ec, 0xf5c3], saturating
+    at 0xff, and cleared by an in-band sample."""
+    _, bus, cpu = booted
+    bus.write16(0xFFFFA112, 0x1234)
+    bus.write16(0xFFFFA114, 0x5678)
+    bus.write8(0xFFFFA116, 0)
+    bus.write8(0xFFFFA117, 0)
+    bus.write16(0xFFFF9EEE, 0x8000)              # APP2 stays in band
+    for call, raw in enumerate((0x1000, 0x1000, 0x1000, 0x1000)):
+        bus.write16(0xFFFF9EEC, raw)
+        harness.call(bus, cpu, 0x94F0, max_steps=200000)
+        assert bus.read16(0xFFFFA112) == raw, call          # word cell, current sample
+        assert bus.read16(0xFFFFA114) == 0x8000, call
+        assert bus.read8(0xFFFFA116) == call + 1, call      # byte counter per channel
+        assert bus.read8(0xFFFFA117) == 0, call
+        assert bus.read8(0xFFFFA110) == 2 and bus.read8(0xFFFFA111) == 0, call
+    bus.write16(0xFFFF9EEC, 0x8000)
+    harness.call(bus, cpu, 0x94F0, max_steps=200000)
+    assert bus.read8(0xFFFFA116) == 0 and bus.read8(0xFFFFA110) == 0
+    # the counter saturates at 0xff instead of wrapping
+    bus.write16(0xFFFF9EEC, 0x1000)
+    bus.write8(0xFFFFA116, 0xFF)
+    harness.call(bus, cpu, 0x94F0, max_steps=200000)
+    assert bus.read8(0xFFFFA116) == 0xFF
 
 
 def test_pedal_window_and_volts(booted):
