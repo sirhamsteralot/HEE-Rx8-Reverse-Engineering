@@ -1,9 +1,12 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * main_application_loop [high]: Warm-path main loop (reached from 0x1038 warm_reset_dispatcher via pool 0x1082=0x1378; do-while(true) at 0x1454): entry jsr 0x11c4 (pool 0x1438=0x11c4, clears OVF counter 0xffffdfa0); each iteration at 0x1414 jsr 0x11cc (pool 0x1440=0x11cc = WDT service + PB15 toggle, returns u16 OVF counter); counter >= 0x2e (r9, mov #0x2e at 0x1382) while immo-auth flag r12 set -> jsr 0x11c4 clear + drop auth (0x1448 cmp/ge r9,r4, jsr @r13); counter >= 0x5f6 (r8 = pool 0x143a=0x5f6) otherwise -> jsr 0x16dc ref_handleException_(0) (pool 0x1442=0x16dc) at 0x1428; also dispatches on byte 0xffffd3f0 (pool 0x150a=0xd3f0) to handlers 0x170a..0x1e34.
+ */
 /* ROM address: 0x00001378; body bytes: 422; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00001378 (156 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00001378(void)
+void main_application_loop(void)
 
 {
   byte bVar1;

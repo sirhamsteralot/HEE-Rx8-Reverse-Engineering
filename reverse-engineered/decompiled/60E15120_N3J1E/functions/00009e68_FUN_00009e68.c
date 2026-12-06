@@ -11,13 +11,13 @@ void recovery_finalize_set_pf3_halt(void)
 {
   undefined4 local_4;
   
-  FUN_00004c80();
+  shutdown_peripheral_quiesce();
   shutdown_ram_swap_semaphore_mark();
   FUN_00009f0c(0);
   ref_setSR_PARAM(&local_4,0xe0);
   ref_setRegister_REG_BIT_VAL(0xfffff74e,8,1);
   FUN_00002064(local_4);
-  FUN_00004cf0();
+  interrupt_priorities_zero_all();
   FUN_00003ad8(0);
   do {
                     /* WARNING: Do nothing block with infinite loop */

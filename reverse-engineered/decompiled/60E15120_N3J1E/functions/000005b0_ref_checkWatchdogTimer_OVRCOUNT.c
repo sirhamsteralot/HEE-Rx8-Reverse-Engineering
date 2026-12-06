@@ -18,8 +18,8 @@ undefined4 wdt_overflow_reset_check(ushort param_1)
   uVar5 = 0;
   if (param_1 != 0) {
     do {
-      reset_cause_ffffdfa8 = FUN_00000624();
-      FUN_00000364();
+      reset_cause_ffffdfa8 = boot_clean_marker_check();
+      candidate_reset_cause_dispatch();
       sVar4 = FUN_000003e0();
       if (sVar4 != 0) {
         uVar2 = FUN_000003b0();

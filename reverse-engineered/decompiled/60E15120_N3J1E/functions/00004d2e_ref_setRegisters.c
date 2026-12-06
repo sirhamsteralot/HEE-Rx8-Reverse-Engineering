@@ -6,7 +6,7 @@
 void ref_setRegisters(void)
 
 {
-  FUN_000051c8();
+  candidate_gpio_port_control_setup();
   ATUII_TSR0_W = 0;
   ATUII_TSR1A_W = 0;
   ATUII_TSR1B_W = 0;

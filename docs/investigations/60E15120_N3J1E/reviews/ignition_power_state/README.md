@@ -37,7 +37,7 @@ record: `data/labels/60E15120_N3J1E/ignition_power_state_labels.json`.
   ring at 0xffffd4e0), services WDT 0x31c.
 - Boot NMI poll: `boot_wait_nmi_pin_high` 0x8cc zeroes ICR_W 0xffffed18; loop
   at 0x8ea-0x8f0 (bytes `62 41 62 2d 22 58 89 fb`) waits while (ICR_W & 0x8000)
-  == 0. WDT keyed writes in `wdt_keyed_reset` 0x572 (RSTCSR=0x5a1f, TCSR=0x5a00
+  == 0. WDT keyed writes in `wdt_keyed_reset` 0x572 (RSTCSR=0x5a1f, TCNT=0 via 0x5a00
   then 0xa53c).
 
 ## 2. Key-on input chain (running)

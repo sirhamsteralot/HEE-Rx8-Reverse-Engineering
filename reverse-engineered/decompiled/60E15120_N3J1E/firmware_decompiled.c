@@ -273,11 +273,12 @@ void FUN_00000338(char param_1,char param_2)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
+ * reset_cause_dispatch [medium]: Dispatches on reset cause: r14 = pool 0x400=0xdfb4, reads u16 @0xffffdfb4 (ring index), byte @0xffffdfa8 (pool 0x3fc=0xdfa8, reset_cause), computes record offset r4<<3 + long pool 0x414, jsr word pool 0x402=0x210 or long pool 0x418; increments u16 @0xffffdfb4 saturating at 0x64 (0x39a-0x3a8). Called from 0x5b0 (pool 0x6ba=0x364) and 0x6c8 cold_entry_ring_dispatch_loop (pool 0x7a4=0x364).
  * RAM 0xffffdfa8 reset_cause (uint8): Reset-cause selector: written by the param!=0 branch of 0x4e0 (pool 0x590=0xdfa8) and by 0x5b0; selects the 0x210 vs 0x450 dispatch in 0x364/0x338.
  */
 /* ROM address: 0x00000364; body bytes: 76; decompiled */
 
-void FUN_00000364(void)
+void candidate_reset_cause_dispatch(void)
 
 {
   int iVar1;
@@ -401,7 +402,7 @@ undefined4 FUN_00000450(undefined1 *param_1)
   uint uVar3;
   
   puVar2 = &DAT_ffffdfe4;
-  if (DAT_ffffdfec != 'U') {
+  if (boot_clean_marker_ffffdfec != 'U') {
     return 0xffffffff;
   }
   uVar3 = 0;
@@ -412,7 +413,7 @@ undefined4 FUN_00000450(undefined1 *param_1)
     *param_1 = uVar1;
     param_1 = param_1 + 1;
   } while (uVar3 < 8);
-  DAT_ffffdfec = 0xaa;
+  boot_clean_marker_ffffdfec = 0xaa;
   return 1;
 }
 
@@ -498,7 +499,7 @@ void reset_handler_warm_cold_select(int param_1,undefined1 param_2)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * wdt_keyed_reset [high]: Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then TCSR 0xffffec10 = 0x5a00 and keyed write 0xa53c (pools 0x59a=0xec10, 0x5ac=0xa53c) - SH keyed WDT/RSTCSR write idiom (0x5a/0xa5 upper bytes).
+ * wdt_keyed_reset [high]: Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot writes long pool 0x5ac=0x0000a53c to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR.
  */
 /* ROM address: 0x00000572; body bytes: 20; decompiled */
 
@@ -535,8 +536,8 @@ undefined4 wdt_overflow_reset_check(ushort param_1)
   uVar5 = 0;
   if (param_1 != 0) {
     do {
-      reset_cause_ffffdfa8 = FUN_00000624();
-      FUN_00000364();
+      reset_cause_ffffdfa8 = boot_clean_marker_check();
+      candidate_reset_cause_dispatch();
       sVar4 = FUN_000003e0();
       if (sVar4 != 0) {
         uVar2 = FUN_000003b0();
@@ -556,15 +557,19 @@ undefined4 wdt_overflow_reset_check(ushort param_1)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * boot_clean_marker_check [high]: Returns (byte @0xffffdfec == 0x55): mov.w pool 0x6c2=0xdfec, mov.b @r0,r0 at 0x626, cmp/eq 0x55 at 0x62a, r4 = 1/0. Called from 0x5b0 wdt_overflow_reset_check which stores the result to reset_cause 0xffffdfa8 (pool 0x6b6=0xdfa8). 0x55 marks a previous boot that completed the ring dispatch cleanly (sbl_bootloader_labels ring scan requires 0xffffdfec=='U'); 0x450 writes 0xaa when not 0x55.
+ * RAM 0xffffdfec boot_clean_marker (uint8): Read by 0x624 boot_clean_marker_check (pool 0x6c2=0xdfec, cmp/eq 0x55) and required == 0x55 by the ring scan 0x364 path (sbl_bootloader_labels.json); 0x450 writes 0xaa to it when it != 0x55 at boot (00000450_FUN_00000450.c). 0x55 = previous boot completed the cold-entry ring dispatch cleanly; stored result goes to reset_cause 0xffffdfa8 by 0x5b0.
+ */
 /* ROM address: 0x00000624; body bytes: 18; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00000624 (18 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-bool FUN_00000624(void)
+bool boot_clean_marker_check(void)
 
 {
-  return DAT_ffffdfec == 'U';
+  return boot_clean_marker_ffffdfec == 'U';
 }
 
 
@@ -602,7 +607,7 @@ void cold_entry_ring_dispatch_loop(void)
   
   DAT_ffffdfb8 = 0;
   do {
-    FUN_00000364();
+    candidate_reset_cause_dispatch();
     sVar2 = FUN_000003e0();
     if (sVar2 != 0) {
       pcVar1 = (char *)FUN_000003b0();
@@ -990,7 +995,7 @@ void warm_reset_dispatcher(int param_1)
   }
   else {
     FUN_000012a2();
-    pcVar1 = FUN_00001378;
+    pcVar1 = main_application_loop;
   }
   FUN_00001090(pcVar1);
   do {
@@ -1275,12 +1280,15 @@ void ref_resetWatchdog_00001364(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * main_application_loop [high]: Warm-path main loop (reached from 0x1038 warm_reset_dispatcher via pool 0x1082=0x1378; do-while(true) at 0x1454): entry jsr 0x11c4 (pool 0x1438=0x11c4, clears OVF counter 0xffffdfa0); each iteration at 0x1414 jsr 0x11cc (pool 0x1440=0x11cc = WDT service + PB15 toggle, returns u16 OVF counter); counter >= 0x2e (r9, mov #0x2e at 0x1382) while immo-auth flag r12 set -> jsr 0x11c4 clear + drop auth (0x1448 cmp/ge r9,r4, jsr @r13); counter >= 0x5f6 (r8 = pool 0x143a=0x5f6) otherwise -> jsr 0x16dc ref_handleException_(0) (pool 0x1442=0x16dc) at 0x1428; also dispatches on byte 0xffffd3f0 (pool 0x150a=0xd3f0) to handlers 0x170a..0x1e34.
+ */
 /* ROM address: 0x00001378; body bytes: 422; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00001378 (156 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00001378(void)
+void main_application_loop(void)
 
 {
   byte bVar1;
@@ -6574,26 +6582,29 @@ void FUN_00004c7a(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * shutdown_peripheral_quiesce [high]: Shutdown quiesce, called from 0x9e68 recovery_finalize_set_pf3_halt (callgraph 0x9e68->0x4c80): jsr 0x5292, ICR_W=0xff, 0x4dee (interrupt_priorities_app_default), 0x4e0e, 0x4e6c, 0x4fd6, 0x5024 (wdt_disable - stops the internal WDT before halt), 0x5036, 0x503e, 0x505a, 0x5062, 0x50aa (gpio_port_direction_setup), 0x527e ref_callsFlash_.
+ */
 /* ROM address: 0x00004c80; body bytes: 54; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00004c80 (54 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00004c80(void)
+void shutdown_peripheral_quiesce(void)
 
 {
   FUN_00005292();
   ICR_W = 0xff;
-  FUN_00004dee();
+  interrupt_priorities_app_default();
   FUN_00004e0e();
   FUN_00004e6c();
   FUN_00004fd6();
-  ref_writeWatchdog_disable_00005024();
+  wdt_disable();
   FUN_00005036();
   FUN_0000503e();
   FUN_0000505a();
   FUN_00005062();
-  FUN_000050aa();
+  candidate_gpio_port_direction_setup();
   ref_callsFlash_0000527e();
   return;
 }
@@ -6608,7 +6619,7 @@ void FUN_00004cb6(void)
 
 {
   FUN_00004dea();
-  jump_to_FUN_00004dee();
+  jump_to_interrupt_priorities_app_default();
   FUN_00004e0a();
   FUN_00004e12();
   FUN_00004f00();
@@ -6625,12 +6636,15 @@ void FUN_00004cb6(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * interrupt_priorities_zero_all [high]: Writes IPRA_W..IPRL_W (0xffffed00..0xffffed16, symbols.tsv) all = 0: masks every IRQ/module interrupt. Called from 0x9e68 via pool 0x9f34=0x4cf0 (recovery finalize before halt).
+ */
 /* ROM address: 0x00004cf0; body bytes: 52; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00004cf0 (52 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00004cf0(void)
+void interrupt_priorities_zero_all(void)
 
 {
   IPRA_W = 0;
@@ -6657,7 +6671,7 @@ void FUN_00004cf0(void)
 void ref_setRegisters(void)
 
 {
-  FUN_000051c8();
+  candidate_gpio_port_control_setup();
   ATUII_TSR0_W = 0;
   ATUII_TSR1A_W = 0;
   ATUII_TSR1B_W = 0;
@@ -6714,12 +6728,15 @@ void FUN_00004dea(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * interrupt_priorities_app_default [high]: Writes IPRA..IPRL = 0, 0x9000, 0xb, 0x9099, 0x990, 0x9090, 0x9099, 0x9999, 0x99b0, 0x999, 0x9999, 0x9909 and ICR_W=0xff (same block as the tail of ref_setRegisters 0x4d2e); IPRL=0x9909 leaves WDT ITI priority bits[7:4] = 0 -> masked (Sh7055h.pdf table 7.3: WDT ITI in IPRL 7-4). Caller 0x4c80.
+ */
 /* ROM address: 0x00004dee; body bytes: 24; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00004dee (24 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00004dee(void)
+void interrupt_priorities_app_default(void)
 
 {
   UBC_UBARH_W = 0x7fffffff;
@@ -6731,11 +6748,11 @@ void FUN_00004dee(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * jump_to_FUN_00004dee [high]: 4-byte body: word 0xaff2 = `bra 0x4dee` + delay-slot word 0x0009 (ROM-verified at 0x00004e06). Direct tail-jump to `FUN_00004dee` 0x00004dee; callers in callgraph: 0x00004cb6. Upstream name `thunk_FUN_00004dee` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6).
+ * jump_to_interrupt_priorities_app_default [high]: 4-byte body: word 0xaff2 = `bra 0x4dee` + delay-slot word 0x0009 (ROM-verified at 0x00004e06). Direct tail-jump to `interrupt_priorities_app_default` 0x00004dee; callers in callgraph: 0x00004cb6. Upstream name `thunk_FUN_00004dee` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6).
  */
 /* ROM address: 0x00004e06; body bytes: 4; decompiled */
 
-void jump_to_FUN_00004dee(void)
+void jump_to_interrupt_priorities_app_default(void)
 
 {
   UBC_UBARH_W = 0x7fffffff;
@@ -6894,12 +6911,15 @@ void FUN_00005020(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * wdt_disable [high]: Was ref_writeWatchdog_disable_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x514e=0x5a1f, 0x5150=0xec12), rts delay slot writes long pool 0x51ac = 0x0000a518 to 0xffffec10 (pool 0x5152=0xec10): TCSR 0x18 = TME=0, timer stopped (Sh7055h.pdf 13.2.2 bit 5). Caller 0x4c80 shutdown_peripheral_quiesce (callgraph 0x4c80->0x5024); 0x5032 is a 4-byte bra back to 0x5024.
+ */
 /* ROM address: 0x00005024; body bytes: 14; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00005024 (14 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void ref_writeWatchdog_disable_00005024(void)
+void wdt_disable(void)
 
 {
   WDT_RSTCSR_W__B = 0x5a1f;
@@ -7013,12 +7033,15 @@ void FUN_000050a6(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * gpio_port_direction_setup [medium]: Sets all port I/O-direction registers PAIOR..PLIOR and control regs PACRH..PLCRL: PBIOR_W=0xf484 (bit15 -> PB15 output), PDIOR_W=0x29ff (bit11 -> PD11 output), PBCRH_W=0x1450 (PB15 bits[15:14]=00 -> general-purpose I/O), PBCRL_W=0, PDCRH_W=PDCRL_W=0 (PD11 GPIO), PFCRH_W=0x8000. Caller 0x4c80 shutdown_peripheral_quiesce (callgraph 0x4c80->0x50aa).
+ */
 /* ROM address: 0x000050aa; body bytes: 164; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000050aa (164 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_000050aa(void)
+void candidate_gpio_port_direction_setup(void)
 
 {
   PBIR_W = 0;
@@ -7057,12 +7080,15 @@ void FUN_000050aa(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * gpio_port_control_setup [medium]: Port control registers for the running config: PACRH=0x5445, PACRL=0x5401, PBCRH=0x1450 (PB15 GPIO output), PBCRL=0x4000 (PB7 = TO7D PWM output per the fueling injector-pin review), PCCR=5, PDCRH=PDCRL=0 (PD11 GPIO), PFCRH=0x8000, PJCRH=0x1000. Called from ref_setRegisters 0x4d2e (main init, callgraph 0x4d2e->0x51c8).
+ */
 /* ROM address: 0x000051c8; body bytes: 98; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000051c8 (98 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_000051c8(void)
+void candidate_gpio_port_control_setup(void)
 
 {
   PACRH_W = 0x5445;
@@ -7109,7 +7135,7 @@ void FUN_0000522a(void)
   PJIOR_W = 0x80;
   PKIOR_W = 0x9fff;
   PLIOR_W = 0x720;
-  FUN_000051c8();
+  candidate_gpio_port_control_setup();
   return;
 }
 
@@ -8848,11 +8874,11 @@ void FUN_00005dfc(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * wdt_iti_fatal_trap [high]: WDT overflow ITI (IVT 0x358 -> trampoline 0x30b8): calls 0x5348(0xd6) - deliberate halt; WDT is serviced by polling (0x31c), OVF is flag-only (E3).
+ * fatal_trap_vec_0xd6 [high]: CORRECTED (was wdt_iti_fatal_trap): its IVT slot 0x7ffa8 = VBR 0x7fc50 + 0x358 = vec 214, which Sh7055h.pdf table 7.3 lists as SCI3 TXI3, not WDT ITI. Slot -> u32 0x30b8 -> trampoline 0x30b8 (jsr long 0x30cc=0x3238, jmp long 0x30c8=0x5e0c) -> this 6-byte body calls fatal_interrupt_trap(0xd6) = 0x5348, param 0xd6 = 214. The WDT ITI is vec 224 (offset 0x380, slot 0x7ffd0 -> 0x3220 -> 0x5ec8 wdt_iti_fatal_trap_vec_0xe0). Both slots are deliberate fatal traps; only the vector attribution changes.
  */
 /* ROM address: 0x00005e0c; body bytes: 6; decompiled */
 
-void wdt_iti_fatal_trap(void)
+void fatal_trap_vec_0xd6(void)
 
 {
   fatal_interrupt_trap(0xd6);
@@ -9002,9 +9028,12 @@ void FUN_00005ebc(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * wdt_iti_fatal_trap_vec_0xe0 [high]: WDT ITI handler: IVT slot 0x7ffd0 (VBR 0x7fc50 set by ldc at 0xd206, pool 0xd2c0=0x7fc50; offset 0x380 = vec 224 = WDT ITI per Sh7055h.pdf table 7.3, IPRL bits 7-4) holds u32 0x3220 (ROM byte-verified); trampoline 0x3220 jsr long 0x3234=0x3238 (interrupt_entry_save_context) then jmp long 0x3230=0x5ec8; 6-byte body calls fatal_interrupt_trap(0xe0) = 0x5348 with param 224 - deliberate halt. WDT ITI priority is 0 (IPRL=0x9909, 0x4dee/0x4d2e) so it never fires while masked; OVF is serviced by polling (0x31c/0x11cc).
+ */
 /* ROM address: 0x00005ec8; body bytes: 6; decompiled */
 
-void FUN_00005ec8(void)
+void wdt_iti_fatal_trap_vec_0xe0(void)
 
 {
   fatal_interrupt_trap(0xe0);
@@ -13718,13 +13747,13 @@ void recovery_finalize_set_pf3_halt(void)
 {
   undefined4 local_4;
   
-  FUN_00004c80();
+  shutdown_peripheral_quiesce();
   shutdown_ram_swap_semaphore_mark();
   FUN_00009f0c(0);
   ref_setSR_PARAM(&local_4,0xe0);
   ref_setRegister_REG_BIT_VAL(0xfffff74e,8,1);
   FUN_00002064(local_4);
-  FUN_00004cf0();
+  interrupt_priorities_zero_all();
   FUN_00003ad8(0);
   do {
                     /* WARNING: Do nothing block with infinite loop */
@@ -21238,7 +21267,7 @@ void FUN_0001102a(void)
   FUN_00014178();
   FUN_000267b8();
   FUN_000167ac();
-  FUN_00022f54();
+  candidate_power_latch_init_batch();
   jump_to_ac_clutch_relay_drive_pj7();
   candidate_fan_init_thunk();
   candidate_fuel_pump_request_force_step();
@@ -35387,9 +35416,12 @@ uint FUN_00022f1c(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * power_latch_init_batch [medium]: Init batch called from the 0x1102a start-up fan-out (callgraph 0x1102a->0x22f54): jsr 0x48670, 0x47570, 0x48538, 0x228d4, 0x23188, then relay_hold_output_pd11 0x251d0 (callgraph 0x22f54->0x251d0), then 0x25216. First drive of the PD11 relay-hold output at init.
+ */
 /* ROM address: 0x00022f54; body bytes: 44; decompiled */
 
-void FUN_00022f54(void)
+void candidate_power_latch_init_batch(void)
 
 {
   FUN_00048670();

@@ -79,7 +79,7 @@ knowledge of the SH7055 interrupt/OS/CAN plumbing, labeled in the decompiled cod
 #   polled: 0x77f0 reads ICR0AH(0xfffff434)/ICR10AH(0xfffff6d0)
 # ADC: 0x6884 sweep ADDR0H-31H -> RAM 0xffff9ee4+; 0x6744 PFDR->0xffff9ec8
 # WDT: overflow = TCSR OVF flag only; firmware polls and calls 0x31c (keyed 0xa53c,
-#   PB15 toggle); WDT ITI vector slot = 0x358 (vec 214, Sh7055h.pdf table 7.3)
+#   PB15 toggle); WDT ITI vector slot = 0x380 (vec 224, slot 0x7ffd0, Sh7055h.pdf table 7.3)
 ```
 
 ## 3. Key tables / structures
@@ -113,7 +113,7 @@ knowledge of the SH7055 interrupt/OS/CAN plumbing, labeled in the decompiled cod
 - ICR_W (0xffffed18) bit15 is the NMI pin level, not a ready-bit — modeled as the
   SYSC `nmi_level` peripheral; profiles carry no read override (E5 closed).
 - 0x31c is a polled subroutine (ends rts, clobbers r0-r4), not an interrupt entry —
-  WDT overflow is OVF-flag-only in the emulator; ITI vector slot documented as 0x358 (E3 closed).
+  WDT overflow is OVF-flag-only in the emulator; ITI vector slot documented as 0x380/vec 224 (E3 closed; 0x358/vec 214 is SCI3 TXI3).
 
 ## 6. Files
 
@@ -235,8 +235,8 @@ traces:
   0x5b3c, six ATU-II ch8 injector compares 0x59a4–0x59ea →
   `injector_pulse_set_dispatch(0..5)`, knock-ADC trigger 0x5a4c, ch3/ch9
   compares, three ADC EOC banks, CMCSR1 0x5cee, IRQ flags 0x53f6, CAN 0x378/0x37c/0x398.
-  WDT ITI 0x358 → 0x5e0c → fatal trap (as E3 said, overflow is polled-only; the ITI
-  firing is deliberate halt). Reserved vectors 0x0–0xfc → stubs 0x53a0–0x53c2 → 0x5348.
+  WDT ITI 0x380 (vec 224, slot 0x7ffd0) → 0x3220 → 0x5ec8 → fatal trap (as E3 said, overflow is polled-only; the ITI
+  firing is deliberate halt). Vec 214 (0x358, slot 0x7ffa8) = SCI3 TXI3 → 0x30b8 → 0x5e0c → fatal trap. Reserved vectors 0x0–0xfc → stubs 0x53a0–0x53c2 → 0x5348.
 - **Scheduler mechanics**: fresh tasks are entered via `rte` at 0x3848
   (push SR=0 + entry), resume via jump table 0x4b34 indexed by ctx[0] − param byte0;
   preemption in 0x39ba fires only when `class > ctrl[0]` as an **unsigned** byte

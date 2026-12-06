@@ -125,7 +125,7 @@ cal_start   │ CALIBRATION REGION (axes + table data + ID block)    │
 0x7fc50     ├──────────────────────────────────────────────────────┤
             │ RUNTIME INTERRUPT VECTOR TABLE (VBR=0x7fc50)          │
             │   e.g. CMI10B slot 0x7ff18 → trampoline 0x2ec0,       │
-            │   WDT ITI 0x7ffa8, HCAN0 RM0 0x7ffa0                  │  944 B
+            │   WDT ITI 0x7ffd0 (vec 224), HCAN0 RM0 0x7ffc8         │  944 B
 0x80000     └──────────────────────────────────────────────────────┘
 ```
 

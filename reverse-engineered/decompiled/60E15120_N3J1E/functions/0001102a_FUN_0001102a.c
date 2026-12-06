@@ -44,7 +44,7 @@ void FUN_0001102a(void)
   FUN_00014178();
   FUN_000267b8();
   FUN_000167ac();
-  FUN_00022f54();
+  candidate_power_latch_init_batch();
   jump_to_ac_clutch_relay_drive_pj7();
   candidate_fan_init_thunk();
   candidate_fuel_pump_request_force_step();

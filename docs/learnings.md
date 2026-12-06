@@ -201,7 +201,7 @@ Hardware facts the emulator must get right:
   zeroed vectors/code (0x31c) and killed the WDT handler.
 - **VBR is not 0**: the firmware sets VBR=0x7fc50 (ldc at 0xd206); the real IVT
   lives at 0x7fc50+offset (CMI10B = vec 178 → 0x7ff18 → trampoline 0x2ec0;
-  WDT ITI = vec 214 → 0x7ffa8; HCAN0 RM0 = 0x7ffa0). `cpu.interrupt(offset)`
+  WDT ITI = vec 224 → 0x7ffd0; offset 0x358/vec 214 = 0x7ffa8 is SCI3 TXI3; HCAN0 RM0 = vec 222 → 0x7ffc8). `cpu.interrupt(offset)`
   must read `r32(vbr+offset)` and push SR+PC on the stack, set SR mask (SH-2E
   manual 6.1.3/7.2.5).
 - **WDT**: 0x31c is a *subroutine* (ends rts, clobbers r0-r4) that the firmware
@@ -255,7 +255,7 @@ Hardware facts the emulator must get right:
   Useful offsets: CMI10B 0x2c8 (crank/rpm path 0x803e), CAN-RX/scheduler 0x378
   (handler polls HCAN0 RXPR/MBIMR, runs CAN RX poll 0x11d88 + ref_osTaskScheduler
   0x9630 - found by sweeping all IVT entries and watching for those), WDT ITI
-  0x358 (vec 214, Sh7055h.pdf table 7.3). Unused vectors' trampolines end in a
+  0x380 (vec 224, slot 0x7ffd0, Sh7055h.pdf table 7.3; 0x358/vec 214 is SCI3 TXI3). Unused vectors' trampolines end in a
   deliberate halt loop at 0xa4be.
 - **Boot polls ICR_W (0xffffed18) bit15 at 0x8ea** = NMI pin level (manual 7.3.2);
   model as a SYSC peripheral input (`nmi_level=1`), not an io_read_override.

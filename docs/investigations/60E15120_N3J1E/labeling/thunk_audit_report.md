@@ -176,7 +176,7 @@ target without claiming semantics for it.
 
 | ROM address | New label | Class | Proven target |
 |---|---|---|---|
-| 0x00004e06 | `jump_to_FUN_00004dee` | bra | 0x00004dee (`FUN_00004dee`) |
+| 0x00004e06 | `jump_to_interrupt_priorities_app_default` | bra | 0x00004dee (`interrupt_priorities_app_default`) |
 | 0x00005e78 | `jump_to_can_rx_isr_handler` | pool_jmp | 0x00009c86 (`can_rx_isr_handler`) |
 | 0x00005eee | `jump_to_can_rx_isr_handler` | pool_jmp | 0x00009c86 (`can_rx_isr_handler`) |
 | 0x00006360 | `jump_to_FUN_00011492` | pool_jmp | 0x00011492 (`FUN_00011492`) |

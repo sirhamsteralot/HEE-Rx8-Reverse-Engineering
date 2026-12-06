@@ -1,9 +1,12 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * gpio_port_direction_setup [medium]: Sets all port I/O-direction registers PAIOR..PLIOR and control regs PACRH..PLCRL: PBIOR_W=0xf484 (bit15 -> PB15 output), PDIOR_W=0x29ff (bit11 -> PD11 output), PBCRH_W=0x1450 (PB15 bits[15:14]=00 -> general-purpose I/O), PBCRL_W=0, PDCRH_W=PDCRL_W=0 (PD11 GPIO), PFCRH_W=0x8000. Caller 0x4c80 shutdown_peripheral_quiesce (callgraph 0x4c80->0x50aa).
+ */
 /* ROM address: 0x000050aa; body bytes: 164; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 000050aa (164 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_000050aa(void)
+void candidate_gpio_port_direction_setup(void)
 
 {
   PBIR_W = 0;

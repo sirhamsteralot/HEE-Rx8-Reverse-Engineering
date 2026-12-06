@@ -19,7 +19,7 @@ void warm_reset_dispatcher(int param_1)
   }
   else {
     FUN_000012a2();
-    pcVar1 = FUN_00001378;
+    pcVar1 = main_application_loop;
   }
   FUN_00001090(pcVar1);
   do {
