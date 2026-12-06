@@ -8,6 +8,7 @@ Documentation, investigations, architecture maps, and references.
 | `architecture/` | `hardware/` (pinout, `pcm_connections.tsv`, wiring review), `design/` (firmware design doc + graph stats), plus memory maps. |
 | `references/` | Reference PDFs with trust notes, upstream repository links. See [`references/README.md`](references/README.md). |
 | [`learnings.md`](learnings.md) | Session know-how: SH-2E encoding facts, pipeline pitfalls, patcher patterns. Read before starting analysis. |
+| `agent/` | Long-form agent rules moved out of `AGENTS.md` (repo map, rule 7 verification, rule 8 report format, rule 11 deliverables). See [`agent/README.md`](agent/README.md). |
 
 ## Rules
 
