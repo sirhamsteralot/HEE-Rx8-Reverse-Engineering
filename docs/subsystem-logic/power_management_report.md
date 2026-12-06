@@ -3,6 +3,7 @@
 | Date | What changed | Version |
 |------|--------------|---------|
 | 2026-12-05 | Initial report | 1 |
+| 2026-12-06 | Hardware diagram: backup feed shown at connector terminal 5J instead of a KAM supply pin (the SH7055 has no separate keep-alive pin) | 2 |
 
 **Applicable ROMs** — the behavior described here is **assumed identical across
 all ROM bins until proven otherwise**; a row documents any per-ROM difference
@@ -46,8 +47,9 @@ cooperating mechanisms:
   the `shutdown_allowed` flag (0xffffccc1): the pin is held high while the
   PCM wants to stay powered. At key-off the shutdown state machine
   (0x252c2) counts down, saves state to E2RAM, then `shutdown_wait_key_pin_then_halt`
-  (0x9ea2) releases the latch, keeps pulsing the external watchdog while the
-  key pin is low, and halts; on the recovery path the internal WDT is disabled
+  (0x9ea2) clears the PFDR bit-3 output, keeps pulsing the external watchdog
+  while the key pin is low, and halts; on the recovery path the internal WDT is
+  disabled
   (0x5024 via the 0x4c80 quiesce) before the final halt.
 
 Key numbers: TCSR service value 0xa53c (clear OVF, keep interval mode running);
@@ -64,7 +66,10 @@ Battery +12 V ──► main relay coil ──► switched +12 V feed to PCM (te
                  ▲
                  │ held by PCM output PD11 (PDDR_W 0xfffff746 bit 0x800, 0x251d0)
                  │ candidate connector terminal 4E "Main relay control" (G/Y) — board routing, not traced (D2)
-KAM supply ──────────────► PCM battery-backed RAM (keeps 0xffffdffc warm-boot magic across key-off)
+Backup feed ─────────────► PCM standby power via connector terminal 5J "Backup power supply (KAM)"
+                           (pinout series 1); keeps 0xffffdffc warm-boot magic across key-off.
+                           The SH7055 has no separate keep-alive pin — retention follows from the
+                           PCM feed staying live, not from a firmware-controlled MCU pin.
 
 PCM pin PB15 (PBDR_W 0xfffff738 bit 0x8000, GPIO output) ──► external watchdog / power-hold chip
                  ▲ toggled on every internal-WDT OVF service (0x31c/0x11cc), pulsed by 0xa850
@@ -91,9 +96,9 @@ flowchart TD
     T2 -->|yes| X["0x16dc ref_handleException_(0)"]
     B["boot paths 0x11a / 0x6c8"] --> S31["0x31c: OVF ⇒ clear + PB15 toggle"]
     L["long writes: 0x60c8, 0xb99c, 0xd2f6, 0xd518, 0x9ea2"] --> P["0xa850 external_wdt_heartbeat_pulse:<br/>PB15 set, wait, clear, wait"]
-    I["init 0x1102a → 0x22f54; slow task 0x1150e → 0x22f86"] --> PD["0x251d0 relay_hold_output_pd11:<br/>PD11 = NOT shutdown_allowed 0xffffccc1 (0x48cc0 ← 0x487d6)"]
-    KO["key-off: 0x252c2 state machine (timeout ROM 0x74940 = 0x36ee8)"] --> H["0x9ea2: release latch, pulse PB15 while key low, halt"]
-    H --> Q["0x9e68 recovery finalize → 0x4c80 quiesce → 0x5024 wdt_disable (TME=0), IPRs zeroed (0x4cf0)"]
+    I["init 0x1102a → 0x22f54; slow task 0x1150e → 0x22f86"] --> PD["0x251d0 relay_hold_output_pd11:<br/>PD11 = NOT shutdown_allowed 0xffffccc1 (set by 0x48cc0, evaluated by 0x487d6)"]
+    KO["key-off: 0x252c2 state machine (timeout ROM 0x74940 = 0x36ee8)"] --> H["0x9ea2: clear PFDR bit 3, pulse PB15 while key low, halt"]
+    H --> Q["0x9e68 recovery finalize → 0x4c80 quiesce → 0x5024 wdt_disable (TME=0) + 0x4dee UBC disabled; 0x9e68 also zeroes the IPRs (0x4cf0)"]
     V["WDT ITI vec 224, IVT slot 0x7ffd0 (masked, IPRL bits[7:4]=0)"] --> F["0x3220 → 0x5ec8 → 0x5348 fatal trap (deliberate halt)"]
 ```
 
@@ -105,12 +110,17 @@ and TCSR share the write address 0xffffec10 — upper byte 0x5A selects TCNT,
 0xA5+0x00 (clear WOVF). `wdt_keyed_reset` (0x572, and its warm-path duplicate
 0x1364 called from 0x1038) writes RSTCSR=0x5a1f (RSTE=0 — overflow does *not*
 reset the chip internally), reloads TCNT=0 via the 0x5a00 word, then in the
-`rts` delay slot writes TCSR=0xa53c: OVF cleared, WT/IT=0 (interval timer
-mode), TME=1, CKS=100 (φ/512 → 3.3 ms overflow at φ=40 MHz). `wdt_disable`
+`rts` delay slot stores the low word of a long pool as a word write to TCSR
+(0xa53c): OVF cleared, WT/IT=0 (interval timer mode), TME=1, CKS=100 (φ/512 →
+3.3 ms overflow at φ=40 MHz). `wdt_disable`
 (0x5024) writes TCSR=0xa518, i.e. TME=0 — timer stopped; it is called from
-the shutdown quiesce 0x4c80. `ref_setRegisters` (0x4d2e) and its app-default
-block 0x4dee set IPRL=0x9909, leaving the WDT ITI priority (IPRL bits[7:4])
-at 0 — the ITI is masked; 0x4cf0 zeroes all IPRs on the finalize path.
+the shutdown quiesce 0x4c80. The IPR app defaults are written by
+`ref_setRegisters` (0x4d2e, IPR block 0x4d9e–0x4de8), which sets IPRL=0x9909,
+leaving the WDT ITI priority (IPRL bits[7:4]) at 0 — the ITI is masked. The
+adjacent `ubc_setup_disable` (0x4dee) does not touch the IPRs: it programs the
+user break controller (UBAR/UBAMR = 0x7fffffff, UBBR = 0xe8, UBCR = 0) and is
+called from the shutdown quiesce 0x4c80. `interrupt_priorities_zero_all`
+(0x4cf0, called from 0x9e68) zeroes all IPRs on the finalize path.
 
 ### 2.4 WDT service by polling, and the main-loop thresholds
 
@@ -172,9 +182,9 @@ sets the E2RAM-shadow flag 0xffff8104 and jumps to
 that pulses the external watchdog (0xa850) while PFDR bit 0 (key pin) is low
 and halts with interrupts masked once it goes high. On the recovery path
 `recovery_finalize_set_pf3_halt` (0x9e68) runs `shutdown_peripheral_quiesce`
-(0x4c80: IPR defaults 0x4dee, then 0x5024 `wdt_disable`, port setup 0x50aa,
-flash call 0x527e), zeroes all interrupt priorities (0x4cf0), sets PFDR bit
-3 and halts. The key-on input path and the state-machine detail are in
+(0x4c80: `ubc_setup_disable` 0x4dee, then 0x5024 `wdt_disable`, port setup
+0x50aa, flash call 0x527e), zeroes all interrupt priorities (0x4cf0, called at
+0x9e94), sets PFDR bit 3 and halts. The key-on input path and the state-machine detail are in
 [`ignition_power_state_report.md`](../investigations/60E15120_N3J1E/ignition_power_state_report.md).
 
 ### 2.9 Reset-cause / warm-cold split (watchdog's role)
@@ -235,11 +245,11 @@ external_wdt_heartbeat_pulse():          # 0xa850; callers 0x60c8, 0x9ea2, 0xb99
 # --- WDT ITI (masked) ---
 # IVT slot 0x7ffd0 (VBR 0x7fc50 + 0x380, vec 224) = 0x3220 -> 0x3238 -> 0x5ec8:
 #   bra fatal_interrupt_trap(0xe0)  # 0x5348: SR mask 0xe0, report 0xa330, halt loop
-# IPRL = 0x9909 (0x4dee/0x4d2e) -> WDT ITI priority bits[7:4] = 0 (masked)
+# IPRL = 0x9909 (0x4d2e ref_setRegisters) -> WDT ITI priority bits[7:4] = 0 (masked)
 
 # --- main relay / power latch ---
 relay_hold_output_pd11():                # 0x251d0; callers 0x22f54 (init), 0x22f86 (slow task)
-    0xffffb574 = (0xffffccc1 != 1)       # shutdown_allowed from 0x48cc0 <- 0x487d6
+    0xffffb574 = (0xffffccc1 != 1)       # shutdown_allowed set by 0x48cc0, evaluated by 0x487d6
     under SR mask 0xe0: PDDR_W 0xfffff746 bit 0x800 = (0xffffb574 == 1)   # via 0x4bbc
 
 # --- key-off power-down ---
@@ -252,9 +262,16 @@ shutdown_wait_key_pin_then_halt():       # 0x9ea2
     while (PFDR_W & 1) == 0: external_wdt_heartbeat_pulse()   # 0xa850
     halt masked                          # 0x9efe
 
-shutdown_peripheral_quiesce():           # 0x4c80 <- 0x9e68 recovery_finalize_set_pf3_halt
-    IPR app defaults (0x4dee); ...; wdt_disable()  # 0x5024; port setup 0x50aa; ...
-    interrupt_priorities_zero_all()      # 0x4cf0 (called at 0x9f34)
+shutdown_peripheral_quiesce():           # 0x4c80
+    ubc_setup_disable()                  # 0x4dee
+    wdt_disable()                        # 0x5024
+    port setup 0x50aa; flash call 0x527e; ...
+
+recovery_finalize_set_pf3_halt():        # 0x9e68
+    shutdown_peripheral_quiesce()        # 0x4c80
+    interrupt_priorities_zero_all()      # 0x4cf0 (called at 0x9e94)
+    PFDR_W bit 3 = 1
+    halt
 ```
 
 ## 4. Proof — evidence and validation
@@ -286,11 +303,12 @@ shutdown_peripheral_quiesce():           # 0x4c80 <- 0x9e68 recovery_finalize_se
 | 0x00048cc0 | `shutdown_allowed_flag` | computes 0xffffccc1 |
 | 0x000487d6 | `engine_stop_conditions_eval` | rpm/voltage/coolant/E2 shutdown conditions |
 | 0x000252c2 | `key_off_shutdown_state_machine` | key-off states → 0x9ea2 |
-| 0x00009ea2 | `shutdown_wait_key_pin_then_halt` | release latch, pulse PB15 while key low, halt |
+| 0x00009ea2 | `shutdown_wait_key_pin_then_halt` | clears PFDR bit 3, pulses PB15 while the key pin is low, then halts |
 | 0x00009e68 | `recovery_finalize_set_pf3_halt` | 0x4c80 quiesce, PF3=1, halt |
 | 0x00004c80 | `shutdown_peripheral_quiesce` | incl. 0x5024 wdt_disable, 0x50aa port setup; caller 0x9e68 |
-| 0x00004cf0 | `interrupt_priorities_zero_all` | IPRA–IPRL = 0; called at 0x9f34 |
-| 0x00004dee | `interrupt_priorities_app_default` | IPRA–IPRL app values (IPRL=0x9909), ICR=0xff |
+| 0x00004cf0 | `interrupt_priorities_zero_all` | IPRA–IPRL = 0; called at 0x9e94 |
+| 0x00004d2e | `ref_setRegisters` | IPR app defaults (IPR block 0x4d9e–0x4de8), IPRL = 0x9909, ICR = 0xff |
+| 0x00004dee | `ubc_setup_disable` | UBC shutdown: UBAR/UBAMR = 0x7fffffff, UBBR = 0xe8, UBCR = 0 (disabled); called from 0x4c80 |
 | 0x000050aa | `candidate_gpio_port_direction_setup` | PBIOR=0xf484, PDIOR=0x29ff, PBCRH=0x1450, PDCRH=0 |
 | 0x000051c8 | `candidate_gpio_port_control_setup` | port control regs for running config; caller 0x4d2e |
 | 0x00004d2e | `ref_setRegisters` | peripheral init incl. IPRL=0x9909 (calls 0x51c8) |
@@ -340,16 +358,17 @@ shutdown_peripheral_quiesce():           # 0x4c80 <- 0x9e68 recovery_finalize_se
 
 ### 4.2 Labeling applied
 
-- 11 new function aliases + 1 RAM alias appended to
+- 10 new function aliases + 1 RAM alias appended to
   [`accepted_function_aliases.tsv`](../investigations/60E15120_N3J1E/labeling/source_review/accepted_function_aliases.tsv)
   / `accepted_ram_aliases.tsv` by the idempotent, re-runnable
-  `utilities/scripts/rx8-pcm-pipeline/review_power_management_labels.py`
-  (wired into `rebuild.sh` after the ignition pass); medium-confidence rows
-  carry the `candidate_` prefix in the export.
-- Two corrections applied in place by the same pass: 0x5e0c renamed
-  `wdt_iti_fatal_trap` → `fatal_trap_vec_0xd6` (vector attribution), and the
-  0x572 evidence corrected (the 0x5a00 word is a TCNT reload, not a TCSR write).
-- Pass record: `data/labels/60E15120_N3J1E/power_management_labels.json`.
+  `utilities/scripts/rx8-pcm-pipeline/review_power_management_labels.py`,
+  wired into `rebuild.sh` after the ignition step; medium-confidence rows carry
+  the `candidate_` prefix in the export.
+- Three entries corrected in place: 0x5e0c renamed `wdt_iti_fatal_trap` →
+  `fatal_trap_vec_0xd6` (vector attribution), 0x4dee renamed →
+  `ubc_setup_disable` (peripheral attribution), and the 0x572 evidence
+  corrected (the 0x5a00 word is a TCNT reload, not a TCSR write).
+- Label record: `data/labels/60E15120_N3J1E/power_management_labels.json`.
 - Fold-back: the names were carried into the decompiled export
   (`functions/`, `firmware_decompiled.c`, `named/firmware_named.c`,
   `function_index.tsv`, `callgraph.tsv`, `symbols.tsv`,
@@ -361,31 +380,44 @@ shutdown_peripheral_quiesce():           # 0x4c80 <- 0x9e68 recovery_finalize_se
 
 ### 4.3 Corrections
 
-1. **WDT ITI vector attribution.** Earlier docs (`docs/learnings.md`,
-   `docs/architecture/flash-memory-layout.md`, `os_scheduler_can_ivt_report.md`,
-   `os_scheduling_deep_dive_report.md`) called IVT slot 0x7ffa8
+1. **WDT ITI vector attribution.** Earlier docs ([`docs/learnings.md`](../learnings.md),
+   [`docs/architecture/flash-memory-layout.md`](../architecture/flash-memory-layout.md),
+   [`os_scheduler_can_ivt_report.md`](../investigations/60E15120_N3J1E/os_scheduler_can_ivt_report.md),
+   [`os_scheduling_deep_dive_report.md`](../investigations/60E15120_N3J1E/os_scheduling_deep_dive_report.md))
+   called IVT slot 0x7ffa8
    (offset 0x358, vec 214) the "WDT ITI". Per `Sh7055h.pdf` table 7.3, vec 214
    is SCI3 TXI3; the WDT ITI is vec 224 at offset 0x380 (slot 0x7ffd0 → 0x3220
    → 0x5ec8, trap param 0xe0). Both slots are deliberate fatal traps, so
-   behavior is unchanged; all four docs and `os_scheduling_labels.json` were
-   corrected in the same change. The HCAN0 RM0 slot is 0x7ffc8 (vec 222), not
-   0x7ffa0 — also fixed in `learnings.md`.
-2. **0x5a00 keyed write.** The ignition pass described `wdt_keyed_reset` 0x572
-   as writing "TCSR = 0x5a00"; per `Sh7055h.pdf` §13.2.4 the 0x5A upper key
-   selects TCNT (reload to 0), and only the following 0xa53c writes TCSR.
-   Corrected in the source-review TSV (0x572 evidence), the export comments,
-   `ignition_power_state_labels.json` (via its generator),
-   `ignition_power_state_report.md` and `reviews/ignition_power_state/README.md`.
+   behavior is unchanged; all four docs and `os_scheduling_labels.json` carry
+   the corrected attribution. The HCAN0 RM0 slot is 0x7ffc8 (vec 222), not
+   0x7ffa0 — also fixed in [`docs/learnings.md`](../learnings.md).
+2. **0x5a00 keyed write.** [`ignition_power_state_report.md`](../investigations/60E15120_N3J1E/ignition_power_state_report.md)
+   described `wdt_keyed_reset` 0x572 as writing "TCSR = 0x5a00"; per
+   `Sh7055h.pdf` §13.2.4 the 0x5A upper key selects TCNT (reload to 0), and
+   only the following 0xa53c writes TCSR. Corrected in the source-review TSV
+   (0x572 evidence), the export comments,
+   `data/labels/60E15120_N3J1E/ignition_power_state_labels.json` (via its generator),
+   [`ignition_power_state_report.md`](../investigations/60E15120_N3J1E/ignition_power_state_report.md)
+   and [`reviews/ignition_power_state/README.md`](../investigations/60E15120_N3J1E/reviews/ignition_power_state/README.md).
+3. **0x4dee peripheral attribution.** The label `interrupt_priorities_app_default`
+   did not match the body: the 24 bytes at 0x4dee write
+   0xffffec00/0xffffec04 (UBARH/UBAMRH+UBARL/UBAMRL) from the long pool
+   0x4e68 = 0x7fffffff, 0xffffec08 (UBBR) = 0xe8 from the word pool 0x4e4a, and
+   0xffffec0a (UBCR) = 0 — the user break controller, disabled. The IPR app
+   defaults (IPRL = 0x9909) are written by the adjacent
+   `ref_setRegisters` 0x4d2e. 0x4dee is now `ubc_setup_disable`, and its thunk
+   0x4e06 `jump_to_ubc_setup_disable`; corrected in the source-review TSVs, the
+   export and this report's memory map.
 
 ### 4.4 Files
 
 | Artifact | Path |
 |---|---|
 | Review evidence + notes + validation | [`docs/investigations/60E15120_N3J1E/reviews/power_management/](../investigations/60E15120_N3J1E/reviews/power_management/README.md) |
-| Raw-bin re-verify log (83 checks) | [`reviews/power_management/rawbin_reverify_log.txt`](../investigations/60E15120_N3J1E/reviews/power_management/rawbin_reverify_log.txt), generator `utilities/scripts/rx8-pcm-pipeline/verify_power_management_chain.py` |
-| Pass record (labels JSON) | `data/labels/60E15120_N3J1E/power_management_labels.json` |
-| Label pass (idempotent, in `rebuild.sh`) | `utilities/scripts/rx8-pcm-pipeline/review_power_management_labels.py` |
-| Static tests | `tests/test_power_management.py` (20 tests) |
+| Raw-bin re-verify log (89 checks) | [`reviews/power_management/rawbin_reverify_log.txt`](../investigations/60E15120_N3J1E/reviews/power_management/rawbin_reverify_log.txt), generator `utilities/scripts/rx8-pcm-pipeline/verify_power_management_chain.py` |
+| Label record (JSON) | `data/labels/60E15120_N3J1E/power_management_labels.json` |
+| Label generator (idempotent, in `rebuild.sh`) | `utilities/scripts/rx8-pcm-pipeline/review_power_management_labels.py` |
+| Static tests | `tests/test_power_management.py` (22 tests) |
 | Dynamic emulator tests | `tests/test_power_management_dynamic.py` (8 tests) |
 | Hardware reference | [`docs/references/Sh7055h.pdf`](../references/Sh7055h.pdf) §13 (WDT), table 7.3 (vectors) |
 | Pinout (terminals) | [`docs/architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md`](../architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md) |
@@ -394,10 +426,10 @@ shutdown_peripheral_quiesce():           # 0x4c80 <- 0x9e68 recovery_finalize_se
 
 - ROM SHA-256 `a7cd953c…f264f1` verified by `validate_export.py` (pass) and
   re-filled `data/labels/60E15120_N3J1E/validation.json`.
-- `verify_power_management_chain.py` — 83/83 raw-ROM checks pass
+- `verify_power_management_chain.py` — 89/89 raw-ROM checks pass
   (pool words, instruction bytes, IVT slots, symbols).
 - `python -m pytest tests/test_power_management.py tests/test_power_management_dynamic.py`
-  — 28 passed. Dynamic: boot logs PB15 heartbeat toggles; 0x31c clears OVF and
+  — 30 passed. Dynamic: boot logs PB15 heartbeat toggles; 0x31c clears OVF and
   toggles PB15 only when OVF is set; 0x11cc increments/saturates the counter
   0xffffdfa0 and returns it; 0x11c4 clears it; 0x5024 reads back TCSR=0x18;
   0x572/0x1364 re-key TCSR=0x3c; 0xa850 pulses PB15 high→low; 0x5ec8 reaches
@@ -405,13 +437,17 @@ shutdown_peripheral_quiesce():           # 0x4c80 <- 0x9e68 recovery_finalize_se
 - `validate_reports.py` (this report's memory map machine-checked),
   `verify_claims.py`, `verify_readability.py`, `verify_math_units.py`,
   `tests/test_reviewed_name_foldback.py`, `tests/test_label_artifact_consistency.py`
-  — all green in the same change.
+  — all pass on this tree.
 
 ### 4.6 Limits
 
 - PB15 → external watchdog chip → power-cut routing and the PD11 → terminal
   4E hop are board-level, unverified (design doc §5.6 note; discrepancy D2).
-  The firmware establishes only the port bits and their values.
+  The firmware establishes only the port bits and their values. The backup
+  feed is the pinout's connector terminal 5J ("Backup power supply (KAM)",
+  [`mazda-rx-8-pcm-pinout-series-1.md`](../architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md)),
+  not an MCU pin: the SH7055 exposes no separate keep-alive pin, and the
+  terminal ↔ board-feed hop is not traced here.
 - Wall-clock periods are computed at φ=40 MHz (the manual's table value); the
   PCM's φ is not pinned in this repo, and emulator cycles are not real time, so
   the 3.3 ms OVF interval and the 0x2e/0x5f6 counter thresholds are unmeasured

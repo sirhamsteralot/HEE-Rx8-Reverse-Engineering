@@ -389,7 +389,7 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 
 ## 8. Files
 
-- This report: `docs/investigations/60E15120_N3J1E/os_scheduling_deep_dive_report.md`
+- This report: [`os_scheduling_deep_dive_report.md`](os_scheduling_deep_dive_report.md)
 - Cross-link added to [`os_scheduler_can_ivt_report.md`](os_scheduler_can_ivt_report.md) (Related reports line + §12 addendum).
 - Labeling pass artifacts (§6): `data/labels/60E15120_N3J1E/os_scheduling_labels.json`;
   appended rows in `labeling/source_review/accepted_{function,ram,lookup}_aliases.tsv`;
@@ -591,7 +591,7 @@ in §14 (ROADMAP C item 7, 2026-11-05)** — the task-level map is now complete.
 | 0x00d87c | scheduler group pointer table → 0xd9cc, 0xd944, 0x67d00 (8 B records {target, nargs, handler}) |
 | 0x00d9cc / 0x00d944 / 0x00d9f4… | group 0 / group 1 / group 2 descriptor records |
 | 0x00a0de–0x00a22c | post wrappers (0x9630 with fixed group/idx) |
-| 0x07fc50 | IVT at VBR (236 slots; used: 0x2c8 CMI10B, 0x378 CAN RX, 0x358 WDT ITI, …) |
+| 0x07fc50 | IVT at VBR (236 slots; used: 0x2c8 CMI10B, 0x378 CAN RX, 0x380 WDT ITI, 0x358 SCI3 TXI3, …) |
 
 #### Registers
 

@@ -7,7 +7,7 @@ service thresholds in 0x1378), the WDT ITI vector attribution (vec 224 /
 IVT slot 0x7ffd0 -> 0x3220 -> 0x5ec8; vec 214 / 0x7ffa8 -> 0x30b8 -> 0x5e0c),
 the external-watchdog heartbeat on PB15 (0xa850 pulse, toggles in 0x31c/0x11cc),
 the main-relay hold output PD11 (0x251d0) and its port setup (0x50aa/0x51c8),
-the shutdown quiesce path (0x4c80/0x4cf0/0x4dee), the callgraph edges, and the
+the shutdown quiesce path (0x4c80/0x4cf0/0x4dee UBC disable), the callgraph edges, and the
 labels JSON <-> accepted TSV coverage + export integration of the new aliases.
 
 Run: python -m pytest tests/test_power_management.py
@@ -182,12 +182,25 @@ def test_port_setup_0x50aa_pools():
     assert u16(0x51A4) == 0xF742           # PDCRH_W address (0 -> PD11 GPIO)
 
 
-def test_interrupt_priorities_0x4dee_pools():
+def test_interrupt_priorities_ref_setregisters_0x4d2e_pools():
+    # IPR app defaults live in ref_setRegisters 0x4d2e (IPR block 0x4d9e-0x4de8)
     assert u16(0x4E30) == 0xED00           # IPRA_W address cell
     assert u16(0x4E66) == 0x9909           # IPRL value: WDT ITI priority bits[7:4] = 0
-    # body anchors (disasm 0x4dee-0x4e06): mov.l/mov.w pool pairs + rts + delay slot
-    assert ROM[0x4DEE:0x4DF0] == bytes.fromhex("d41e")
-    assert ROM[0x4E02:0x4E06] == bytes.fromhex("000b2131")
+    assert struct.unpack(">I", ROM[0x4E64:0x4E68])[0] == 0x00009909
+
+
+def test_ubc_setup_disable_0x4dee_pools():
+    # 0x4dee programs the user break controller, not the IPRs
+    assert struct.unpack(">I", ROM[0x4E68:0x4E6C])[0] == 0x7FFFFFFF  # UBAR/UBAMR value
+    assert u16(0x4E46) == 0xEC00           # 0xffffec00 UBC_UBARH
+    assert u16(0x4E48) == 0xEC04           # 0xffffec04 UBC_UBAMRH
+    assert u16(0x4E4A) == 0x00E8           # UBBR value
+    assert u16(0x4E4C) == 0xEC08           # 0xffffec08 UBC_UBBR
+    assert u16(0x4E4E) == 0xEC0A           # 0xffffec0a UBC_UBCR
+    # body anchors (disasm 0x4dee-0x4e06): two long stores, two word stores,
+    # UBCR = 0 and rts + delay-slot word store
+    assert ROM[0x4DEE:0x4DF2] == bytes.fromhex("d41e9329")
+    assert ROM[0x4DFE:0x4E06] == bytes.fromhex("e3009125000b2131")
 
 
 # --- callgraph edges -----------------------------------------------------------
@@ -258,7 +271,7 @@ def test_export_integration():
         "00001378": "main_application_loop",
         "00004c80": "shutdown_peripheral_quiesce",
         "00004cf0": "interrupt_priorities_zero_all",
-        "00004dee": "interrupt_priorities_app_default",
+        "00004dee": "ubc_setup_disable",
         "00000624": "boot_clean_marker_check",
         "00000364": "candidate_reset_cause_dispatch",
         "00022f54": "candidate_power_latch_init_batch",

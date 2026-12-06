@@ -122,9 +122,16 @@ CHECKS: list[tuple[str, object, int | str, str]] = [
     ('w16', 0x518A, 0xF740, '0x50aa PDIOR_W address pool 0x518a = 0xf740'),
     ('w16', 0x51A2, 0x1450, '0x50aa PBCRH value pool 0x51a2 = 0x1450 (PB15 GPIO)'),
     ('w16', 0x51A4, 0xF742, '0x50aa PDCRH_W address pool 0x51a4 = 0xf742 (0 -> PD11 GPIO)'),
-    # --- 0x4dee interrupt_priorities_app_default ---------------------------------
-    ('w16', 0x4E30, 0xED00, '0x4dee IPRA_W address pool 0x4e30 = 0xed00'),
-    ('w16', 0x4E66, 0x9909, '0x4dee IPRL value pool 0x4e66 = 0x9909 (WDT ITI prio bits[7:4]=0)'),
+    # --- 0x4d2e ref_setRegisters: IPR app defaults -------------------------------
+    ('w16', 0x4E30, 0xED00, '0x4d2e IPRA_W address pool 0x4e30 = 0xed00'),
+    ('w16', 0x4E66, 0x9909, '0x4d2e IPRL value pool 0x4e64 long low half 0x4e66 = 0x9909 (WDT ITI prio bits[7:4]=0)'),
+    # --- 0x4dee ubc_setup_disable ------------------------------------------------
+    ('w32', 0x4E68, 0x7FFFFFFF, '0x4dee UBC compare/mask long pool 0x4e68 = 0x7fffffff'),
+    ('w16', 0x4E46, 0xEC00, '0x4dee UBAR address pool 0x4e46 = 0xec00 (0xffffec00)'),
+    ('w16', 0x4E48, 0xEC04, '0x4dee UBAMR address pool 0x4e48 = 0xec04 (0xffffec04)'),
+    ('w16', 0x4E4A, 0x00E8, '0x4dee UBBR value pool 0x4e4a = 0xe8'),
+    ('w16', 0x4E4C, 0xEC08, '0x4dee UBBR address pool 0x4e4c = 0xec08 (0xffffec08)'),
+    ('w16', 0x4E4E, 0xEC0A, '0x4dee UBCR address pool 0x4e4e = 0xec0a (0xffffec0a)'),
     # --- peripheral symbols -------------------------------------------------------
     ('sym', 'ffffec10', 'WDT_TCSR[RW]_B', 'symbols.tsv WDT_TCSR = 0xffffec10'),
     ('sym', 'ffffec11', 'WDT_TCNT_B', 'symbols.tsv WDT_TCNT = 0xffffec11'),

@@ -144,7 +144,7 @@ caller	callee	callee_name
 000046cc	0000481c	FUN_0000481c
 00004c80	0000505a	FUN_0000505a
 00004c80	00004fd6	FUN_00004fd6
-00004c80	00004dee	interrupt_priorities_app_default
+00004c80	00004dee	ubc_setup_disable
 00004c80	00005024	wdt_disable
 00004c80	00004e6c	FUN_00004e6c
 00004c80	000050aa	candidate_gpio_port_direction_setup
@@ -154,7 +154,7 @@ caller	callee	callee_name
 00004c80	00005062	FUN_00005062
 00004c80	0000503e	FUN_0000503e
 00004c80	00004e0e	FUN_00004e0e
-00004cb6	00004e06	jump_to_interrupt_priorities_app_default
+00004cb6	00004e06	jump_to_ubc_setup_disable
 00004cb6	00005056	FUN_00005056
 00004cb6	0000503a	FUN_0000503a
 00004cb6	00004e12	FUN_00004e12

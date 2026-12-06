@@ -1604,8 +1604,8 @@ address	name	type	source
 00004d2e	ref_setRegisters	Function	USER_DEFINED
 00004d9e	LAB_00004d9e	Label	DEFAULT
 00004dea	FUN_00004dea	Function	DEFAULT
-00004dee	interrupt_priorities_app_default	Function	DEFAULT
-00004e06	jump_to_interrupt_priorities_app_default	Function	DEFAULT
+00004dee	ubc_setup_disable	Function	DEFAULT
+00004e06	jump_to_ubc_setup_disable	Function	DEFAULT
 00004e0a	FUN_00004e0a	Function	DEFAULT
 00004e0e	FUN_00004e0e	Function	DEFAULT
 00004e12	FUN_00004e12	Function	DEFAULT

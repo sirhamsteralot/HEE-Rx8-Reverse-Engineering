@@ -7,7 +7,7 @@ void FUN_00004cb6(void)
 
 {
   FUN_00004dea();
-  jump_to_interrupt_priorities_app_default();
+  jump_to_ubc_setup_disable();
   FUN_00004e0a();
   FUN_00004e12();
   FUN_00004f00();

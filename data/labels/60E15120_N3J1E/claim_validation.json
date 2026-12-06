@@ -193,7 +193,8 @@
       "subsystem-logic/power_management_report.md": {
         "reg_pairs": 6,
         "call_claims": 0,
-        "pool_claims": 0
+        "pool_claims": 0,
+        "word_assigns": 1
       },
       "subsystem-logic/sbl_bootloader_report.md": {
         "reg_pairs": 0,
@@ -340,8 +341,8 @@
       "reviews/power_management/README.md": {
         "reg_pairs": 1,
         "call_claims": 0,
-        "pool_claims": 0,
-        "word_assigns": 2
+        "pool_claims": 1,
+        "word_assigns": 4
       },
       "reviews/sbl_bootloader/README.md": {
         "reg_pairs": 0,
@@ -368,7 +369,7 @@
         "reg_pairs": 56,
         "call_claims": 7,
         "pool_claims": 16,
-        "word_assigns": 477,
+        "word_assigns": 483,
         "desc_claims": 1
       }
     },

@@ -7,7 +7,7 @@
     "00005024": {
       "alias": "wdt_disable",
       "confidence": "high",
-      "evidence": "Was ref_writeWatchdog_disable_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x514e=0x5a1f, 0x5150=0xec12), rts delay slot writes long pool 0x51ac = 0x0000a518 to 0xffffec10 (pool 0x5152=0xec10): TCSR 0x18 = TME=0, timer stopped (Sh7055h.pdf 13.2.2 bit 5). Caller 0x4c80 shutdown_peripheral_quiesce (callgraph 0x4c80->0x5024); 0x5032 is a 4-byte bra back to 0x5024."
+      "evidence": "Was ref_writeWatchdog_disable_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x514e=0x5a1f, 0x5150=0xec12), rts delay slot stores the low word of long pool 0x51ac (0xa518) as a word write (mov.w r0,@r2) to 0xffffec10 (pool 0x5152=0xec10): TCSR 0x18 = TME=0, timer stopped (Sh7055h.pdf 13.2.2 bit 5). Caller 0x4c80 shutdown_peripheral_quiesce (callgraph 0x4c80->0x5024); 0x5032 is a 4-byte bra back to 0x5024."
     },
     "00005ec8": {
       "alias": "wdt_iti_fatal_trap_vec_0xe0",
@@ -22,17 +22,12 @@
     "00004c80": {
       "alias": "shutdown_peripheral_quiesce",
       "confidence": "high",
-      "evidence": "Shutdown quiesce, called from 0x9e68 recovery_finalize_set_pf3_halt (callgraph 0x9e68->0x4c80): jsr 0x5292, ICR_W=0xff, 0x4dee (interrupt_priorities_app_default), 0x4e0e, 0x4e6c, 0x4fd6, 0x5024 (wdt_disable - stops the internal WDT before halt), 0x5036, 0x503e, 0x505a, 0x5062, 0x50aa (gpio_port_direction_setup), 0x527e ref_callsFlash_."
+      "evidence": "Shutdown quiesce, called from 0x9e68 recovery_finalize_set_pf3_halt (callgraph 0x9e68->0x4c80): jsr 0x5292, ICR_W=0xff, 0x4dee (ubc_setup_disable - UBC off), 0x4e0e, 0x4e6c, 0x4fd6, 0x5024 (wdt_disable - stops the internal WDT before halt), 0x5036, 0x503e, 0x505a, 0x5062, 0x50aa (gpio_port_direction_setup), 0x527e ref_callsFlash_."
     },
     "00004cf0": {
       "alias": "interrupt_priorities_zero_all",
       "confidence": "high",
-      "evidence": "Writes IPRA_W..IPRL_W (0xffffed00..0xffffed16, symbols.tsv) all = 0: masks every IRQ/module interrupt. Called from 0x9e68 via pool 0x9f34=0x4cf0 (recovery finalize before halt)."
-    },
-    "00004dee": {
-      "alias": "interrupt_priorities_app_default",
-      "confidence": "high",
-      "evidence": "Writes IPRA..IPRL = 0, 0x9000, 0xb, 0x9099, 0x990, 0x9090, 0x9099, 0x9999, 0x99b0, 0x999, 0x9999, 0x9909 and ICR_W=0xff (same block as the tail of ref_setRegisters 0x4d2e); IPRL=0x9909 leaves WDT ITI priority bits[7:4] = 0 -> masked (Sh7055h.pdf table 7.3: WDT ITI in IPRL 7-4). Caller 0x4c80."
+      "evidence": "Zeroes all twelve IPR words: three pool bases (pools 0x4d28/0x4d2a/0x4d2c) with +6 stride writes cover 0xffffed00..0xffffed16 (symbols.tsv) - masks every IRQ/module interrupt. Called from 0x9e68: jsr @r2 at 0x9e94, long pool 0x9f34 = 0x00004cf0 (recovery finalize before halt)."
     },
     "00000624": {
       "alias": "boot_clean_marker_check",
@@ -61,9 +56,13 @@
     }
   },
   "corrected_function_aliases": {
+    "00004dee": {
+      "alias": "ubc_setup_disable",
+      "evidence": "CORRECTED (was interrupt_priorities_app_default): the 24-byte body writes the user break controller, not the IPRs: long pool 0x4e68=0x7fffffff stored to 0xffffec00 and 0xffffec04 (UBC_UBARH/UBARL and UBC_UBAMRH/UBAMRL, pools 0x4e46=0xec00, 0x4e48=0xec04), word pool 0x4e4a=0xe8 stored to 0xffffec08 (UBC_UBBR), and 0 stored to 0xffffec0a (UBC_UBCR = 0, controller disabled; pools 0x4e4c=0xec08, 0x4e4e=0xec0a). The IPR app defaults incl. IPRL=0x9909 are written inside ref_setRegisters 0x4d2e (pools 0x4e30..0x4e66). Called from 0x4c80 shutdown quiesce."
+    },
     "00000572": {
       "alias": "wdt_keyed_reset",
-      "evidence": "Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot writes long pool 0x5ac=0x0000a53c to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR."
+      "evidence": "Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot stores the low word of long pool 0x5ac (0xa53c) as a word write (mov.w r0,@r4) to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR."
     },
     "00005e0c": {
       "alias": "fatal_trap_vec_0xd6",
@@ -81,7 +80,7 @@
   "code_entry_points": {
     "0x00001364": {
       "alias": "wdt_keyed_reset_warm_path",
-      "evidence": "Byte-identical 20-byte body to 0x572 wdt_keyed_reset (unique_exact_bytes in matched_functions.tsv): RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x1432=0x5a1f, 0x1434=0xec12), then 0x5a1f-0x1f=0x5a00 written to 0xffffec10 (pool 0x1436=0xec10) - 0x5A upper key = TCNT reload to 0 per Sh7055h.pdf 13.2.4 - read-back at 0x1370, rts delay slot writes long pool 0x1444=0x0000a53c to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512). Caller: 0x1038 warm_reset_dispatcher (pool 0x107a=0x1364, callgraph 0x1038->0x1364). Kept as an entry note, not a TSV alias, because its file stem ref_resetWatchdog_ is shared with 0x572."
+      "evidence": "Byte-identical 20-byte body to 0x572 wdt_keyed_reset (unique_exact_bytes in matched_functions.tsv): RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x1432=0x5a1f, 0x1434=0xec12), then 0x5a1f-0x1f=0x5a00 written to 0xffffec10 (pool 0x1436=0xec10) - 0x5A upper key = TCNT reload to 0 per Sh7055h.pdf 13.2.4 - read-back at 0x1370, rts delay slot stores the low word of long pool 0x1444 (0xa53c) as a word write (mov.w r0,@r4) to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512). Caller: 0x1038 warm_reset_dispatcher (pool 0x107a=0x1364, callgraph 0x1038->0x1364). Kept as an entry note, not a TSV alias, because its file stem ref_resetWatchdog_ is shared with 0x572."
     },
     "0x7ffd0": {
       "alias": "ivt_slot_vec_224_wdt_iti",

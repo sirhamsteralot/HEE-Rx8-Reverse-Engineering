@@ -26,17 +26,15 @@ FUNCTIONS = [
     # file stem `ref_resetWatchdog_` is shared with 0x572, so an alias would cross-rename
     # 0x572's body. It is tracked as a code_entry_point below instead.
     ("00005024", "wdt_disable", "high",
-     "Was ref_writeWatchdog_disable_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x514e=0x5a1f, 0x5150=0xec12), rts delay slot writes long pool 0x51ac = 0x0000a518 to 0xffffec10 (pool 0x5152=0xec10): TCSR 0x18 = TME=0, timer stopped (Sh7055h.pdf 13.2.2 bit 5). Caller 0x4c80 shutdown_peripheral_quiesce (callgraph 0x4c80->0x5024); 0x5032 is a 4-byte bra back to 0x5024."),
+     "Was ref_writeWatchdog_disable_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x514e=0x5a1f, 0x5150=0xec12), rts delay slot stores the low word of long pool 0x51ac (0xa518) as a word write (mov.w r0,@r2) to 0xffffec10 (pool 0x5152=0xec10): TCSR 0x18 = TME=0, timer stopped (Sh7055h.pdf 13.2.2 bit 5). Caller 0x4c80 shutdown_peripheral_quiesce (callgraph 0x4c80->0x5024); 0x5032 is a 4-byte bra back to 0x5024."),
     ("00005ec8", "wdt_iti_fatal_trap_vec_0xe0", "high",
      "WDT ITI handler: IVT slot 0x7ffd0 (VBR 0x7fc50 set by ldc at 0xd206, pool 0xd2c0=0x7fc50; offset 0x380 = vec 224 = WDT ITI per Sh7055h.pdf table 7.3, IPRL bits 7-4) holds u32 0x3220 (ROM byte-verified); trampoline 0x3220 jsr long 0x3234=0x3238 (interrupt_entry_save_context) then jmp long 0x3230=0x5ec8; 6-byte body calls fatal_interrupt_trap(0xe0) = 0x5348 with param 224 - deliberate halt. WDT ITI priority is 0 (IPRL=0x9909, 0x4dee/0x4d2e) so it never fires while masked; OVF is serviced by polling (0x31c/0x11cc)."),
     ("00001378", "main_application_loop", "high",
      "Warm-path main loop (reached from 0x1038 warm_reset_dispatcher via pool 0x1082=0x1378; do-while(true) at 0x1454): entry jsr 0x11c4 (pool 0x1438=0x11c4, clears OVF counter 0xffffdfa0); each iteration at 0x1414 jsr 0x11cc (pool 0x1440=0x11cc = WDT service + PB15 toggle, returns u16 OVF counter); counter >= 0x2e (r9, mov #0x2e at 0x1382) while immo-auth flag r12 set -> jsr 0x11c4 clear + drop auth (0x1448 cmp/ge r9,r4, jsr @r13); counter >= 0x5f6 (r8 = pool 0x143a=0x5f6) otherwise -> jsr 0x16dc ref_handleException_(0) (pool 0x1442=0x16dc) at 0x1428; also dispatches on byte 0xffffd3f0 (pool 0x150a=0xd3f0) to handlers 0x170a..0x1e34."),
     ("00004c80", "shutdown_peripheral_quiesce", "high",
-     "Shutdown quiesce, called from 0x9e68 recovery_finalize_set_pf3_halt (callgraph 0x9e68->0x4c80): jsr 0x5292, ICR_W=0xff, 0x4dee (interrupt_priorities_app_default), 0x4e0e, 0x4e6c, 0x4fd6, 0x5024 (wdt_disable - stops the internal WDT before halt), 0x5036, 0x503e, 0x505a, 0x5062, 0x50aa (gpio_port_direction_setup), 0x527e ref_callsFlash_."),
+     "Shutdown quiesce, called from 0x9e68 recovery_finalize_set_pf3_halt (callgraph 0x9e68->0x4c80): jsr 0x5292, ICR_W=0xff, 0x4dee (ubc_setup_disable - UBC off), 0x4e0e, 0x4e6c, 0x4fd6, 0x5024 (wdt_disable - stops the internal WDT before halt), 0x5036, 0x503e, 0x505a, 0x5062, 0x50aa (gpio_port_direction_setup), 0x527e ref_callsFlash_."),
     ("00004cf0", "interrupt_priorities_zero_all", "high",
-     "Writes IPRA_W..IPRL_W (0xffffed00..0xffffed16, symbols.tsv) all = 0: masks every IRQ/module interrupt. Called from 0x9e68 via pool 0x9f34=0x4cf0 (recovery finalize before halt)."),
-    ("00004dee", "interrupt_priorities_app_default", "high",
-     "Writes IPRA..IPRL = 0, 0x9000, 0xb, 0x9099, 0x990, 0x9090, 0x9099, 0x9999, 0x99b0, 0x999, 0x9999, 0x9909 and ICR_W=0xff (same block as the tail of ref_setRegisters 0x4d2e); IPRL=0x9909 leaves WDT ITI priority bits[7:4] = 0 -> masked (Sh7055h.pdf table 7.3: WDT ITI in IPRL 7-4). Caller 0x4c80."),
+     "Zeroes all twelve IPR words: three pool bases (pools 0x4d28/0x4d2a/0x4d2c) with +6 stride writes cover 0xffffed00..0xffffed16 (symbols.tsv) - masks every IRQ/module interrupt. Called from 0x9e68: jsr @r2 at 0x9e94, long pool 0x9f34 = 0x00004cf0 (recovery finalize before halt)."),
     ("00000624", "boot_clean_marker_check", "high",
      "Returns (byte @0xffffdfec == 0x55): mov.w pool 0x6c2=0xdfec, mov.b @r0,r0 at 0x626, cmp/eq 0x55 at 0x62a, r4 = 1/0. Called from 0x5b0 wdt_overflow_reset_check which stores the result to reset_cause 0xffffdfa8 (pool 0x6b6=0xdfa8). 0x55 marks a previous boot that completed the ring dispatch cleanly (sbl_bootloader_labels ring scan requires 0xffffdfec=='U'); 0x450 writes 0xaa when not 0x55."),
     ("00000364", "reset_cause_dispatch", "medium",
@@ -52,10 +50,14 @@ FUNCTIONS = [
 # In-place corrections to existing accepted rows (alias + evidence rewritten; the
 # write_rows pass keeps every other line byte-exact, so re-running is idempotent).
 CORRECTIONS = [
+    # zeroed out: 0x4dee is NOT the IPR app-default block - its 24-byte body
+    # programs the user break controller (UBC), see evidence below
+    ("00004dee", "ubc_setup_disable",
+     "CORRECTED (was interrupt_priorities_app_default): the 24-byte body writes the user break controller, not the IPRs: long pool 0x4e68=0x7fffffff stored to 0xffffec00 and 0xffffec04 (UBC_UBARH/UBARL and UBC_UBAMRH/UBAMRL, pools 0x4e46=0xec00, 0x4e48=0xec04), word pool 0x4e4a=0xe8 stored to 0xffffec08 (UBC_UBBR), and 0 stored to 0xffffec0a (UBC_UBCR = 0, controller disabled; pools 0x4e4c=0xec08, 0x4e4e=0xec0a). The IPR app defaults incl. IPRL=0x9909 are written inside ref_setRegisters 0x4d2e (pools 0x4e30..0x4e66). Called from 0x4c80 shutdown quiesce."),
     # evidence-only correction: the 0x5a00 word write to 0xffffec10 is a TCNT
     # reload (key 0x5A), not a TCSR write (key 0xA5) - Sh7055h.pdf 13.2.4
     ("00000572", "wdt_keyed_reset",
-     "Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot writes long pool 0x5ac=0x0000a53c to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR."),
+     "Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot stores the low word of long pool 0x5ac (0xa53c) as a word write (mov.w r0,@r4) to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR."),
     ("00005e0c", "fatal_trap_vec_0xd6",
      "CORRECTED (was wdt_iti_fatal_trap): its IVT slot 0x7ffa8 = VBR 0x7fc50 + 0x358 = vec 214, which Sh7055h.pdf table 7.3 lists as SCI3 TXI3, not WDT ITI. Slot -> u32 0x30b8 -> trampoline 0x30b8 (jsr long 0x30cc=0x3238, jmp long 0x30c8=0x5e0c) -> this 6-byte body calls fatal_interrupt_trap(0xd6) = 0x5348, param 0xd6 = 214. The WDT ITI is vec 224 (offset 0x380, slot 0x7ffd0 -> 0x3220 -> 0x5ec8 wdt_iti_fatal_trap_vec_0xe0). Both slots are deliberate fatal traps; only the vector attribution changes."),
 ]
@@ -71,7 +73,7 @@ LOOKUP = []
 CODE_ENTRY_POINTS = {
     "0x00001364": {
         "alias": "wdt_keyed_reset_warm_path",
-        "evidence": "Byte-identical 20-byte body to 0x572 wdt_keyed_reset (unique_exact_bytes in matched_functions.tsv): RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x1432=0x5a1f, 0x1434=0xec12), then 0x5a1f-0x1f=0x5a00 written to 0xffffec10 (pool 0x1436=0xec10) - 0x5A upper key = TCNT reload to 0 per Sh7055h.pdf 13.2.4 - read-back at 0x1370, rts delay slot writes long pool 0x1444=0x0000a53c to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512). Caller: 0x1038 warm_reset_dispatcher (pool 0x107a=0x1364, callgraph 0x1038->0x1364). Kept as an entry note, not a TSV alias, because its file stem ref_resetWatchdog_ is shared with 0x572."
+        "evidence": "Byte-identical 20-byte body to 0x572 wdt_keyed_reset (unique_exact_bytes in matched_functions.tsv): RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x1432=0x5a1f, 0x1434=0xec12), then 0x5a1f-0x1f=0x5a00 written to 0xffffec10 (pool 0x1436=0xec10) - 0x5A upper key = TCNT reload to 0 per Sh7055h.pdf 13.2.4 - read-back at 0x1370, rts delay slot stores the low word of long pool 0x1444 (0xa53c) as a word write (mov.w r0,@r4) to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512). Caller: 0x1038 warm_reset_dispatcher (pool 0x107a=0x1364, callgraph 0x1038->0x1364). Kept as an entry note, not a TSV alias, because its file stem ref_resetWatchdog_ is shared with 0x572."
     },
     "0x7ffd0": {
         "alias": "ivt_slot_vec_224_wdt_iti",

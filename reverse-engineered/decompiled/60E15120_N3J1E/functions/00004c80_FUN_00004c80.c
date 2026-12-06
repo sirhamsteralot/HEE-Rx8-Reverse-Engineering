@@ -11,7 +11,7 @@ void shutdown_peripheral_quiesce(void)
 {
   FUN_00005292();
   ICR_W = 0xff;
-  interrupt_priorities_app_default();
+  ubc_setup_disable();
   FUN_00004e0e();
   FUN_00004e6c();
   FUN_00004fd6();

@@ -9,15 +9,19 @@ looking for what could be wrong.
    at offset 0x380 (slot 0x7ffd0). Both ROM slots point to 6-byte bodies that
    `bra 0x5348` with the vector number in r4 (0x5e0c: 0xd6; 0x5ec8: 0xe0), so
    behavior is unchanged — only the attribution was wrong. Folded back into
-   `docs/learnings.md`, `docs/architecture/flash-memory-layout.md`,
-   `os_scheduler_can_ivt_report.md`, `os_scheduling_deep_dive_report.md`,
-   `os_scheduling_labels.json` and the source-review TSV in the same change.
-   The HCAN0 RM0 slot is 0x7ffc8 (offset 0x378, vec 222), not 0x7ffa0 — also
-   fixed in `learnings.md`.
+   [`docs/learnings.md`](../../../../learnings.md),
+   [`docs/architecture/flash-memory-layout.md`](../../../../architecture/flash-memory-layout.md),
+   [`os_scheduler_can_ivt_report.md`](../../os_scheduler_can_ivt_report.md),
+   [`os_scheduling_deep_dive_report.md`](../../os_scheduling_deep_dive_report.md),
+   `os_scheduling_labels.json` and the source-review TSV now carry the
+   corrected attribution. The HCAN0 RM0 slot is 0x7ffc8 (offset 0x378,
+   vec 222), not 0x7ffa0 — also fixed in
+   [`docs/learnings.md`](../../../../learnings.md).
 2. **"0x572 writes TCSR=0x5a00" — misread; it is a TCNT reload.** Both TCNT
    and TCSR are written at 0xffffec10 with keyed word writes; key 0x5A selects
    TCNT, 0xA5 selects TCSR (§13.2.4). The 0x5a00 word therefore reloads
-   TCNT=0; the following 0xa53c (delay slot) sets TCSR=0x3c. The emulator's
+   TCNT=0; the following 0xa53c (delay slot, a word write of the long pool's
+   low half) sets TCSR=0x3c. The emulator's
    WDT model only honors the 0xA5 key, so under emulation the TCNT reload is
    invisible — noted so the dynamic tests do not depend on it.
 3. **"0x31c is the watchdog interrupt handler" — wrong; it is a subroutine.**
@@ -43,3 +47,11 @@ looking for what could be wrong.
    0xb99c, 0xd2f6, 0xd518. The last three are E2RAM/flash write paths that
    pulse the external watchdog per block — they belong to those subsystems,
    listed here only as heartbeat callers (report §4.6).
+8. **0x4dee labelled "interrupt_priorities_app_default" — wrong peripheral.**
+   The body (0x4dee-0x4e06) loads long pool 0x4e68 = 0x7fffffff and stores it
+   to 0xffffec00 / 0xffffec04 (UBAR, UBAMR), stores word pool 0x4e4a = 0xe8 to
+   0xffffec08 (UBBR) and 0 to 0xffffec0a (UBCR) — the user break controller,
+   disabled at shutdown; it never writes 0xffffed00-0xffffed16. The IPR app
+   defaults (incl. IPRL = 0x9909) are written by `ref_setRegisters` 0x4d2e.
+   Renamed `ubc_setup_disable` (high), thunk 0x4e06 `jump_to_ubc_setup_disable`;
+   the report, memory map, tests and raw-bin checks were re-attributed.

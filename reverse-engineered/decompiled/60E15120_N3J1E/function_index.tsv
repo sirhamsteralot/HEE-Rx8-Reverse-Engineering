@@ -183,8 +183,8 @@ address	name	body_bytes	status	file
 00004cf0	interrupt_priorities_zero_all	52	decompiled	functions/00004cf0_FUN_00004cf0.c
 00004d2e	ref_setRegisters	188	decompiled	functions/00004d2e_ref_setRegisters.c
 00004dea	FUN_00004dea	4	decompiled	functions/00004dea_FUN_00004dea.c
-00004dee	interrupt_priorities_app_default	24	decompiled	functions/00004dee_FUN_00004dee.c
-00004e06	jump_to_interrupt_priorities_app_default	4	decompiled	functions/00004e06_thunk_FUN_00004dee.c
+00004dee	ubc_setup_disable	24	decompiled	functions/00004dee_FUN_00004dee.c
+00004e06	jump_to_ubc_setup_disable	4	decompiled	functions/00004e06_thunk_FUN_00004dee.c
 00004e0a	FUN_00004e0a	4	decompiled	functions/00004e0a_FUN_00004e0a.c
 00004e0e	FUN_00004e0e	4	decompiled	functions/00004e0e_FUN_00004e0e.c
 00004e12	FUN_00004e12	4	decompiled	functions/00004e12_FUN_00004e12.c

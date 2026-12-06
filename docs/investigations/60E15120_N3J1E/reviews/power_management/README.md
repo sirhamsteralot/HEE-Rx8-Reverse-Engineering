@@ -11,7 +11,8 @@ and the label record
   0xffffec10; RSTCSR at 0xffffec12 with 0x5A for RSTE/RSTS, 0xA5+0x00 for WOVF).
   `wdt_keyed_reset` 0x572 (and the structurally identical 0x1364) writes
   RSTCSR=0x5a1f, then the word 0x5a00 to 0xffffec10 (a **TCNT** reload to 0,
-  not a TCSR write), then TCSR=0xa53c in the rts delay slot. `wdt_disable`
+  not a TCSR write), then the low word of a long pool (0xa53c) stored as a
+  word write to TCSR in the rts delay slot. `wdt_disable`
   0x5024 writes TCSR=0xa518 (TME=0). TCSR bit layout per §13.2.2: bit7 OVF,
   bit6 WT/IT, bit5 TME, bits4-3 reserved-read-1, bits2-0 CKS; 0x3c =
   WT/IT=0 (interval timer mode), TME=1, CKS=100 → overflow interval 3.3 ms at
@@ -33,8 +34,8 @@ and the label record
   offset 0x358 (vec 214, slot 0x7ffa8 = 0x30b8 → 0x5e0c, r4 = 0xd6) as SCI3
   TXI3. The earlier docs said "WDT ITI = 0x7ffa8 / vec 214" — corrected: both
   slots are fatal traps, but only vec 224 is the WDT ITI. IPRL = 0x9909
-  (0x4dee/0x4d2e) leaves the WDT ITI priority bits[7:4] = 0, so the ITI is
-  masked and OVF is serviced purely by polling; if it ever fired, 0x5ec8 →
+  (written by `ref_setRegisters` 0x4d2e) leaves the WDT ITI priority
+  bits[7:4] = 0, so the ITI is masked and OVF is serviced purely by polling; if it ever fired, 0x5ec8 →
   0x5348 deliberate halt.
 - **External watchdog heartbeat PB15.** `external_wdt_heartbeat_pulse` 0xa850:
   SR mask 0xe0, PBDR |= 0x8000, busy-wait 0x96×8 (0x239c), PBDR &= 0x7fff,
@@ -51,10 +52,18 @@ and the label record
   PDCRH/PDCRL = 0 (GPIO). Connector-terminal assignment (4E main relay
   control) is board routing, unresolved (D2).
 - **Shutdown quiesce.** 0x9e68 `recovery_finalize_set_pf3_halt` → 0x4c80
-  `shutdown_peripheral_quiesce`: IPR app defaults (0x4dee), interrupt
-  priorities all zero (0x4cf0, called at 0x9f34), port setup 0x50aa, and
-  0x5024 `wdt_disable` — the internal WDT is stopped before the halt; the
-  external WDT keeps being pulsed by 0x9ea2 while the key pin is low.
+  `shutdown_peripheral_quiesce`: `ubc_setup_disable` 0x4dee, port setup
+  0x50aa, and 0x5024 `wdt_disable` — the internal WDT is stopped before the
+  halt; 0x9e68 itself then zeroes all interrupt priorities (0x4cf0, called at
+  0x9e94). The external WDT keeps being pulsed by 0x9ea2 while the key pin is
+  low.
+- **0x4dee is not IPR app defaults.** Its 24-byte body programs the user
+  break controller: long pool 0x4e68 = 0x7fffffff to 0xffffec00 (UBARH/UBARL)
+  and 0xffffec04 (UBAMRH/UBAMRL), word pool 0x4e4a = 0xe8 to 0xffffec08
+  (UBBR), and 0 to 0xffffec0a (UBCR = 0, controller disabled). The IPR app
+  defaults incl. IPRL = 0x9909 are written by `ref_setRegisters` 0x4d2e
+  (pools 0x4e30–0x4e66), so 0x4dee is `ubc_setup_disable` (high) and its
+  thunk 0x4e06 `jump_to_ubc_setup_disable`.
 - **Reset-cause path.** 0x624 `boot_clean_marker_check` = (byte 0xffffdfec ==
   0x55); 0x5b0 `wdt_overflow_reset_check(n)` loops n times: reset_cause
   0xffffdfa8 = 0x624(), dispatch 0x364, ring 0x3e0/0x3b0/0x636, and counts
@@ -69,8 +78,8 @@ and the label record
 - **Raw-bin re-verification**: every pool word / instruction word / symbol
   above re-read from the ROM by
   [`verify_power_management_chain.py`](../../../../../utilities/scripts/rx8-pcm-pipeline/verify_power_management_chain.py)
-  — log [`rawbin_reverify_log.txt`](rawbin_reverify_log.txt) (83/83 pass).
-- **Static tests**: `tests/test_power_management.py` (20 tests) — ROM hash,
+  — log [`rawbin_reverify_log.txt`](rawbin_reverify_log.txt) (89/89 pass).
+- **Static tests**: `tests/test_power_management.py` (22 tests) — ROM hash,
   IVT slots, trap bodies, pool words, callgraph edges, labels-JSON↔TSV
   coverage, export integration.
 

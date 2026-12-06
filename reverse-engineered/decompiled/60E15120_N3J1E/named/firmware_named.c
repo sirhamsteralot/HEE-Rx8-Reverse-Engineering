@@ -499,7 +499,7 @@ void reset_handler_warm_cold_select(int param_1,undefined1 param_2)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * wdt_keyed_reset [high]: Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot writes long pool 0x5ac=0x0000a53c to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR.
+ * wdt_keyed_reset [high]: Was ref_resetWatchdog_: RSTCSR_W 0xffffec12 = 0x5a1f (pools 0x596=0x5a1f, 0x598=0xec12), then word 0x5a00 written to 0xffffec10 (pool 0x59a=0xec10) = TCNT reload to 0 (upper key 0x5A selects TCNT per Sh7055h.pdf 13.2.4), read-back at 0x57e, rts delay slot stores the low word of long pool 0x5ac (0xa53c) as a word write (mov.w r0,@r4) to TCSR (0xA5 key): TCSR 0x3c = OVF clear, WT/IT=0 interval mode, TME=1, CKS=100 (phi/512, 3.3 ms overflow @40 MHz). CORRECTION: the 0x5a00 write is TCNT, not TCSR.
  */
 /* ROM address: 0x00000572; body bytes: 20; decompiled */
 
@@ -6595,7 +6595,7 @@ void shutdown_peripheral_quiesce(void)
 {
   FUN_00005292();
   ICR_W = 0xff;
-  interrupt_priorities_app_default();
+  ubc_setup_disable();
   FUN_00004e0e();
   FUN_00004e6c();
   FUN_00004fd6();
@@ -6619,7 +6619,7 @@ void FUN_00004cb6(void)
 
 {
   FUN_00004dea();
-  jump_to_interrupt_priorities_app_default();
+  jump_to_ubc_setup_disable();
   FUN_00004e0a();
   FUN_00004e12();
   FUN_00004f00();
@@ -6729,14 +6729,14 @@ void FUN_00004dea(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * interrupt_priorities_app_default [high]: Writes IPRA..IPRL = 0, 0x9000, 0xb, 0x9099, 0x990, 0x9090, 0x9099, 0x9999, 0x99b0, 0x999, 0x9999, 0x9909 and ICR_W=0xff (same block as the tail of ref_setRegisters 0x4d2e); IPRL=0x9909 leaves WDT ITI priority bits[7:4] = 0 -> masked (Sh7055h.pdf table 7.3: WDT ITI in IPRL 7-4). Caller 0x4c80.
+ * ubc_setup_disable [high]: CORRECTED (was interrupt_priorities_app_default): the 24-byte body writes the user break controller, not the IPRs: long pool 0x4e68=0x7fffffff stored to 0xffffec00 and 0xffffec04 (UBC_UBARH/UBARL and UBC_UBAMRH/UBAMRL, pools 0x4e46=0xec00, 0x4e48=0xec04), word pool 0x4e4a=0xe8 stored to 0xffffec08 (UBC_UBBR), and 0 stored to 0xffffec0a (UBC_UBCR = 0, controller disabled; pools 0x4e4c=0xec08, 0x4e4e=0xec0a). The IPR app defaults incl. IPRL=0x9909 are written inside ref_setRegisters 0x4d2e (pools 0x4e30..0x4e66). Called from 0x4c80 shutdown quiesce.
  */
 /* ROM address: 0x00004dee; body bytes: 24; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00004dee (24 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void interrupt_priorities_app_default(void)
+void ubc_setup_disable(void)
 
 {
   UBC_UBARH_W = 0x7fffffff;
@@ -6748,11 +6748,11 @@ void interrupt_priorities_app_default(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * jump_to_interrupt_priorities_app_default [high]: 4-byte body: word 0xaff2 = `bra 0x4dee` + delay-slot word 0x0009 (ROM-verified at 0x00004e06). Direct tail-jump to `interrupt_priorities_app_default` 0x00004dee; callers in callgraph: 0x00004cb6. Upstream name `thunk_FUN_00004dee` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6).
+ * jump_to_ubc_setup_disable [high]: 4-byte body: word 0xaff2 = `bra 0x4dee` + delay-slot word 0x0009 (ROM-verified at 0x00004e06). Direct tail-jump to `ubc_setup_disable` 0x00004dee; callers in callgraph: 0x00004cb6. Upstream name `thunk_FUN_00004dee` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6).
  */
 /* ROM address: 0x00004e06; body bytes: 4; decompiled */
 
-void jump_to_interrupt_priorities_app_default(void)
+void jump_to_ubc_setup_disable(void)
 
 {
   UBC_UBARH_W = 0x7fffffff;
