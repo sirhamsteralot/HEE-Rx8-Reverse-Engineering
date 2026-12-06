@@ -724,12 +724,13 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
 - `validate_reports.py` (this report's memory map is machine-checked),
   `verify_claims.py`, `verify_readability.py`, `verify_math_units.py` and
   `tests/test_reviewed_name_foldback.py` pass on this tree, and
-  `python -m pytest tests/` reports 505 of 508 passing. The three remaining
-  failures are line-ending byte comparisons on files outside this subsystem's
-  artifacts (`data/maps/60E15120_N3J1E/scalars.tsv`, the upstream defs snapshot under
-  `data/definitions/romraider/`, and `review_throttle_dbw_labels_apply.py`'s
-  CRLF-written `function_index.tsv`): this checkout materialises CRLF where the
-  generators write LF, and `git status` reports those files unchanged.
+  `python -m pytest tests/` reports 517 passed, 3 failed and 1 skipped (521
+  cases). The three failures are line-ending byte comparisons on files outside
+  this subsystem's artifacts (`data/maps/60E15120_N3J1E/scalars.tsv`, the upstream
+  defs snapshot under `data/definitions/romraider/`, and
+  `review_throttle_dbw_labels_apply.py`'s CRLF-written `function_index.tsv`):
+  this checkout materialises CRLF where the generators write LF, and
+  `git status` reports those files unchanged.
 
 ### 4.6 Limits
 

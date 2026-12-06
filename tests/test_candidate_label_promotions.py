@@ -4,7 +4,7 @@ Verifies the decisions recorded in
 data/labels/60E15120_N3J1E/candidate_promotions.json against the export and
 the curated alias TSV:
 
-- the 112 proven `candidate_*` labels lost the prefix in function_index.tsv,
+- the 114 proven `candidate_*` labels lost the prefix in function_index.tsv,
   callgraph.tsv, symbols.tsv, the per-function C files and the monoliths;
 - 0x22144 was renamed to `candidate_fuel_open_loop_condition` (gate uses the
   fuel open-loop flag; the old "evap" attribution came from an inherited ref_
