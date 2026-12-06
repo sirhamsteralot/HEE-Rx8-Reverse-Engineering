@@ -73,7 +73,6 @@ or orphaned entry fails as stale).
 
 #### C.1 New subsystem coverage — analyze, report, label
 
-
 - **C item 34 (open)** — **limiter (rev limit / fuel cut / limp).**
   [reviews/limiter/](docs/investigations/60E15120_N3J1E/reviews/limiter/README.md)
   holds only a README; fuel-cut arbitration `0xedc4` is currently a subsection
@@ -96,6 +95,22 @@ or orphaned entry fails as stale).
   (status word `0xffffbab0`); harness terminal 2E. Deliver a dedicated
   subsystem report for the expander and its input consumers, with labels
   and a review evidence folder.
+
+- **C item 94 (open)** — **A/D input map and the PCM board-temperature channel.**
+  Two gaps are left by the sensor-acquisition report
+  ([`sensor_acquisition_report.md`](docs/subsystem-logic/sensor_acquisition_report.md)
+  §4.6): (a) which physical sensor drives which converter input is firmware
+  dataflow only, and 16 of the 32 channels (AN0–AN2, AN8, AN12, AN13, AN15–AN17,
+  AN20, AN22, AN24, AN26, AN27, AN30, AN31) have a sweep destination and no traced
+  consumer; (b) the PCM board-temperature path is not covered by any report —
+  `ref_pcmBoardTempADCtoVolts` `0x3ebbc` scales AN25 (`0xffff9f16`) with 5/65536
+  into `0xffffc6ac`, which UDS PID `0x1782` exposes. Deliver
+  one report covering the converter-input census — per channel: consuming
+  function, RAM/calibration meaning, and the pinout evidence for the
+  terminal ↔ package-pin hop (D2) — plus the board-temperature channel's scaling
+  and its diagnostic exposure. Labels and a review evidence folder per the
+  definition of done.
+
 #### C.2 Existing reports — fold back + migrate into `docs/subsystem-logic/`
 
 One item per report still at the `docs/investigations/60E15120_N3J1E/` root.
@@ -233,21 +248,6 @@ migrating.
   so each subsystem is re-derived once in its final shape. All six reports in
   [`docs/subsystem-logic/`](docs/subsystem-logic/README.md) are audited and carry
   their corrections; the root reports are the remaining queue.
-
-- **C item 94 (open)** — **A/D input map and the PCM board-temperature channel.**
-  Two gaps are left by the sensor-acquisition report
-  ([`sensor_acquisition_report.md`](docs/subsystem-logic/sensor_acquisition_report.md)
-  §4.6): (a) which physical sensor drives which converter input is firmware
-  dataflow only, and 16 of the 32 channels (AN0–AN2, AN8, AN12, AN13, AN15–AN17,
-  AN20, AN22, AN24, AN26, AN27, AN30, AN31) have a sweep destination and no traced
-  consumer; (b) the PCM board-temperature path is not covered by any report —
-  `ref_pcmBoardTempADCtoVolts` `0x3ebbc` scales AN25 (`0xffff9f16`) with 5/65536
-  into `0xffffc6ac`, which UDS PID `0x1782` exposes. Deliver
-  one report covering the converter-input census — per channel: consuming
-  function, RAM/calibration meaning, and the pinout evidence for the
-  terminal ↔ package-pin hop (D2) — plus the board-temperature channel's scaling
-  and its diagnostic exposure. Labels and a review evidence folder per the
-  definition of done.
 
 #### C.4 Docs reorganisation
 
