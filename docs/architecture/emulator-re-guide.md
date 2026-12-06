@@ -57,7 +57,8 @@ firmware RAM:
 
 - `via: "adc", channel: "ANx"` → the ADC peripheral's ADDRnH/L result register
   (what the firmware's sweep `ref_sensorADCRead` 0x6884 reads). Profile channels:
-  AN3=MAF, AN4/AN5=TP1/TP2, AN6=APV, AN10=knock sensor, AN28=ECT, AN29=IAT.
+  AN3=MAF, AN4/AN5=accelerator pedal (APP1/APP2), AN18/AN19=throttle plate
+  (TP1/TP2), AN6=APV, AN10=knock sensor, AN28=ECT, AN29=IAT.
   Raw = `value * scale` (16-bit ADC counts).
 - `via: "atu2"` (rpm) → the ATU-II crank input capture: `ATU2.set_rpm(rpm)`
   drives a virtual crank wheel whose edges land in ICR0AH (0xfffff434) /

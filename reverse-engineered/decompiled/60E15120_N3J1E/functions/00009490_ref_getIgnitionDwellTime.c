@@ -12,7 +12,7 @@ uint ref_getIgnitionDwellTime_00009490(void)
   uint uVar1;
   uint uVar2;
   
-  uVar1 = rx8_lookup_3d_raw_u16(engine_speed_rpm_raw_ffff9f80,DAT_ffff9f68,&tbl_ignition_dwell_time_0006bbcc);
+  uVar1 = rx8_lookup_3d_raw_u16(engine_speed_rpm_raw_ffff9f80,adc_battery_volts_ffff9f68,&tbl_ignition_dwell_time_0006bbcc);
   uVar2 = (uVar1 & 0xffff) + (uint)DAT_ffffa0d6;
   if (uVar2 < 0x10000) {
     DAT_ffffa0d4 = (undefined2)uVar2;

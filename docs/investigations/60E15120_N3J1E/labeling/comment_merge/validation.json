@@ -10,14 +10,14 @@
   ],
   "function_files_changed": 103,
   "function_bodies_verified_in_both_monoliths": 3355,
-  "asr_blocks": 869,
+  "asr_blocks": 883,
   "applied_total": {
     "duplicate_lines_dropped": 6,
     "cross_ecu_lines_dropped": 81,
     "math_units_lines_dropped": 33,
-    "headers_reordered": 37472,
+    "headers_reordered": 44085,
     "empty_blocks_removed": 66,
-    "function_files_changed": 10005
+    "function_files_changed": 11756
   },
   "monoliths_changed_total": [
     "firmware_decompiled.c",

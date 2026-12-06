@@ -1,0 +1,61 @@
+{
+  "rom": "60E15120_N3J1E",
+  "rom_sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
+  "rawbin_reverify": {
+    "log": "rawbin_reverify_log.txt",
+    "generator": "utilities/scripts/rx8-pcm-pipeline/verify_sensor_acquisition_chain.py",
+    "checks": 115,
+    "passed": 115
+  },
+  "static_tests": {
+    "file": "tests/test_sensor_acquisition.py",
+    "passed": 15,
+    "total": 15,
+    "covers": [
+      "ROM SHA-256 + size",
+      "banked result offsets from the harvest copy pools (ADDR0/11/23/24/28/31)",
+      "sweep 0x6884: mov #0x33 / mov #0x2b, ADST clear/set, ADF mask 0x0080, result base 0xffff9ee4, state seeds 0xff and 0xffff9f29",
+      "IVT slots 0x7ff48 / 0x7ff58 / 0x7ff60 + trampoline pools 0x2f48 / 0x2f60 / 0x2f78",
+      "end-of-conversion bodies 0x5ce2 / 0x5cfe / 0x5d0a (ADCSR address pools, ADF clear) and the rts stubs 0x6b5c / 0x6b90",
+      "state-machine pools 0x6aec / 0x6afc / 0x6b00 / 0x6c48 / 0x6d70 / 0x6d74 / 0x6d78 / 0x6e78 / 0x6e7c / 0x6fa8",
+      "group-start immediates 0x33/0x23/0x13/0x10, 0x73/0x63/0x53/0x50 and 0x2b/0x1b/0x18",
+      "external-trigger arm 0x6f16 immediates and the uniqueness of the 0xf72e literal",
+      "scaling constants and window bounds of the MAF, pedal, plate, coolant, intake-air, battery, tank-pressure and pair chains",
+      "callgraph edges (sweep, three harvests, three starts, single-channel read)",
+      "sensor_acquisition_labels.json <-> accepted TSV coverage",
+      "export integration (function_index names, symbols.tsv RAM aliases)",
+      "generator + verifier idempotency on the committed artifacts"
+    ]
+  },
+  "dynamic_tests": {
+    "file": "tests/test_sensor_acquisition_dynamic.py",
+    "passed": 25,
+    "total": 26,
+    "covers": [
+      "0x6884 latches all 32 scripted channels into 0xffff9ee4 + 2n",
+      "0x6884 seeds 0xffff9f27 = 0, 0xffff9f28 = 0xff and clears the three group-stuck flags, leaving the group codes alone",
+      "0x6b94 / 0x6c4c / 0x6cdc copy the bank-0, bank-1 and bank-2 groups for every group code (0x0C / 8 / 4 / 1), each group starting at the bank's first channel (AN0 / AN12 / AN24) and leaving the other cells untouched",
+      "0x6d7c / 0x6de2 / 0x6ec4 write the ADCSR bytes per group code, including the 0x40 ISR-mode variant",
+      "0x6a4c pass pattern 12/12/8, 12/8 and 4/4 plus the ISR-mode switch on the fourth 12-channel pass",
+      "0x6f16 writes the trigger-mode ADCSR bytes, both ADCR bit 7 and both trigger-request bytes, and sets 0xffff9f27",
+      "0x6fb0 returns the scripted AN24 word and restores ADCSR2",
+      "0x7338 / 0x7330 battery scaling (AN14 0x8000 -> 10.0 V)",
+      "0x73a0 / 0x7298 temperature scaling and the coolant / intake-air bound codes",
+      "0x7438 MAF status codes at the bound words",
+      "0x94f0 pedal volts and range flags at the bound words",
+      "0x94f0 word cells 0xffffa112/0xffffa114 carry the current AN4/AN5 raw, 0xffffa116 + ch counts consecutive out-of-band samples (saturating at 0xff, cleared in band) and the flag byte is recomputed per sample",
+      "0x3c55e 0.2 V / 4.8 V window flags",
+      "0x6a28 group-stuck check"
+    ]
+  },
+  "label_record": "data/labels/60E15120_N3J1E/sensor_acquisition_labels.json",
+  "label_generator": "utilities/scripts/rx8-pcm-pipeline/review_sensor_acquisition_labels.py",
+  "report": "docs/subsystem-logic/sensor_acquisition_report.md",
+  "export_foldback_chain": [
+    "annotate_source_review.py",
+    "integrate_reviewed_names.py",
+    "refine_comment_merge.py"
+  ],
+  "export_foldback_test": "tests/test_reviewed_name_foldback.py",
+  "rom_unchanged": true
+}

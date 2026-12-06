@@ -11,7 +11,7 @@ void task8_entry(void)
 {
   vehicle_inputs_sticky_update();
   FUN_0000759e();
-  FUN_0000b3aa();
+  plate_tp_range_check_and_scaling();
   ref_readECMVoltage__();
   ref_getRearO2Voltage();
   task8_sub_batch();

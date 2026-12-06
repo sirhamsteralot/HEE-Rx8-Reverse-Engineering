@@ -1,9 +1,12 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * plate_tp_range_check_and_scaling [high]: Throttle-plate ADC front end for TP1/TP2 (entered at 0xb398, an 18-byte head that latches 0xffffa222/0xffffa224): checks ADDR18/ADDR19 (0xffff9f08 / 0xffff9f0a) against the two-entry windows based at 0x6f3dc/0x6f3e0, counts out-of-band samples in 0xffffa226/0xffffa227, and produces the scaled volts 0xffffa218 (TP1 = 0.0 + raw * 25.0 * 5/65536, constants 0x6f3ec = 0.0 / 0x6f3e4 = 25.0) and 0xffffa21c (TP2 = -31.25 + raw * 31.25 * 5/65536, 0x6f3f0 = -31.25 / 0x6f3e8 = 31.25) with range faults 0xffffa220/0xffffa221.
+ */
 /* ROM address: 0x0000b3aa; body bytes: 268; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0000b3aa (268 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined1 * FUN_0000b3aa(void)
+undefined1 * plate_tp_range_check_and_scaling(void)
 
 {
   ushort uVar1;

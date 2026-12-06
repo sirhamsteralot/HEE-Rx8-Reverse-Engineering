@@ -21,10 +21,10 @@ undefined4 * immo_random_seed_gen(void)
   undefined4 *puVar5;
   int iVar6;
   
-  snapshot_DAT_ffff9f1e = DAT_ffff9f1e;
-  snapshot_DAT_ffff9f1c = DAT_ffff9f1c;
-  sVar1 = DAT_ffff9f00;
-  iVar6 = (int)(short)DAT_ffff9f1e;
+  snapshot_DAT_ffff9f1e = adc_an29_iat_raw_ffff9f1e;
+  snapshot_DAT_ffff9f1c = adc_an28_ect_raw_ffff9f1c;
+  sVar1 = adc_an14_battery_raw_ffff9f00;
+  iVar6 = (int)(short)adc_an29_iat_raw_ffff9f1e;
   uVar4 = ref_readValue_32bit_ADDRESS_VAL(&DAT_ffff8674,0);
   DAT_ffffc223 = (char)uVar4 + (char)snapshot_DAT_ffff9f1c + DAT_ffffc223;
   if ((int)~(uint)DAT_ffffc218 < (int)(uVar4 >> 0x10)) {

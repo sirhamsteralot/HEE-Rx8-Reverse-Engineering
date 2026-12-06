@@ -13,7 +13,7 @@ void adc_eoc_isr_bank1(void)
   
   bVar1 = ADCSR1_B;
   ADCSR1_B = bVar1 & 0x7f;
-  FUN_00006b60();
+  adc_bank1_eoc_pair_service();
   return;
 }
 

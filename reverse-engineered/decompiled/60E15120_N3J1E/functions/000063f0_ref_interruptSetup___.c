@@ -10,7 +10,7 @@ undefined4 ref_interruptSetup___(void)
   undefined4 local_8 [2];
   
   FUN_0000a3ac();
-  FUN_00006a4c();
+  adc_scan_state_machine();
   maf_sensor_scaling();
   FUN_0000acfc();
   FUN_0000b602();

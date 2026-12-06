@@ -201,6 +201,12 @@
         "call_claims": 0,
         "pool_claims": 0
       },
+      "subsystem-logic/sensor_acquisition_report.md": {
+        "reg_pairs": 6,
+        "call_claims": 0,
+        "pool_claims": 0,
+        "word_assigns": 1
+      },
       "subsystem-logic/starting_cranking_report.md": {
         "reg_pairs": 2,
         "call_claims": 0,
@@ -349,6 +355,12 @@
         "call_claims": 0,
         "pool_claims": 0
       },
+      "reviews/sensor_acquisition/README.md": {
+        "reg_pairs": 6,
+        "call_claims": 0,
+        "pool_claims": 0,
+        "word_assigns": 22
+      },
       "reviews/starting_cranking/README.md": {
         "reg_pairs": 0,
         "call_claims": 0,
@@ -366,15 +378,15 @@
         "word_assigns": 1
       },
       "accepted_function_aliases.tsv": {
-        "reg_pairs": 56,
+        "reg_pairs": 61,
         "call_claims": 7,
         "pool_claims": 16,
-        "word_assigns": 483,
+        "word_assigns": 495,
         "desc_claims": 1
       }
     },
-    "tsv_rows": 824,
-    "labels_json_checked": 32
+    "tsv_rows": 834,
+    "labels_json_checked": 33
   },
   "notes": [],
   "failures": [],

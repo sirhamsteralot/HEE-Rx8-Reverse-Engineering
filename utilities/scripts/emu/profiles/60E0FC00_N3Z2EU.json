@@ -126,7 +126,7 @@
           "AN28": 90000,
           "AN29": 20000
         },
-        "_note": "ADDRnH/L at 0xfffff800+2n (n<=11), ADCSR0/ADCR0 0xfffff818/19, ADDR12+ at 0xfffff820+, ADCSR1/2 0xfffff838/58. Channels per labels: AN3=MAF (0x6884 sweep -> 9eea), AN4/AN5=TP1/TP2 (0x94fc -> 9eec/9eee), AN6=APV (9ef0), AN10=knock (9ef8), AN28=ECT (9f1c), AN29=IAT (9f1e). ADST (ADCR 0x20) -> ADF next tick."
+        "_note": "ADDRnH/L at 0xfffff800+2n (n<=11), ADCSR0/ADCR0 0xfffff818/19, ADDR12+ at 0xfffff820+, ADCSR1/2 0xfffff838/58. Channels per labels: AN3=MAF (0x6884 sweep -> 9eea), AN4/AN5=accelerator pedal APP1/APP2 (0x94f0 -> 9eec/9eee), AN18/AN19=throttle plate TP1/TP2 (9f08/9f0a, read by 0xb3aa), AN6=APV (9ef0), AN10=knock (9ef8), AN28=ECT (9f1c), AN29=IAT (9f1e). ADST (ADCR 0x20) -> ADF next tick."
       }
     }
   ],
@@ -164,7 +164,7 @@
     },
     "throttle": {
       "via": "adc",
-      "channel": "AN4",
+      "channel": "AN18",
       "scale": 655,
       "value": 0,
       "unit": "%"

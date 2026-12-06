@@ -25,7 +25,7 @@ void FUN_0000b0a6(void)
     else {
       DAT_ffffa204 = '\x01';
     }
-    FUN_00006f16(0);
+    adc_external_trigger_arm(0);
     FUN_0000b114((int)DAT_ffffa204);
     DAT_ffffa205 = 0;
   }
