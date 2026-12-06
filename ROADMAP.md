@@ -17,10 +17,10 @@ fidelity), C = P2 residual (static labeling & gap closure), D = P2/P5
 
 **Status.** Groups A and B are complete. Group D is complete apart from register
 item **D18** (fitted MCU variant). Group C is reopened — open items
-33–34, 36–37, 39, 42–61, 64, 91, 92 (the former per-subsystem fold-back
+34, 36–37, 39, 42–61, 64, 91–94 (the former per-subsystem fold-back
 items 62–63 and 65–90 were folded into their source items — fold map in this
 file's git history). Groups E and F remain open as listed below. Pick up
-**C item 33** next.
+**C item 34** next.
 
 **Repository baseline.** `.gitattributes` pins `* text=auto`: a clone that does not
 set `core.autocrlf` keeps a clean tree instead of reporting every text file as
@@ -74,11 +74,6 @@ or orphaned entry fails as stale).
 #### C.1 New subsystem coverage — analyze, report, label
 
 
-- **C item 33 (open)** — **sensor acquisition / ADC front-end.**
-  `ref_getSensorStuff__` `0x60c8` and `ref_readADCResult` `0x6fb0` are named,
-  but per-sensor scaling, fault and rationality handling is not consolidated
-  anywhere (MAF scaling is only covered inside
-  [load_fueling_report.md](docs/investigations/60E15120_N3J1E/load_fueling_report.md)).
 - **C item 34 (open)** — **limiter (rev limit / fuel cut / limp).**
   [reviews/limiter/](docs/investigations/60E15120_N3J1E/reviews/limiter/README.md)
   holds only a README; fuel-cut arbitration `0xedc4` is currently a subsection
@@ -238,6 +233,21 @@ migrating.
   so each subsystem is re-derived once in its final shape. All six reports in
   [`docs/subsystem-logic/`](docs/subsystem-logic/README.md) are audited and carry
   their corrections; the root reports are the remaining queue.
+
+- **C item 94 (open)** — **A/D input map and the PCM board-temperature channel.**
+  Two gaps are left by the sensor-acquisition report
+  ([`sensor_acquisition_report.md`](docs/subsystem-logic/sensor_acquisition_report.md)
+  §4.6): (a) which physical sensor drives which converter input is firmware
+  dataflow only, and 16 of the 32 channels (AN0–AN2, AN8, AN12, AN13, AN15–AN17,
+  AN20, AN22, AN24, AN26, AN27, AN30, AN31) have a sweep destination and no traced
+  consumer; (b) the PCM board-temperature path is not covered by any report —
+  `ref_pcmBoardTempADCtoVolts` `0x3ebbc` scales AN25 (`0xffff9f16`) with 5/65536
+  into `0xffffc6ac`, which UDS PID `0x1782` exposes. Deliver
+  one report covering the converter-input census — per channel: consuming
+  function, RAM/calibration meaning, and the pinout evidence for the
+  terminal ↔ package-pin hop (D2) — plus the board-temperature channel's scaling
+  and its diagnostic exposure. Labels and a review evidence folder per the
+  definition of done.
 
 #### C.4 Docs reorganisation
 

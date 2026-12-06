@@ -266,7 +266,7 @@ caller	callee	callee_name
 00005cc4	00005348	fatal_interrupt_trap
 00005cd2	00005348	fatal_interrupt_trap
 00005cee	0000a522	FUN_0000a522
-00005cfe	00006b60	FUN_00006b60
+00005cfe	00006b60	adc_bank1_eoc_pair_service
 00005d16	00005348	fatal_interrupt_trap
 00005d26	00005348	fatal_interrupt_trap
 00005d36	00005348	fatal_interrupt_trap
@@ -368,7 +368,7 @@ caller	callee	callee_name
 000063f0	0000acfc	FUN_0000acfc
 000063f0	00003d58	ref_taskEndRoutine_
 000063f0	0000a3ac	FUN_0000a3ac
-000063f0	00006a4c	FUN_00006a4c
+000063f0	00006a4c	adc_scan_state_machine
 000063f0	000114b0	FUN_000114b0
 000063f0	00002054	ref_setSR_PARAM
 000063f0	00004bbc	ref_setRegister_REG_BIT_VAL
@@ -378,7 +378,7 @@ caller	callee	callee_name
 0000648e	00006796	vehicle_inputs_sticky_update
 0000648e	0000d1e0	ref_getRearO2Voltage
 0000648e	00003d58	ref_taskEndRoutine_
-0000648e	0000b3aa	FUN_0000b3aa
+0000648e	0000b3aa	plate_tp_range_check_and_scaling
 000064ba	0001150e	dbw_task9_batch
 000064ba	00006842	FUN_00006842
 000064ba	00003d58	ref_taskEndRoutine_
@@ -432,13 +432,13 @@ caller	callee	callee_name
 00006796	000070ac	sci0_gpio_expander_read
 000069e2	00002064	FUN_00002064
 000069e2	00002054	ref_setSR_PARAM
-00006a4c	00006d7c	FUN_00006d7c
+00006a4c	00006d7c	adc_bank0_scan_start
 00006a4c	00003934	ref_setSR
-00006a4c	00006b94	FUN_00006b94
+00006a4c	00006b94	adc_bank0_result_harvest
 00006a4c	00003920	sh_raise_interrupt_mask_return_previous
-00006a4c	00006c4c	FUN_00006c4c
-00006a4c	00006de2	FUN_00006de2
-00006a4c	00006ec4	FUN_00006ec4
+00006a4c	00006c4c	adc_bank1_result_harvest
+00006a4c	00006de2	adc_bank1_scan_start
+00006a4c	00006ec4	adc_bank2_scan_start
 00006a4c	00006cdc	adc_read_ect_iat_group
 00006b60	0000b0a6	FUN_0000b0a6
 00006b60	0000b1da	FUN_0000b1da
@@ -708,7 +708,7 @@ caller	callee	callee_name
 0000a3ac	0000a4be	FUN_0000a4be
 0000a3ac	00002064	FUN_00002064
 0000a3ac	00002054	ref_setSR_PARAM
-0000a3ac	00006a28	FUN_00006a28
+0000a3ac	00006a28	adc_group_stuck_check
 0000a3ac	0000a824	FUN_0000a824
 0000a3ac	0000a438	FUN_0000a438
 0000a522	00009f96	FUN_00009f96
@@ -746,7 +746,7 @@ caller	callee	callee_name
 0000aee8	00003934	ref_setSR
 0000aee8	00003920	sh_raise_interrupt_mask_return_previous
 0000aee8	000023b0	rx8_first_order_filter
-0000b0a6	00006f16	FUN_00006f16
+0000b0a6	00006f16	adc_external_trigger_arm
 0000b0a6	0000b114	FUN_0000b114
 0000b114	0000a8a4	FUN_0000a8a4
 0000b114	00002064	FUN_00002064

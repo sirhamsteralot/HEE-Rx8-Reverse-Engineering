@@ -19,7 +19,7 @@ undefined4 FUN_0000a3ac(void)
     FUN_0000a438(0xca,0xffffffff);
     FUN_0000a4be();
   }
-  cVar2 = FUN_00006a28();
+  cVar2 = adc_group_stuck_check();
   if (cVar2 == '\x01') {
     FUN_0000a438(0xdc,0xffffffff);
   }

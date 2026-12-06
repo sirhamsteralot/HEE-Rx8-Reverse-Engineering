@@ -8635,7 +8635,7 @@ void adc_eoc_isr_bank1(void)
   
   bVar1 = ADCSR1_B;
   ADCSR1_B = bVar1 & 0x7f;
-  FUN_00006b60();
+  adc_bank1_eoc_pair_service();
   return;
 }
 
@@ -9439,7 +9439,7 @@ undefined4 ref_interruptSetup___(void)
   undefined4 local_8 [2];
   
   FUN_0000a3ac();
-  FUN_00006a4c();
+  adc_scan_state_machine();
   maf_sensor_scaling();
   FUN_0000acfc();
   FUN_0000b602();
@@ -9479,7 +9479,7 @@ void task8_entry(void)
 {
   vehicle_inputs_sticky_update();
   FUN_0000759e();
-  FUN_0000b3aa();
+  plate_tp_range_check_and_scaling();
   ref_readECMVoltage__();
   ref_getRearO2Voltage();
   task8_sub_batch();
@@ -9886,11 +9886,11 @@ void adc_scan_sweep_all_channels(void)
   ADCSR2_B = 0x2b;
   bVar1 = ADCR2_B;
   ADCR2_B = bVar1 & 0x2f | 0x20;
-  DAT_ffff9f27 = 0;
-  DAT_ffff9f28 = 0xff;
-  DAT_ffff9f2a = 0;
-  DAT_ffff9f2d = 0;
-  DAT_ffff9f30 = 0;
+  adc_external_trigger_armed_ffff9f27 = 0;
+  adc_bank_bump_level_ffff9f28 = 0xff;
+  adc_group0_stuck_flag_ffff9f2a = 0;
+  adc_group1_stuck_flag_ffff9f2d = 0;
+  adc_group2_stuck_flag_ffff9f30 = 0;
   do {
     bVar1 = ADCSR0_B;
   } while ((bVar1 & 0x80) == 0);
@@ -9914,22 +9914,22 @@ void adc_scan_sweep_all_channels(void)
   DAT_ffff9efa = ADDR11H_B;
   DAT_ffff9efc = ADDR12H_B;
   DAT_ffff9efe = ADDR13H_B;
-  DAT_ffff9f00 = ADDR14H_B;
+  adc_an14_battery_raw_ffff9f00 = ADDR14H_B;
   DAT_ffff9f02 = ADDR15H_B;
   DAT_ffff9f04 = ADDR16H_B;
   DAT_ffff9f06 = ADDR17H_B;
   adc_an18_plate_tp1_raw_ffff9f08 = ADDR18H_B;
   adc_an19_plate_tp2_raw_ffff9f0a = ADDR19H_B;
   DAT_ffff9f0c = ADDR20H_B;
-  DAT_ffff9f0e = ADDR21H_B;
+  adc_an21_knock_reference_raw_ffff9f0e = ADDR21H_B;
   DAT_ffff9f10 = ADDR22H_B;
   DAT_ffff9f12 = ADDR23H_B;
   DAT_ffff9f14 = ADDR24H_B;
   DAT_ffff9f16 = ADDR25H_B;
   DAT_ffff9f18 = ADDR26H_B;
   DAT_ffff9f1a = ADDR27H_B;
-  DAT_ffff9f1c = ADDR28H_B;
-  DAT_ffff9f1e = ADDR29H_B;
+  adc_an28_ect_raw_ffff9f1c = ADDR28H_B;
+  adc_an29_iat_raw_ffff9f1e = ADDR29H_B;
   DAT_ffff9f20 = ADDR30H_B;
   DAT_ffff9f22 = ADDR31H_B;
   return;
@@ -9953,101 +9953,117 @@ undefined4 FUN_000069e2(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_group_stuck_check [high]: Returns 1 when any of the per-bank stuck bytes 0xffff9f2a / 0xffff9f2d / 0xffff9f30 is 1, else 0 (byte reads at +1 / +4 / +7 from the 0xffff9f29 base, long pool 0x6a30). Sole caller 0xa3ac (long pool 0xa4d4), which turns it into internal record code 0xDC through the 0xa438 ring. Every store to the three flags in the ROM writes 0 (0x6884 at 0x68d8-0x68de, 0x6b94, 0x6c4c, 0x6cdc), so the flag never rises in this build and the 0xDC record is unreachable. Emulator: (1,0,0) / (0,1,0) / (0,0,1) -> r0 = 1; all zero -> 0.
+ * RAM 0xffff9f2a adc_group0_stuck_flag (uint8): Bank-0 group-stuck flag tested by 0x6a28; cleared by 0x6884 and by every bank-0 harvest (0x6b94), and written 1 nowhere in the ROM.
+ * RAM 0xffff9f2d adc_group1_stuck_flag (uint8): Bank-1 group-stuck flag tested by 0x6a28, cleared by the bank-1 harvest 0x6c4c; written 1 nowhere in the ROM.
+ * RAM 0xffff9f30 adc_group2_stuck_flag (uint8): Bank-2 group-stuck flag tested by 0x6a28, cleared by the bank-2 harvest 0x6cdc; written 1 nowhere in the ROM.
+ */
 /* ROM address: 0x00006a28; body bytes: 36; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006a28 (36 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined4 FUN_00006a28(void)
+undefined4 adc_group_stuck_check(void)
 
 {
-  if (((DAT_ffff9f2a != '\x01') && (DAT_ffff9f2d != '\x01')) && (DAT_ffff9f30 != '\x01')) {
+  if (((adc_group0_stuck_flag_ffff9f2a != '\x01') && (adc_group1_stuck_flag_ffff9f2d != '\x01')) && (adc_group2_stuck_flag_ffff9f30 != '\x01')) {
     return 0;
   }
   return 1;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_scan_state_machine [high]: Per-pass ADC scheduler of task record 7 (entry 0x63f0 reaches it through long pool 0x6518). Each pass: bsr 0x6b94 / 0x6c4c / 0x6cdc harvest the previous pass's bank0/bank1/bank2 groups; bump bytes 0xffff9ee2 / 9ee1 / 9ee0 selected by the 0xffff9f28 value read at entry; 0xffff9f24++ and 0xffff9f25 = 0; group codes for the next pass are pass&0xF == 0 -> 0xffff9f2b = 0xC, 0xffff9f2e = 0xC, 0xffff9f31 = 8, 0xffff9f26++ (0xffff9f25 = 1 and sub-counter reset once the 4th such pass ran), else pass&3 == 0 -> 0xC / 8 / 0, else 4 / 4 / 0; then bsr 0x6d7c (bank0), SR mask 0x90 + 0x6de2 (bank1), tail 0x6ec4 (bank2). State cells come from long pools 0x6aec = 0xffff9f29, 0x6afc = 0xffff9f25, 0x6b00 = 0xffff9f26. Emulator: entry 0xffff9f24 = 0x0f -> codes 0xC/0xC/8 with 0xffff9f28 = 2; 0x10/0x11/0x12 -> 4/4/0; 0x13 -> 0xC/8/0; 0xffff9f26 = 3 on an A pass -> 0xffff9f25 = 1.
+ * RAM 0xffff9f24 adc_scan_pass_counter (uint8): Free-running pass counter of the staged scan; only its low bits are used (pass & 0xF selects the 12-channel superframe pass, pass & 3 the 8-channel pass). Never initialised by the firmware.
+ * RAM 0xffff9f26 adc_superframe_subcount (uint8): Counts the 12-channel superframe passes; at the fourth one 0x6a4c sets 0xffff9f25 and resets this counter.
+ * RAM 0xffff9f28 adc_bank_bump_level (uint8): Bump level of the previous pass (0 = bank0 only, 1 = bank0+bank1, 2 = all three banks, written by 0x6a4c from the pass pattern); 0x6884 resets it to 0xff, which no pass branch matches.
+ */
 /* ROM address: 0x00006a4c; body bytes: 248; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006a4c (68 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined4 FUN_00006a4c(void)
+undefined4 adc_scan_state_machine(void)
 
 {
   bool bVar1;
   undefined4 uVar2;
   
-  FUN_00006b94();
-  FUN_00006c4c();
+  adc_bank0_result_harvest();
+  adc_bank1_result_harvest();
   adc_read_ect_iat_group();
-  if (DAT_ffff9f28 == '\x02') {
+  if (adc_bank_bump_level_ffff9f28 == '\x02') {
     DAT_ffff9ee2 = DAT_ffff9ee2 + '\x01';
 LAB_00006a84:
     DAT_ffff9ee1 = DAT_ffff9ee1 + '\x01';
   }
   else {
-    if (DAT_ffff9f28 == '\x01') goto LAB_00006a84;
-    if (DAT_ffff9f28 != '\0') goto LAB_00006a90;
+    if (adc_bank_bump_level_ffff9f28 == '\x01') goto LAB_00006a84;
+    if (adc_bank_bump_level_ffff9f28 != '\0') goto LAB_00006a90;
   }
   DAT_ffff9ee0 = DAT_ffff9ee0 + '\x01';
 LAB_00006a90:
-  DAT_ffff9f24 = DAT_ffff9f24 + 1;
-  DAT_ffff9f25 = 0;
-  if ((DAT_ffff9f24 & 0xf) == 0) {
-    DAT_ffff9f28 = 2;
-    DAT_ffff9f2b = '\f';
-    DAT_ffff9f2e = '\f';
-    DAT_ffff9f31 = '\b';
-    DAT_ffff9f26 = DAT_ffff9f26 + 1;
-    if (3 < DAT_ffff9f26) {
-      DAT_ffff9f25 = 1;
-      DAT_ffff9f26 = 0;
+  adc_scan_pass_counter_ffff9f24 = adc_scan_pass_counter_ffff9f24 + 1;
+  adc_bank1_isr_mode_ffff9f25 = 0;
+  if ((adc_scan_pass_counter_ffff9f24 & 0xf) == 0) {
+    adc_bank_bump_level_ffff9f28 = 2;
+    adc_bank0_group_code_ffff9f2b = '\f';
+    adc_bank1_group_code_ffff9f2e = '\f';
+    adc_bank2_group_code_ffff9f31 = '\b';
+    adc_superframe_subcount_ffff9f26 = adc_superframe_subcount_ffff9f26 + 1;
+    if (3 < adc_superframe_subcount_ffff9f26) {
+      adc_bank1_isr_mode_ffff9f25 = 1;
+      adc_superframe_subcount_ffff9f26 = 0;
     }
   }
   else {
-    bVar1 = (DAT_ffff9f24 & 3) != 0;
+    bVar1 = (adc_scan_pass_counter_ffff9f24 & 3) != 0;
     if (bVar1) {
-      DAT_ffff9f2e = '\x04';
-      DAT_ffff9f2b = '\x04';
+      adc_bank1_group_code_ffff9f2e = '\x04';
+      adc_bank0_group_code_ffff9f2b = '\x04';
     }
     else {
-      DAT_ffff9f2b = '\f';
-      DAT_ffff9f2e = '\b';
+      adc_bank0_group_code_ffff9f2b = '\f';
+      adc_bank1_group_code_ffff9f2e = '\b';
     }
-    DAT_ffff9f28 = !bVar1;
-    DAT_ffff9f31 = '\0';
+    adc_bank_bump_level_ffff9f28 = !bVar1;
+    adc_bank2_group_code_ffff9f31 = '\0';
   }
-  if (DAT_ffff9f2b != '\0') {
-    FUN_00006d7c();
+  if (adc_bank0_group_code_ffff9f2b != '\0') {
+    adc_bank0_scan_start();
   }
-  if (DAT_ffff9f2e != '\0') {
+  if (adc_bank1_group_code_ffff9f2e != '\0') {
     uVar2 = sh_raise_interrupt_mask_return_previous(0x90);
-    DAT_ffff9f27 = 0;
-    FUN_00006de2();
+    adc_external_trigger_armed_ffff9f27 = 0;
+    adc_bank1_scan_start();
     ref_setSR(uVar2);
   }
-  if (DAT_ffff9f31 == '\0') {
+  if (adc_bank2_group_code_ffff9f31 == '\0') {
     return 0;
   }
-  uVar2 = FUN_00006ec4();
+  uVar2 = adc_bank2_scan_start();
   return uVar2;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_bank1_eoc_pair_service [high]: Bank-1 end-of-conversion body, reached only from vector 194: IVT slot 0x7ff58 = 0x2f50, trampoline calls 0x3238 (context save) and tail-jumps 0x5cfe, which clears ADF (ADCSR1 0xfffff838, word pool 0x5d50) and jumps through long pool 0x5d68 = 0x6b60. If 0xffff9f27 (external trigger armed) != 0 -> jsr 0xb1da (re-sample of the AN23/AN11 pair into 0xffffa1fc / 0xffffa200, sets 0xffffa202) and then 0xffff9f27 = 0; else if 0xffff9f25 (ISR mode) == 1 -> tail jmp 0xb0a6 (ADDR23 / ADDR11 samples into 0xffffa1fa / 0xffffa1fe); else return.
+ * RAM 0xffff9f27 adc_external_trigger_armed (uint8): Set to 1 by 0x6f16 when a hardware-triggered conversion is armed, cleared by 0x6a4c before starting bank 1 and by 0x6b60 after the bank-1 end-of-conversion ran 0xb1da; selects which pair sampler the interrupt body runs.
+ */
 /* ROM address: 0x00006b60; body bytes: 48; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006b60 (48 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-uint FUN_00006b60(void)
+uint adc_bank1_eoc_pair_service(void)
 
 {
   uint uVar1;
   
-  if (DAT_ffff9f27 == '\0') {
-    uVar1 = (uint)DAT_ffff9f25;
+  if (adc_external_trigger_armed_ffff9f27 == '\0') {
+    uVar1 = (uint)adc_bank1_isr_mode_ffff9f25;
     if (uVar1 == 1) {
       uVar1 = FUN_0000b0a6();
       return uVar1;
@@ -10055,12 +10071,15 @@ uint FUN_00006b60(void)
   }
   else {
     uVar1 = FUN_0000b1da();
-    DAT_ffff9f27 = '\0';
+    adc_external_trigger_armed_ffff9f27 = '\0';
   }
   return uVar1;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_bank0_result_harvest [high]: Bank-0 harvest of the staged scan: returns at once when 0xffff9f2b == 0, otherwise copies the group's ADDR words into 0xffff9ee4 + 2*AN (code 0xC -> AN11..AN8, 8 -> AN7..AN4, 4 -> AN3..AN1, 1 -> AN0; source words 0x6c16-0x6c28, destination base long pool 0x6c48 = 0xffff9ee4), then clears 0xffff9f29 and 0xffff9f2a. Called from 0x6a4c (bsr at 0x6a54). Emulator: code 0xC with AN0..AN11 = 0x1000..0x100b landed in 0xffff9ee4..0xffff9efa.
+ */
 /* ROM address: 0x00006b94; body bytes: 128; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006b94 (76 bytes). Names prefixed ref_
@@ -10070,16 +10089,16 @@ uint FUN_00006b60(void)
    Firmware fact: alternate ADC acquisition also writes RAM 0xffff9ef0 from register 0xfffff80c.
    Candidate APV input; the hardware diagram does not itself assign ADC channels. */
 
-uint FUN_00006b94(void)
+uint adc_bank0_result_harvest(void)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (DAT_ffff9f2b == 0) {
+  if (adc_bank0_group_code_ffff9f2b == 0) {
     return 0;
   }
-  uVar1 = (uint)DAT_ffff9f2b;
+  uVar1 = (uint)adc_bank0_group_code_ffff9f2b;
   if (uVar1 == 0xc) {
     DAT_ffff9efa = ADDR11H_B;
     knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
@@ -10097,7 +10116,7 @@ LAB_00006be0:
       uVar2 = 1;
       if (uVar1 != 1) {
         DAT_ffff9f29 = 0;
-        DAT_ffff9f2a = 0;
+        adc_group0_stuck_flag_ffff9f2a = 0;
         return uVar1;
       }
       goto LAB_00006c0a;
@@ -10109,30 +10128,33 @@ LAB_00006be0:
   uVar2 = (uint)DAT_ffff9ee6;
 LAB_00006c0a:
   DAT_ffff9ee4 = ADDR0H_B;
-  DAT_ffff9f2a = 0;
+  adc_group0_stuck_flag_ffff9f2a = 0;
   DAT_ffff9f29 = 0;
   return uVar2;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_bank1_result_harvest [high]: Bank-1 harvest of the staged scan: group code from 0xffff9f2e, copies ADDR23..ADDR12 into 0xffff9ee4 + 2*AN (AN12 = 0xffff9efc .. AN23 = 0xffff9f12; source words 0x6d4e-0x6d60), then clears 0xffff9f2c and 0xffff9f2d. Destination base long pool 0x6d74 = 0xffff9ee4, state base 0x6d70 = 0xffff9f2c. Called from 0x6a4c (bsr at 0x6a58). Emulator: code 0xC with AN12..AN23 = 0x100c..0x1017 landed in 0xffff9efc..0xffff9f12.
+ */
 /* ROM address: 0x00006c4c; body bytes: 116; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006c4c (116 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-uint FUN_00006c4c(void)
+uint adc_bank1_result_harvest(void)
 
 {
   uint uVar1;
   
-  if (DAT_ffff9f2e == 0) {
+  if (adc_bank1_group_code_ffff9f2e == 0) {
     return 0;
   }
-  uVar1 = (uint)DAT_ffff9f2e;
+  uVar1 = (uint)adc_bank1_group_code_ffff9f2e;
   if (uVar1 == 0xc) {
     DAT_ffff9f12 = ADDR23H_B;
     DAT_ffff9f10 = ADDR22H_B;
-    DAT_ffff9f0e = ADDR21H_B;
+    adc_an21_knock_reference_raw_ffff9f0e = ADDR21H_B;
     DAT_ffff9f0c = ADDR20H_B;
 LAB_00006ca0:
     adc_an19_plate_tp2_raw_ffff9f0a = ADDR19H_B;
@@ -10145,18 +10167,18 @@ LAB_00006ca0:
     if (uVar1 != 4) {
       if (uVar1 != 1) {
         DAT_ffff9f2c = 0;
-        DAT_ffff9f2d = 0;
+        adc_group1_stuck_flag_ffff9f2d = 0;
         return uVar1;
       }
       goto LAB_00006cd2;
     }
   }
   DAT_ffff9f02 = ADDR15H_B;
-  DAT_ffff9f00 = ADDR14H_B;
+  adc_an14_battery_raw_ffff9f00 = ADDR14H_B;
   DAT_ffff9efe = ADDR13H_B;
 LAB_00006cd2:
   DAT_ffff9efc = ADDR12H_B;
-  DAT_ffff9f2d = 0;
+  adc_group1_stuck_flag_ffff9f2d = 0;
   DAT_ffff9f2c = 0;
   return (int)DAT_ffff9efc;
 }
@@ -10187,6 +10209,9 @@ int FUN_00006cc0(int param_1)
 
 /* [ADDITIONAL SOURCE REVIEW]
  * adc_read_ect_iat_group [high]: was ref_readADCs_coolantTempInHere__. Reads ADDR24H-ADDR31H into 0xffff9f14-0xffff9f22 when DAT_ffff9f31 selects the group (ECT ADDR28H -> 0xffff9f1c, IAT ADDR29H -> 0xffff9f1e per fueling labels). | promoted to high (data/labels/60E15120_N3J1E/os_scheduler_can_ivt_labels.json/function_aliases)
+ * RAM 0xffff9f1c adc_an28_ect_raw (uint16): ADDR28 result word (0xfffff848); the bank-2 harvest 0x6cdc writes it, 0x73a0 converts it through tbl 0x6977c into coolant_temperature_ffff9f70 with range fault 0xffff9f74 (< 0x9ff -> 2, >= 0xfd00 -> 1).
+ * RAM 0xffff9f1e adc_an29_iat_raw (uint16): ADDR29 result word (0xfffff84a); the bank-2 harvest 0x6cdc writes it, 0x7298 converts it through tbl 0x69824 into intake_air_temperature_ffff9f60 with range fault 0xffff9f64 (< 0x51e -> 2, >= 0xf6c9 -> 1).
+ * RAM 0xffff9f31 adc_bank2_group_code (uint8): Bank-2 group code written by 0x6a4c (8 on the 12-channel pass, 0 otherwise) and consumed by the harvest 0x6cdc and the scan start 0x6ec4.
  */
 /* ROM address: 0x00006cdc; body bytes: 114; decompiled */
 
@@ -10198,21 +10223,21 @@ char adc_read_ect_iat_group(void)
 {
   char cVar1;
   
-  if (DAT_ffff9f31 == '\0') {
+  if (adc_bank2_group_code_ffff9f31 == '\0') {
     return '\0';
   }
-  if (DAT_ffff9f31 == '\b') {
+  if (adc_bank2_group_code_ffff9f31 == '\b') {
     DAT_ffff9f22 = ADDR31H_B;
     DAT_ffff9f20 = ADDR30H_B;
-    DAT_ffff9f1e = ADDR29H_B;
-    DAT_ffff9f1c = ADDR28H_B;
+    adc_an29_iat_raw_ffff9f1e = ADDR29H_B;
+    adc_an28_ect_raw_ffff9f1c = ADDR28H_B;
   }
-  else if (DAT_ffff9f31 != '\x04') {
+  else if (adc_bank2_group_code_ffff9f31 != '\x04') {
     cVar1 = '\x01';
-    if (DAT_ffff9f31 != '\x01') {
+    if (adc_bank2_group_code_ffff9f31 != '\x01') {
       DAT_ffff9f2f = 0;
-      DAT_ffff9f30 = 0;
-      return DAT_ffff9f31;
+      adc_group2_stuck_flag_ffff9f30 = 0;
+      return adc_bank2_group_code_ffff9f31;
     }
     goto LAB_00006d42;
   }
@@ -10222,38 +10247,42 @@ char adc_read_ect_iat_group(void)
   DAT_ffff9f16 = ADDR25H_B;
 LAB_00006d42:
   DAT_ffff9f14 = ADDR24H_B;
-  DAT_ffff9f30 = 0;
+  adc_group2_stuck_flag_ffff9f30 = 0;
   DAT_ffff9f2f = 0;
   return cVar1;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_bank0_scan_start [high]: Bank-0 scan start of the staged scan, group code from 0xffff9f2b: clears ADST (ADCR0 0xfffff819 &= 0xdf), writes ADCSR0 0xfffff818 = 0x33 (code 0xC, 12 channels) / 0x23 (8) / 0x13 (4) / 0x10 (1) - immediates 0xe233 / 0xe323 / 0xe213 / 0xe310, ADCSR0 address word pool 0x6e72 = 0xf818 - then sets ADST again through (ADCR0 & 0x2f) | 0x20. Called from 0x6a4c (bsr at 0x6b1a). Emulator read-back: 0x33 / 0x23 / 0x13 / 0x10.
+ * RAM 0xffff9f2b adc_bank0_group_code (uint8): Bank-0 group code written by 0x6a4c (0xC / 8 / 4 / 0) and consumed by the harvest 0x6b94 and the scan start 0x6d7c; 0x6884 clears it.
+ */
 /* ROM address: 0x00006d7c; body bytes: 102; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006d7c (102 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-byte FUN_00006d7c(void)
+byte adc_bank0_scan_start(void)
 
 {
   byte bVar1;
   undefined1 uVar2;
   
-  if (DAT_ffff9f2b == 0xc) {
+  if (adc_bank0_group_code_ffff9f2b == 0xc) {
     bVar1 = ADCR0_B;
     ADCR0_B = bVar1 & 0xdf;
     uVar2 = 0x33;
   }
   else {
-    if (DAT_ffff9f2b == 8) {
+    if (adc_bank0_group_code_ffff9f2b == 8) {
       bVar1 = ADCR0_B;
       ADCR0_B = bVar1 & 0xdf;
       ADCSR0_B = 0x23;
       goto LAB_00006dd6;
     }
-    if (DAT_ffff9f2b != 4) {
-      if (DAT_ffff9f2b != 1) {
-        return DAT_ffff9f2b;
+    if (adc_bank0_group_code_ffff9f2b != 4) {
+      if (adc_bank0_group_code_ffff9f2b != 1) {
+        return adc_bank0_group_code_ffff9f2b;
       }
       bVar1 = ADCR0_B;
       ADCR0_B = bVar1 & 0xdf;
@@ -10273,30 +10302,35 @@ LAB_00006dd6:
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_bank1_scan_start [high]: Bank-1 scan start, group code from 0xffff9f2e: ADCSR1 0xfffff838 = 0x33 / 0x23 / 0x13 / 0x50-variant set selected by 0xffff9f25 - normal 0x33 / 0x23 / 0x13 (immediates 0xe133 / 0xe223 / 0xe113), and with 0xffff9f25 == 1 the same ranges plus 0x40 (0x73 / 0x63 / 0x53 / 0x50, immediates 0xe173 / 0xe263 / 0xe153 / 0xe250), i.e. conversion-end interrupt enabled; ADCSR1 address pool 0x6e74 = 0xf838, code base long pool 0x6e7c = 0xffff9f2c, same ADCR1 bracket as bank0. Called from 0x6a4c under SR mask 0x90 (jsr 0x3920 ... ref_setSR 0x3934). Emulator read-back: 0x33/0x23/0x13/0x10 and 0x73/0x63/0x53/0x50.
+ * RAM 0xffff9f25 adc_bank1_isr_mode (uint8): Cleared at the top of every pass by 0x6a4c and set once per fourth 12-channel pass; when 1, 0x6de2 adds 0x40 to ADCSR1 (conversion-end interrupt enabled) so the bank-1 end-of-conversion body 0x6b60 runs the AN23/AN11 pair sampler 0xb0a6.
+ * RAM 0xffff9f2e adc_bank1_group_code (uint8): Bank-1 group code written by 0x6a4c (0xC / 8 / 4 / 0) and consumed by the harvest 0x6c4c and the scan start 0x6de2.
+ */
 /* ROM address: 0x00006de2; body bytes: 208; decompiled */
 
-byte FUN_00006de2(void)
+byte adc_bank1_scan_start(void)
 
 {
   byte bVar1;
   undefined1 uVar2;
   
-  if (DAT_ffff9f25 != '\x01') {
-    if (DAT_ffff9f2e == 0xc) {
+  if (adc_bank1_isr_mode_ffff9f25 != '\x01') {
+    if (adc_bank1_group_code_ffff9f2e == 0xc) {
       bVar1 = ADCR1_B;
       ADCR1_B = bVar1 & 0xdf;
       uVar2 = 0x33;
     }
     else {
-      if (DAT_ffff9f2e == 8) {
+      if (adc_bank1_group_code_ffff9f2e == 8) {
         bVar1 = ADCR1_B;
         ADCR1_B = bVar1 & 0xdf;
         ADCSR1_B = 0x23;
         goto LAB_00006eb8;
       }
-      if (DAT_ffff9f2e != 4) {
-        if (DAT_ffff9f2e != 1) {
-          return DAT_ffff9f2e;
+      if (adc_bank1_group_code_ffff9f2e != 4) {
+        if (adc_bank1_group_code_ffff9f2e != 1) {
+          return adc_bank1_group_code_ffff9f2e;
         }
         bVar1 = ADCR1_B;
         ADCR1_B = bVar1 & 0xdf;
@@ -10314,21 +10348,21 @@ LAB_00006eb8:
     ADCR1_B = bVar1;
     return bVar1;
   }
-  if (DAT_ffff9f2e == 0xc) {
+  if (adc_bank1_group_code_ffff9f2e == 0xc) {
     bVar1 = ADCR1_B;
     ADCR1_B = bVar1 & 0xdf;
     uVar2 = 0x73;
   }
   else {
-    if (DAT_ffff9f2e == 8) {
+    if (adc_bank1_group_code_ffff9f2e == 8) {
       bVar1 = ADCR1_B;
       ADCR1_B = bVar1 & 0xdf;
       ADCSR1_B = 99;
       goto LAB_00006e48;
     }
-    if (DAT_ffff9f2e != 4) {
-      if (DAT_ffff9f2e != 1) {
-        return DAT_ffff9f2e;
+    if (adc_bank1_group_code_ffff9f2e != 4) {
+      if (adc_bank1_group_code_ffff9f2e != 1) {
+        return adc_bank1_group_code_ffff9f2e;
       }
       bVar1 = ADCR1_B;
       ADCR1_B = bVar1 & 0xdf;
@@ -10348,31 +10382,34 @@ LAB_00006e48:
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_bank2_scan_start [high]: Bank-2 scan start, group code from 0xffff9f31: ADCSR2 0xfffff858 = 0x2b (code 8, all eight bank-2 channels) / 0x1b (4) / 0x18 (1) - immediates 0xe22b / 0xe31b / 0xe218, ADCSR2 address pool 0x6f9e = 0xf858, code base long pool 0x6fa8 = 0xffff9f2f, ADCR2 bracketed like the other banks. Tail-reached from 0x6a4c (bra at 0x6b4e). Emulator read-back: 0x2b / 0x1b / 0x18.
+ */
 /* ROM address: 0x00006ec4; body bytes: 82; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006ec4 (82 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-byte FUN_00006ec4(void)
+byte adc_bank2_scan_start(void)
 
 {
   byte bVar1;
   undefined1 uVar2;
   
-  if (DAT_ffff9f31 == 8) {
+  if (adc_bank2_group_code_ffff9f31 == 8) {
     bVar1 = ADCR2_B;
     ADCR2_B = bVar1 & 0xdf;
     uVar2 = 0x2b;
   }
   else {
-    if (DAT_ffff9f31 == 4) {
+    if (adc_bank2_group_code_ffff9f31 == 4) {
       bVar1 = ADCR2_B;
       ADCR2_B = bVar1 & 0xdf;
       ADCSR2_B = 0x1b;
       goto LAB_00006f0a;
     }
-    if (DAT_ffff9f31 != 1) {
-      return DAT_ffff9f31;
+    if (adc_bank2_group_code_ffff9f31 != 1) {
+      return adc_bank2_group_code_ffff9f31;
     }
     bVar1 = ADCR2_B;
     ADCR2_B = bVar1 & 0xdf;
@@ -10387,12 +10424,15 @@ LAB_00006f0a:
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * adc_external_trigger_arm [high]: Arms a hardware-triggered conversion on banks 0 and 1; the argument selects the ADCSR0 value (0x0b when r4 == 0, 0x0a when r4 != 0 - tst r4,r4 at 0x6f16 with bf/s to the 0x0a path at 0x6f5a; immediates 0xe30b / 0xe20a) and ADCSR1 follows as 0x4b / 0x4a (0xe34b / 0xe24a). ADCR0 and ADCR1 get bit 7 (external-trigger enable) through (x & 0xaf) | 0x80, and the trigger bytes 0xfffff72e (the only occurrence of that literal in the ROM, pool 0x6fa2) and 0xfffff76e (= 0xfffff72e + 0x40) are ORed with 0x80; the pass then sets 0xffff9f27 = 1 so the bank-1 end-of-conversion body runs 0xb1da. Caller 0xb0a6 (long pool 0xb170). Emulator: arm(0) -> ADCSR0 0x0b, ADCSR1 0x4b, ADCR0/ADCR1 0x80, both trigger bytes 0x80, 0xffff9f27 = 1; arm(1) -> 0x0a / 0x4a.
+ */
 /* ROM address: 0x00006f16; body bytes: 136; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00006f16 (136 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_00006f16(int param_1)
+void adc_external_trigger_arm(int param_1)
 
 {
   byte bVar1;
@@ -10425,7 +10465,7 @@ void FUN_00006f16(int param_1)
   ADTRGR1_B = bVar1 & 0x7f | 0x80;
   bVar1 = ADCR1_B;
   ADCR1_B = bVar1 & 0xaf | 0x80;
-  DAT_ffff9f27 = 1;
+  adc_external_trigger_armed_ffff9f27 = 1;
   return;
 }
 
@@ -10665,12 +10705,12 @@ undefined2 * FUN_00007290(void)
 {
   undefined4 uVar1;
   
-  DAT_ffff9f66 = DAT_ffff9f1e;
-  DAT_ffff9f66 = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f1e,DAT_ffff9f1e,0x100);
-  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)DAT_ffff9f66);
+  adc_iat_blend_ffff9f66 = adc_an29_iat_raw_ffff9f1e;
+  adc_iat_blend_ffff9f66 = rx8_blend_s32_u16_weight_over_256(adc_an29_iat_raw_ffff9f1e,adc_an29_iat_raw_ffff9f1e,0x100);
+  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)adc_iat_blend_ffff9f66);
   intake_air_temperature_ffff9f60 = lookup_2d_descriptor_scaled(uVar1,&tbl_iat_sensor_scaling_00069824);
-  if (DAT_ffff9f66 < 0xf6c9) {
-    if (DAT_ffff9f66 < 0x51e) {
+  if (adc_iat_blend_ffff9f66 < 0xf6c9) {
+    if (adc_iat_blend_ffff9f66 < 0x51e) {
       iat_range_fault_ffff9f64 = 2;
     }
     else {
@@ -10687,6 +10727,7 @@ undefined2 * FUN_00007290(void)
 /* [ADDITIONAL SOURCE REVIEW]
  * iat_sensor_scaling_fault [high]: Blend DAT_ffff9f66 <- DAT_ffff9f1e (weight 0x100/256, 0x2510), affine decode 0x38a00000 (0x24c0), lookup_2d_descriptor_scaled vs tbl_iat_sensor_scaling_00069824 (descriptor bytes @0x69824 verified; pool word 0x731c) -> intake_air_temperature_ffff9f60; range fault 0xffff9f64 (raw<0x51e->2, >=0xf6c9->1).
  * RAM 0xffff9f64 iat_range_fault (uint8): 0 = in band, 1 = raw >= 0xf6c9, 2 = raw < 0x51e; set in iat_sensor_scaling_fault 0x7298 (task[13]).
+ * RAM 0xffff9f66 adc_iat_blend (uint16): IAT blend cell: 0x7290 stores the AN29 word here, then blends raw against the previous value with weight 0x100 (rx8_blend_s32_u16_weight_over_256) before 0x7298 converts and range-checks it.
  */
 /* ROM address: 0x00007298; body bytes: 104; decompiled */
 
@@ -10695,11 +10736,11 @@ undefined2 * iat_sensor_scaling_fault(void)
 {
   undefined4 uVar1;
   
-  DAT_ffff9f66 = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f1e,DAT_ffff9f66,0x100);
-  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)DAT_ffff9f66);
+  adc_iat_blend_ffff9f66 = rx8_blend_s32_u16_weight_over_256(adc_an29_iat_raw_ffff9f1e,adc_iat_blend_ffff9f66,0x100);
+  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)adc_iat_blend_ffff9f66);
   intake_air_temperature_ffff9f60 = lookup_2d_descriptor_scaled(uVar1,&tbl_iat_sensor_scaling_00069824);
-  if (DAT_ffff9f66 < 0xf6c9) {
-    if (DAT_ffff9f66 < 0x51e) {
+  if (adc_iat_blend_ffff9f66 < 0xf6c9) {
+    if (adc_iat_blend_ffff9f66 < 0x51e) {
       iat_range_fault_ffff9f64 = 2;
     }
     else {
@@ -10713,18 +10754,25 @@ undefined2 * iat_sensor_scaling_fault(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff9f00 adc_an14_battery_raw (uint16): ADDR14 result word (0xfffff824) latched by the acquisition front end; 0x7330 / 0x7338 blit it through 0xffff9f6c into 0xffff9f68 = raw / 65536 * 20.0 V (long pools 0x738c = 65536.0, 0x6c14c = 20.0). Emulator: 0x8000 -> 10.0 V.
+ */
 /* ROM address: 0x00007330; body bytes: 8; decompiled */
 
 undefined4 * FUN_00007330(void)
 
 {
-  DAT_ffff9f6c = DAT_ffff9f00;
-  DAT_ffff9f6c = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f00,DAT_ffff9f00,0x100);
-  DAT_ffff9f68 = ((float)DAT_ffff9f6c / 65536.0) * 20.0;
+  adc_battery_blend_ffff9f6c = adc_an14_battery_raw_ffff9f00;
+  adc_battery_blend_ffff9f6c = rx8_blend_s32_u16_weight_over_256(adc_an14_battery_raw_ffff9f00,adc_an14_battery_raw_ffff9f00,0x100);
+  adc_battery_volts_ffff9f68 = ((float)adc_battery_blend_ffff9f6c / 65536.0) * 20.0;
   return &DAT_0000738c;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff9f68 adc_battery_volts (float): Battery voltage = 0xffff9f6c / 65536.0 * 20.0 (long pools 0x738c, 0x6c14c); written by 0x7330 and 0x7338. Emulator: AN14 0x8000 -> 10.0 V.
+ * RAM 0xffff9f6c adc_battery_blend (uint16): Battery blend cell: 0x7330 stores the AN14 word here and blends it toward 0xffff9f00 with weight 0x100; 0x7338 blends it again before scaling.
+ */
 /* ROM address: 0x00007338; body bytes: 66; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00007338 (66 bytes). Names prefixed ref_
@@ -10733,8 +10781,8 @@ undefined4 * FUN_00007330(void)
 undefined4 * ref_readECMVoltage__(void)
 
 {
-  DAT_ffff9f6c = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f00,DAT_ffff9f6c,0x100);
-  DAT_ffff9f68 = ((float)DAT_ffff9f6c / 65536.0) * 20.0;
+  adc_battery_blend_ffff9f6c = rx8_blend_s32_u16_weight_over_256(adc_an14_battery_raw_ffff9f00,adc_battery_blend_ffff9f6c,0x100);
+  adc_battery_volts_ffff9f68 = ((float)adc_battery_blend_ffff9f6c / 65536.0) * 20.0;
   return &DAT_0000738c;
 }
 
@@ -10749,12 +10797,12 @@ undefined2 * FUN_00007398(void)
 {
   undefined4 uVar1;
   
-  DAT_ffff9f76 = DAT_ffff9f1c;
-  DAT_ffff9f76 = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f1c,DAT_ffff9f1c,0x100);
-  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)DAT_ffff9f76);
+  adc_clt_blend_ffff9f76 = adc_an28_ect_raw_ffff9f1c;
+  adc_clt_blend_ffff9f76 = rx8_blend_s32_u16_weight_over_256(adc_an28_ect_raw_ffff9f1c,adc_an28_ect_raw_ffff9f1c,0x100);
+  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)adc_clt_blend_ffff9f76);
   coolant_temperature_ffff9f70 = lookup_2d_descriptor_scaled(uVar1,&tbl_clt_sensor_scaling_0006977c);
-  if (DAT_ffff9f76 < 0xfd00) {
-    if (DAT_ffff9f76 < 0x9ff) {
+  if (adc_clt_blend_ffff9f76 < 0xfd00) {
+    if (adc_clt_blend_ffff9f76 < 0x9ff) {
       clt_range_fault_ffff9f74 = 2;
     }
     else {
@@ -10771,6 +10819,7 @@ undefined2 * FUN_00007398(void)
 /* [ADDITIONAL SOURCE REVIEW]
  * clt_sensor_scaling_fault [high]: Same pattern vs tbl_clt_sensor_scaling_0006977c (descriptor @0x6977c verified; pool word 0x7420) -> coolant_temperature_ffff9f70; range fault 0xffff9f74 (raw<0x9ff->2, >=0xfd00->1). Called only from task[13] 0x65b2.
  * RAM 0xffff9f74 clt_range_fault (uint8): 0 = in band, 1 = raw >= 0xfd00, 2 = raw < 0x9ff; set in clt_sensor_scaling_fault 0x73a0 (task[13]).
+ * RAM 0xffff9f76 adc_clt_blend (uint16): Coolant blend cell: 0x7398 stores the AN28 word here and blends it with weight 0x100 before 0x73a0 converts and range-checks it.
  */
 /* ROM address: 0x000073a0; body bytes: 104; decompiled */
 
@@ -10779,11 +10828,11 @@ undefined2 * clt_sensor_scaling_fault(void)
 {
   undefined4 uVar1;
   
-  DAT_ffff9f76 = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f1c,DAT_ffff9f76,0x100);
-  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)DAT_ffff9f76);
+  adc_clt_blend_ffff9f76 = rx8_blend_s32_u16_weight_over_256(adc_an28_ect_raw_ffff9f1c,adc_clt_blend_ffff9f76,0x100);
+  uVar1 = rx8_decode_u16_affine(0x38a00000,0,(int)(short)adc_clt_blend_ffff9f76);
   coolant_temperature_ffff9f70 = lookup_2d_descriptor_scaled(uVar1,&tbl_clt_sensor_scaling_0006977c);
-  if (DAT_ffff9f76 < 0xfd00) {
-    if (DAT_ffff9f76 < 0x9ff) {
+  if (adc_clt_blend_ffff9f76 < 0xfd00) {
+    if (adc_clt_blend_ffff9f76 < 0x9ff) {
       clt_range_fault_ffff9f74 = 2;
     }
     else {
@@ -12986,7 +13035,7 @@ uint ref_getIgnitionDwellTime_00009490(void)
   uint uVar1;
   uint uVar2;
   
-  uVar1 = rx8_lookup_3d_raw_u16(engine_speed_rpm_raw_ffff9f80,DAT_ffff9f68,&tbl_ignition_dwell_time_0006bbcc);
+  uVar1 = rx8_lookup_3d_raw_u16(engine_speed_rpm_raw_ffff9f80,adc_battery_volts_ffff9f68,&tbl_ignition_dwell_time_0006bbcc);
   uVar2 = (uVar1 & 0xffff) + (uint)DAT_ffffa0d6;
   if (uVar2 < 0x10000) {
     DAT_ffffa0d4 = (undefined2)uVar2;
@@ -14535,7 +14584,7 @@ undefined4 FUN_0000a3ac(void)
     FUN_0000a438(0xca,0xffffffff);
     FUN_0000a4be();
   }
-  cVar2 = FUN_00006a28();
+  cVar2 = adc_group_stuck_check();
   if (cVar2 == '\x01') {
     FUN_0000a438(0xdc,0xffffffff);
   }
@@ -15218,7 +15267,7 @@ void FUN_0000b0a6(void)
     else {
       DAT_ffffa204 = '\x01';
     }
-    FUN_00006f16(0);
+    adc_external_trigger_arm(0);
     FUN_0000b114((int)DAT_ffffa204);
     DAT_ffffa205 = 0;
   }
@@ -15470,12 +15519,15 @@ undefined1 * FUN_0000b398(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * plate_tp_range_check_and_scaling [high]: Throttle-plate ADC front end for TP1/TP2 (entered at 0xb398, an 18-byte head that latches 0xffffa222/0xffffa224): checks ADDR18/ADDR19 (0xffff9f08 / 0xffff9f0a) against the two-entry windows based at 0x6f3dc/0x6f3e0, counts out-of-band samples in 0xffffa226/0xffffa227, and produces the scaled volts 0xffffa218 (TP1 = 0.0 + raw * 25.0 * 5/65536, constants 0x6f3ec = 0.0 / 0x6f3e4 = 25.0) and 0xffffa21c (TP2 = -31.25 + raw * 31.25 * 5/65536, 0x6f3f0 = -31.25 / 0x6f3e8 = 31.25) with range faults 0xffffa220/0xffffa221.
+ */
 /* ROM address: 0x0000b3aa; body bytes: 268; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0000b3aa (268 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-undefined1 * FUN_0000b3aa(void)
+undefined1 * plate_tp_range_check_and_scaling(void)
 
 {
   ushort uVar1;
@@ -16397,6 +16449,9 @@ void knock_reference_adc_read(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffff9f0e adc_an21_knock_reference_raw (uint16): ADDR21 result word (0xfffff832); the knock front end compares it against the window words 0x6c17c/0x6c17e in 0xc290 to derive the knock sensor fault.
+ */
 /* ROM address: 0x0000c290; body bytes: 52; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0000c290 (52 bytes). Names prefixed ref_
@@ -16405,8 +16460,8 @@ void knock_reference_adc_read(void)
 void ref_knockSensorADCFault(void)
 
 {
-  if (DAT_ffff9f0e < 0xc831) {
-    if (DAT_ffff9f0e < 0x3ef9) {
+  if (adc_an21_knock_reference_raw_ffff9f0e < 0xc831) {
+    if (adc_an21_knock_reference_raw_ffff9f0e < 0x3ef9) {
       knock_sensor_fault_status_ffffa325 = 2;
     }
     else {
@@ -27730,7 +27785,7 @@ void FUN_00018e5a(void)
 void ref_adcCoolantTemp2Volts(void)
 
 {
-  inferred_ram_a984_ffffa984_ffffa984 = rx8_decode_u16_affine(0x38a00000,0,(int)DAT_ffff9f1c);
+  inferred_ram_a984_ffffa984_ffffa984 = rx8_decode_u16_affine(0x38a00000,0,(int)adc_an28_ect_raw_ffff9f1c);
   return;
 }
 
@@ -30129,7 +30184,7 @@ void FUN_0001be2a(void)
 void ref_adcIAT2Volts(void)
 
 {
-  inferred_ram_add4_ffffadd4_ffffadd4 = rx8_decode_u16_affine(0x38a00000,0,(int)DAT_ffff9f1e);
+  inferred_ram_add4_ffffadd4_ffffadd4 = rx8_decode_u16_affine(0x38a00000,0,(int)adc_an29_iat_raw_ffff9f1e);
   return;
 }
 
@@ -37370,9 +37425,9 @@ void immo_lamp_drive(char param_1)
 void FUN_00025600(void)
 
 {
-  DAT_ffffb58c = DAT_ffff9f68;
-  inferred_battery_voltage_ffffb590 = DAT_ffff9f68;
-  filtered_battery_voltage_ffffb594 = DAT_ffff9f68;
+  DAT_ffffb58c = adc_battery_volts_ffff9f68;
+  inferred_battery_voltage_ffffb590 = adc_battery_volts_ffff9f68;
+  filtered_battery_voltage_ffffb594 = adc_battery_volts_ffff9f68;
   return;
 }
 
@@ -37382,7 +37437,7 @@ void FUN_00025600(void)
 void FUN_00025614(void)
 
 {
-  DAT_ffffb58c = DAT_ffff9f68;
+  DAT_ffffb58c = adc_battery_volts_ffff9f68;
   return;
 }
 
@@ -52345,10 +52400,10 @@ undefined4 * immo_random_seed_gen(void)
   undefined4 *puVar5;
   int iVar6;
   
-  snapshot_DAT_ffff9f1e = DAT_ffff9f1e;
-  snapshot_DAT_ffff9f1c = DAT_ffff9f1c;
-  sVar1 = DAT_ffff9f00;
-  iVar6 = (int)(short)DAT_ffff9f1e;
+  snapshot_DAT_ffff9f1e = adc_an29_iat_raw_ffff9f1e;
+  snapshot_DAT_ffff9f1c = adc_an28_ect_raw_ffff9f1c;
+  sVar1 = adc_an14_battery_raw_ffff9f00;
+  iVar6 = (int)(short)adc_an29_iat_raw_ffff9f1e;
   uVar4 = ref_readValue_32bit_ADDRESS_VAL(&DAT_ffff8674,0);
   DAT_ffffc223 = (char)uVar4 + (char)snapshot_DAT_ffff9f1c + DAT_ffffc223;
   if ((int)~(uint)DAT_ffffc218 < (int)(uVar4 >> 0x10)) {
@@ -58032,11 +58087,11 @@ char FUN_0003c2ac(void)
     cVar1 = '\x01';
   }
   else if ((snapshot_inferred_ram_ad10_ffffad10_ffffad10 < 0.2) || (4.8 < snapshot_inferred_ram_ad10_ffffad10_ffffad10)) {
-    if ((DAT_ffffc5d2 == '\x01') &&
+    if ((adc_volts_below_window_flag_ffffc5d2 == '\x01') &&
        ((DAT_ffffc5d0 == '\0' && (cVar1 = ref_getFaultStatus__(0xc), cVar1 == '\0')))) {
       DAT_ffffc5d4 = '\x01';
     }
-    if (((DAT_ffffc5d3 == '\x01') && (DAT_ffffc5d1 == '\0')) &&
+    if (((adc_volts_above_window_flag_ffffc5d3 == '\x01') && (DAT_ffffc5d1 == '\0')) &&
        (cVar1 = ref_getFaultStatus__(0xd), cVar1 == '\0')) {
       DAT_ffffc5d5 = '\x01';
     }
@@ -58086,7 +58141,7 @@ char FUN_0003c3c4(void)
     cVar1 = '\x01';
   }
   else if ((snapshot_inferred_ram_ad10_ffffad10_ffffad10 < 0.2) || (4.8 < snapshot_inferred_ram_ad10_ffffad10_ffffad10)) {
-    if (DAT_ffffc5d2 == '\x01') {
+    if (adc_volts_below_window_flag_ffffc5d2 == '\x01') {
       if (DAT_ffffc5d0 == '\0') {
         cVar1 = ref_getFaultStatus__(0xc);
         if (cVar1 == '\0') {
@@ -58097,7 +58152,7 @@ char FUN_0003c3c4(void)
         DAT_ffffc5d0 = DAT_ffffc5d0 + -1;
       }
     }
-    if (DAT_ffffc5d3 == '\x01') {
+    if (adc_volts_above_window_flag_ffffc5d3 == '\x01') {
       if (DAT_ffffc5d1 == '\0') {
         cVar1 = ref_getFaultStatus__(0xd);
         if (cVar1 == '\0') {
@@ -58161,6 +58216,10 @@ uint FUN_0003c502(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * RAM 0xffffc5d2 adc_volts_below_window_flag (uint8): Set to 1 when the float argument of 0x3c55e is below 0.2 V (long pool 0x7ab68), else 0 - the low half of the 5 V ratiometric sanity window. Callers 0x3c2ac and 0x3c3c4 debounce it into 0xffffc5d4 and report through ref_getFaultStatus__ 0x66a00 with slot 0xc (P0107).
+ * RAM 0xffffc5d3 adc_volts_above_window_flag (uint8): Set to 1 when the float argument of 0x3c55e is above 4.8 V (long pool 0x7ab6c), else 0; debounced by the callers into 0xffffc5d5 and reported through slot 0xd (P0108).
+ */
 /* ROM address: 0x0003c55e; body bytes: 42; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0003c992 (42 bytes). Names prefixed ref_
@@ -58169,8 +58228,8 @@ uint FUN_0003c502(void)
 void ref_adcVoltageOutOfRangeCheck_(float param_1)
 
 {
-  DAT_ffffc5d2 = param_1 < 0.2;
-  DAT_ffffc5d3 = 4.8 < param_1;
+  adc_volts_below_window_flag_ffffc5d2 = param_1 < 0.2;
+  adc_volts_above_window_flag_ffffc5d3 = 4.8 < param_1;
   return;
 }
 
