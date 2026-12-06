@@ -70,7 +70,8 @@ Cross-check traces against the Renesas Simulator Debugger (SH7055) with
 `utilities/scripts/emu/compare_traces.py`.
 
 **Agent tooling:** in-session agents call
-`python utilities/scripts/hee.py <tool> '<json>'` directly (details in AGENTS.md);
+`python utilities/scripts/hee.py <tool> '<json>'` directly (details in
+[`skills/hee-repo-tooling/SKILL.md`](skills/hee-repo-tooling/SKILL.md));
 external agents use the MCP plugin in `.vibe/plugins/hee-re/`.
 
 ## Goals
@@ -109,7 +110,7 @@ Full rules: [AGENTS.md](AGENTS.md).
 | `utilities/` | `scripts/emu/` (emulator), `scripts/rx8-pcm-pipeline/` (Ghidra pipeline + validators), `scripts/patchers/`, `scripts/defs-merge/`, extraction scripts, `tools/ghidra/`. |
 | `tests/` | pytest harnesses (emulator, corpus, golden traces, ISO-TP/CAN/OBD/UI). |
 
-Details: repo map in [AGENTS.md](AGENTS.md) and the per-folder READMEs.
+Details: repo map in [docs/agent/repo-map.md](docs/agent/repo-map.md) and the per-folder READMEs.
 
 ## Workflow & conventions
 
