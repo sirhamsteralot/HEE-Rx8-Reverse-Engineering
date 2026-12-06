@@ -43,6 +43,14 @@ PROMOTE_EXTRA = {
     "0003d010": ("o2_monitor_integrator",
         "Body: integrator DAT_ffffc5ec decays by mass_air_flow_ffffa9ec*0.1 clamped >= 0 (rx8_max_float 0x23e4), loaded from tbl 0x6b61c vs catalyst-temp model 0xffffa998; countdowns c5f8/c5fa gated by vehicle_speed_ffffbbb4 > 95.88; callers 0x3ccec (sets tolerance bounds c5f0=-40.0/c5f4=200.0) and 0x3cd06 (out-of-tolerance sets c5fc/c5fd); literal pools 0x3d0c4-0x3d0ec ROM-verified."),
 }
+# Promotions a later subsystem pass applied to its own label record and to the
+# export *before* this pass ran again, so its `candidate_*` row is already gone
+# from function_index.tsv and the loop below cannot see it. Recorded here so the
+# audit trail stays complete (address: (alias, label record that proves it)).
+PROMOTED_BY_LATER_PASS = {
+    "00006a28": ("adc_group_stuck_check",
+        "data/labels/60E15120_N3J1E/sensor_acquisition_labels.json/function_aliases"),
+}
 RENAME = {
     # address: (new alias, evidence) -- stays medium, so keeps the candidate_ prefix
     "00022144": ("fuel_open_loop_condition",
@@ -136,7 +144,7 @@ def main():
     promoted, kept = {}, {}
     if prev and prev.get("promoted_to_high"):
         for a, p in prev["promoted_to_high"].items():
-            promoted[a] = {"alias": p["alias"], "name": "candidate_" + p["alias"],
+            promoted[a] = {"alias": p["alias"], "name": p.get("name", "candidate_" + p["alias"]),
                            "source": p["source"], "evidence": ""}
         renamed = {a: {"old": r["old"], "new": r["new"], "evidence": r.get("evidence", "")}
                    for a, r in prev.get("renamed_staying_medium", {}).items()}
@@ -150,6 +158,12 @@ def main():
         for a, name in new_cands.items():
             kept[a] = name
         total = prev["counts"]["candidate_total"] + len(new_cands)
+        for a, (alias, source) in PROMOTED_BY_LATER_PASS.items():
+            if a in promoted or a in renamed or a in kept:
+                continue
+            promoted[a] = {"alias": alias, "name": "candidate_" + alias,
+                           "source": source, "evidence": ""}
+            total += 1
     else:
         renamed = {}
         for a, (alias, evidence) in RENAME.items():
