@@ -70,7 +70,8 @@ Cross-check traces against the Renesas Simulator Debugger (SH7055) with
 `utilities/scripts/emu/compare_traces.py`.
 
 **Agent tooling:** in-session agents call
-`python utilities/scripts/hee.py <tool> '<json>'` directly (details in AGENTS.md);
+`python utilities/scripts/hee.py <tool> '<json>'` directly (details in
+[`skills/hee-repo-tooling/SKILL.md`](skills/hee-repo-tooling/SKILL.md));
 external agents use the MCP plugin in `.vibe/plugins/hee-re/`.
 
 ## Goals

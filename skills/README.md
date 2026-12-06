@@ -5,7 +5,8 @@ AI agent work on the Mazda RX-8 (Series 1) PCM/ECU reverse-engineering effort.
 Each skill lives in its own folder with a `SKILL.md` (frontmatter + body) and
 is adapted — not copied verbatim — from the upstream sources listed below, and
 specialized to this repo's layout, tooling, and working rules in
-[`AGENTS.md`](../AGENTS.md).
+[`AGENTS.md`](../AGENTS.md) (long-form rules live in
+[`docs/agent/`](../docs/agent/README.md)).
 
 These complement the repo-local MCP plugin in
 [`.vibe/plugins/hee-re/`](../.vibe/plugins/hee-re/), which exposes the
