@@ -25,11 +25,11 @@ char FUN_0003c2ac(void)
     cVar1 = '\x01';
   }
   else if ((snapshot_inferred_ram_ad10_ffffad10_ffffad10 < 0.2) || (4.8 < snapshot_inferred_ram_ad10_ffffad10_ffffad10)) {
-    if ((DAT_ffffc5d2 == '\x01') &&
+    if ((adc_volts_below_window_flag_ffffc5d2 == '\x01') &&
        ((DAT_ffffc5d0 == '\0' && (cVar1 = ref_getFaultStatus__(0xc), cVar1 == '\0')))) {
       DAT_ffffc5d4 = '\x01';
     }
-    if (((DAT_ffffc5d3 == '\x01') && (DAT_ffffc5d1 == '\0')) &&
+    if (((adc_volts_above_window_flag_ffffc5d3 == '\x01') && (DAT_ffffc5d1 == '\0')) &&
        (cVar1 = ref_getFaultStatus__(0xd), cVar1 == '\0')) {
       DAT_ffffc5d5 = '\x01';
     }

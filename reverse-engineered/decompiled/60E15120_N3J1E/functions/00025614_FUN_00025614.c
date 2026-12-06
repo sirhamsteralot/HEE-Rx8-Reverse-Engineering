@@ -3,7 +3,7 @@
 void FUN_00025614(void)
 
 {
-  DAT_ffffb58c = DAT_ffff9f68;
+  DAT_ffffb58c = adc_battery_volts_ffff9f68;
   return;
 }
 

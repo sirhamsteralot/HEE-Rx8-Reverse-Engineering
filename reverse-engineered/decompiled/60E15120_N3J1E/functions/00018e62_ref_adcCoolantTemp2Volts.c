@@ -6,7 +6,7 @@
 void ref_adcCoolantTemp2Volts(void)
 
 {
-  inferred_ram_a984_ffffa984_ffffa984 = rx8_decode_u16_affine(0x38a00000,0,(int)DAT_ffff9f1c);
+  inferred_ram_a984_ffffa984_ffffa984 = rx8_decode_u16_affine(0x38a00000,0,(int)adc_an28_ect_raw_ffff9f1c);
   return;
 }
 
