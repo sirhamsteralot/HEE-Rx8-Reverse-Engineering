@@ -28,7 +28,7 @@ operational details that used to sit there.
    investigation doc.
 3. Create/update the investigation doc with goal + plan.
 4. Do the analysis; place artifacts per the repo map in
-   [`AGENTS.md`](../../AGENTS.md).
+   [`docs/agent/repo-map.md`](../../docs/agent/repo-map.md).
 5. Verify at the binary level and add/update tests (see Verification below).
 6. Update the investigation doc with findings, evidence (hashes, addresses),
    and open questions.

@@ -109,7 +109,7 @@ Full rules: [AGENTS.md](AGENTS.md).
 | `utilities/` | `scripts/emu/` (emulator), `scripts/rx8-pcm-pipeline/` (Ghidra pipeline + validators), `scripts/patchers/`, `scripts/defs-merge/`, extraction scripts, `tools/ghidra/`. |
 | `tests/` | pytest harnesses (emulator, corpus, golden traces, ISO-TP/CAN/OBD/UI). |
 
-Details: repo map in [AGENTS.md](AGENTS.md) and the per-folder READMEs.
+Details: repo map in [docs/agent/repo-map.md](docs/agent/repo-map.md) and the per-folder READMEs.
 
 ## Workflow & conventions
 
