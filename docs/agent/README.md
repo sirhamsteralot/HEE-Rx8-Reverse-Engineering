@@ -10,3 +10,5 @@ match AGENTS.md; load a doc only when the task needs it.
 | [`verification.md`](verification.md) | Rule 7 in full: binary-level verification checklist + write-time citation rules. |
 | [`report-format.md`](report-format.md) | Rule 8 in full: human-first subsystem report format and placement rules. |
 | [`deliverables.md`](deliverables.md) | Rule 11 in full: reader-facing deliverables, no backlog bookkeeping. |
+
+| [`delegation.md`](delegation.md) | The delegation process in full: when to delegate, role briefs, child lifecycle, compaction, anti-patterns. |

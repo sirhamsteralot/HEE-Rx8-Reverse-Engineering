@@ -47,6 +47,10 @@ only decisions, summaries, and links in the main context.
 - **Never read big files whole to "get context":** grep `ROADMAP.md` for the
   subsystem, reference `submodules/` by path + pinned commit instead of
   reading, and load `docs/agent/` detail docs on demand.
+- **Roles and spawn templates:** the standard child roles (scout, explorer,
+  reviewer, scribe) with paste-ready `instructions` blocks live in
+  [`skills/agent-delegation/`](skills/agent-delegation/SKILL.md); the full
+  process in [`docs/agent/delegation.md`](docs/agent/delegation.md).
 
 ## Hard rules
 
