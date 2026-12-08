@@ -1,0 +1,825 @@
+# Raw disassembly evidence — limiter CONSUMERS + limp (60E15120_N3J1E)
+# Source: reverse-engineered/disassembly/60E15120_N3J1E/firmware_disassembly.asm (committed listing);
+# pool words resolved from submodules/Mazda_RX8_PCM_ReverseEngineering/Stock_ROMs/60E15120_N3J1E.bin (read-only).
+# RAM pool words are 16-bit offsets from 0xffff0000; mov.l pools hold full 0xffff.... addresses.
+
+--- fuel_cut_bitmask_build full body 0x0000e2d4 +84 (func (58068, 'fuel_cut_bitmask_build', '324')) ---
+0x0000e2d4  mov.w @(0xe3ee,pc),r3
+0x0000e2d6  mov.b @r3,r0
+0x0000e2d8  extu.b r0,r0
+0x0000e2da  cmp/eq 0x1,r0
+0x0000e2dc  bt/s 0x0000e36e
+0x0000e2de  _mov #0x0,r4
+0x0000e2e0  mov.w @(0xe3f0,pc),r2
+0x0000e2e2  mov.b @r2,r0
+0x0000e2e4  extu.b r0,r0
+0x0000e2e6  cmp/eq 0x1,r0
+0x0000e2e8  bt/s 0x0000e36e
+0x0000e2ea  _nop
+0x0000e2ec  mov.w @(0xe3f2,pc),r1
+0x0000e2ee  mov.b @r1,r0
+0x0000e2f0  extu.b r0,r0
+0x0000e2f2  cmp/eq 0x1,r0
+0x0000e2f4  bt/s 0x0000e36e
+0x0000e2f6  _nop
+0x0000e2f8  mov.w @(0xe3f4,pc),r3
+0x0000e2fa  mov.b @r3,r0
+0x0000e2fc  extu.b r0,r0
+0x0000e2fe  cmp/eq 0x1,r0
+0x0000e300  bt/s 0x0000e36e
+0x0000e302  _nop
+0x0000e304  mov.w @(0xe3f6,pc),r2
+0x0000e306  mov.b @r2,r0
+0x0000e308  extu.b r0,r0
+0x0000e30a  cmp/eq 0x1,r0
+0x0000e30c  bt/s 0x0000e36e
+0x0000e30e  _nop
+0x0000e310  mov.w @(0xe3f8,pc),r3
+0x0000e312  mov.b @r3,r0
+0x0000e314  extu.b r0,r0
+0x0000e316  cmp/eq 0x1,r0
+0x0000e318  bt/s 0x0000e36e
+0x0000e31a  _nop
+0x0000e31c  mov.w @(0xe3fa,pc),r2
+0x0000e31e  mov.b @r2,r0
+0x0000e320  extu.b r0,r0
+0x0000e322  cmp/eq 0x1,r0
+0x0000e324  bt/s 0x0000e36e
+0x0000e326  _nop
+0x0000e328  mov.w @(0xe3fc,pc),r3
+0x0000e32a  mov.b @r3,r0
+0x0000e32c  extu.b r0,r0
+0x0000e32e  cmp/eq 0x1,r0
+0x0000e330  bt/s 0x0000e36e
+0x0000e332  _nop
+0x0000e334  mov.w @(0xe3fe,pc),r2
+0x0000e336  mov.b @r2,r0
+0x0000e338  extu.b r0,r0
+0x0000e33a  cmp/eq 0x1,r0
+0x0000e33c  bt/s 0x0000e36e
+0x0000e33e  _nop
+0x0000e340  mov.w @(0xe400,pc),r3
+0x0000e342  mov.b @r3,r0
+0x0000e344  extu.b r0,r0
+0x0000e346  cmp/eq 0x1,r0
+0x0000e348  bt/s 0x0000e36e
+0x0000e34a  _nop
+0x0000e34c  mov.w @(0xe402,pc),r2
+0x0000e34e  mov.b @r2,r0
+0x0000e350  extu.b r0,r0
+0x0000e352  cmp/eq 0x1,r0
+0x0000e354  bt/s 0x0000e36e
+0x0000e356  _nop
+0x0000e358  mov.w @(0xe404,pc),r3
+0x0000e35a  mov.b @r3,r0
+0x0000e35c  extu.b r0,r0
+0x0000e35e  cmp/eq 0x1,r0
+0x0000e360  bt/s 0x0000e36e
+0x0000e362  _nop
+0x0000e364  mov.w @(0xe406,pc),r2
+0x0000e366  mov.b @r2,r0
+0x0000e368  tst r0,r0
+0x0000e36a  bf/s 0x0000e370
+0x0000e36c  _nop
+0x0000e36e  mov #0x1,r4
+0x0000e370  mov.w @(0xe408,pc),r3
+0x0000e372  mov.b @r3,r0
+0x0000e374  extu.b r0,r0
+0x0000e376  cmp/eq 0x1,r0
+0x0000e378  bt/s 0x0000e430
+0x0000e37a  _nop
+
+
+--- ff04..ff2c accessors  0x0000ff04 +18 (func (65284, 'FUN_0000ff04', '6')) ---
+0x0000ff04  mov.w @(0x10000,pc),r3
+0x0000ff06  rts
+0x0000ff08  _mov.w @r3,r0
+0x0000ff0a  mov.l @(0x10010,pc),r2
+0x0000ff0c  rts
+0x0000ff0e  _mov.b @r2,r0
+0x0000ff10  mov.w @(0x10002,pc),r3
+0x0000ff12  mov.b @r3,r4
+0x0000ff14  extu.b r4,r4
+0x0000ff16  tst r4,r4
+0x0000ff18  bt/s 0x0000ff2a
+0x0000ff1a  _nop
+0x0000ff1c  mov.w @(0x10004,pc),r2
+0x0000ff1e  mov.b @r2,r1
+0x0000ff20  tst r1,r1
+0x0000ff22  bf/s 0x0000ff2a
+0x0000ff24  _nop
+0x0000ff26  bra 0x0000ff2c
+
+
+--- FUN_000128ac   0x000128ac +46 (func (75948, 'FUN_000128ac', '88')) ---
+0x000128ac  mov.l @(0x12924,pc),r4
+0x000128ae  fldi0 fr3
+0x000128b0  mov.w @(0x12906,pc),r3
+0x000128b2  fmov.s @r3,fr2
+0x000128b4  fcmp/gt fr3,fr2
+0x000128b6  bf/s 0x000128c2
+0x000128b8  _nop
+0x000128ba  mov.l @(0x12928,pc),r2
+0x000128bc  mov.w @r2,r1
+0x000128be  bra 0x000128d4
+0x000128c0  _mov.w r1,@r4
+0x000128c2  mov.w @r4,r0
+0x000128c4  extu.w r0,r0
+0x000128c6  cmp/pl r0
+0x000128c8  bf/s 0x000128d4
+0x000128ca  _nop
+0x000128cc  mov.l @(0x1292c,pc),r3
+0x000128ce  mov.w @r4,r2
+0x000128d0  add r3,r2
+0x000128d2  mov.w r2,@r4
+0x000128d4  mov.l @(0x12930,pc),r4
+0x000128d6  mov.w @(0x12908,pc),r2
+0x000128d8  mov.b @r2,r3
+0x000128da  tst r3,r3
+0x000128dc  bt/s 0x000128ea
+0x000128de  _nop
+0x000128e0  mov.l @(0x12924,pc),r1
+0x000128e2  mov.w @r1,r0
+0x000128e4  tst r0,r0
+0x000128e6  bf/s 0x000128f0
+0x000128e8  _nop
+0x000128ea  mov #0x0,r2
+0x000128ec  bra 0x00012900
+0x000128ee  _mov.b r2,@r4
+0x000128f0  mov.l @(0x12934,pc),r3
+0x000128f2  mov.b @r3,r0
+0x000128f4  extu.b r0,r0
+0x000128f6  cmp/eq 0x1,r0
+0x000128f8  bf/s 0x00012900
+0x000128fa  _nop
+0x000128fc  mov #0x1,r1
+0x000128fe  mov.b r1,@r4
+0x00012900  rts
+0x00012902  _nop
+0x00012938  mov.w @(0x12a16,pc),r3
+0x0001293a  mov.b @r3,r4
+
+
+--- FUN_00012938   0x00012938 +70 (func (76088, 'FUN_00012938', '136')) ---
+0x00012938  mov.w @(0x12a16,pc),r3
+0x0001293a  mov.b @r3,r4
+0x0001293c  mov.w @(0x12a18,pc),r2
+0x0001293e  mov.b @r2,r5
+0x00012940  mov.w @(0x12a1a,pc),r1
+0x00012942  fmov.s @r1,fr4
+0x00012944  mov.l @(0x12a28,pc),r6
+0x00012946  fmov.s @r6,fr5
+0x00012948  mov.l @(0x12a2c,pc),r7
+0x0001294a  mov.w @(0x12a1c,pc),r3
+0x0001294c  mov.b @r3,r0
+0x0001294e  extu.b r0,r0
+0x00012950  cmp/eq 0x1,r0
+0x00012952  bt/s 0x00012962
+0x00012954  _fsub fr4,fr5
+0x00012956  mov.w @(0x12a1e,pc),r2
+0x00012958  mov.b @r2,r0
+0x0001295a  extu.b r0,r0
+0x0001295c  cmp/eq 0x1,r0
+0x0001295e  bf/s 0x000129b0
+0x00012960  _nop
+0x00012962  mov.w @(0x12a20,pc),r3
+0x00012964  mov.b @r3,r0
+0x00012966  extu.b r0,r0
+0x00012968  cmp/eq 0x1,r0
+0x0001296a  bf/s 0x000129b0
+0x0001296c  _nop
+0x0001296e  mov.l @(0x12a30,pc),r2
+0x00012970  mov.b @r2,r0
+0x00012972  extu.b r0,r0
+0x00012974  cmp/eq 0x1,r0
+0x00012976  bf/s 0x00012982
+0x00012978  _nop
+0x0001297a  extu.b r4,r0
+0x0001297c  tst r0,r0
+0x0001297e  bt/s 0x00012996
+0x00012980  _nop
+0x00012982  mov.l @(0x12a34,pc),r3
+0x00012984  mov.b @r3,r0
+0x00012986  extu.b r0,r0
+0x00012988  cmp/eq 0x1,r0
+0x0001298a  bf/s 0x000129b0
+0x0001298c  _nop
+0x0001298e  extu.b r5,r1
+0x00012990  tst r1,r1
+0x00012992  bf/s 0x000129b0
+0x00012994  _nop
+0x00012996  mov.l @(0x12a38,pc),r3
+0x00012998  fmov.s @r3,fr3
+0x0001299a  fcmp/gt fr5,fr3
+0x0001299c  bt/s 0x000129b0
+0x0001299e  _nop
+0x000129a0  mov.l @(0x12a3c,pc),r2
+0x000129a2  fmov.s @r2,fr2
+0x000129a4  fcmp/gt fr2,fr4
+0x000129a6  bt/s 0x000129b0
+0x000129a8  _nop
+0x000129aa  mov #0x1,r3
+0x000129ac  bra 0x000129b4
+0x000129ae  _mov.b r3,@r7
+0x000129b0  mov #0x0,r1
+0x000129b2  mov.b r1,@r7
+0x000129b4  fmov.s fr4,@r6
+0x000129b6  mov.l @(0x12a30,pc),r3
+0x000129b8  mov.l @(0x12a34,pc),r2
+0x000129ba  mov.b r4,@r3
+0x000129bc  rts
+0x000129be  _mov.b r5,@r2
+0x000129c0  mov.l r14,@-r15
+0x000129c2  mov.l r13,@-r15
+
+
+--- FUN_000129c0 (0x129c0-0x12c20)  0x000129c0 +240 (func (76224, 'FUN_000129c0', '472')) ---
+0x000129c0  mov.l r14,@-r15
+0x000129c2  mov.l r13,@-r15
+0x000129c4  mov.l r12,@-r15
+0x000129c6  mov.l r11,@-r15
+0x000129c8  mov.l r10,@-r15
+0x000129ca  mov.l r9,@-r15
+0x000129cc  fmov.s fr15,@-r15
+0x000129ce  fmov.s fr14,@-r15
+0x000129d0  fmov.s fr13,@-r15
+0x000129d2  fmov.s fr12,@-r15
+0x000129d4  mov.l @(0x12a40,pc),r3
+0x000129d6  sts.l pr,@-r15
+0x000129d8  mov.w @(0x12a22,pc),r2
+0x000129da  add -0x4,r15
+0x000129dc  mov.w @(0x12a16,pc),r1
+0x000129de  fmov.s @r3,fr3
+0x000129e0  fmov.s fr3,@r15
+0x000129e2  fmov.s @r2,fr12
+0x000129e4  mov.b @r1,r10
+0x000129e6  mov.w @(0x12a18,pc),r3
+0x000129e8  mov.w @(0x12a20,pc),r2
+0x000129ea  mov.b @r3,r13
+0x000129ec  mov.b @r2,r4
+0x000129ee  mov.w @(0x12a24,pc),r1
+0x000129f0  mov.l @(0x12a44,pc),r3
+0x000129f2  mov.b @r1,r12
+0x000129f4  fmov.s @r3,fr3
+0x000129f6  mov.w @(0x12a26,pc),r2
+0x000129f8  mov.l @(0x12a48,pc),r5
+0x000129fa  fmov.s @r2,fr4
+0x000129fc  mov.l @(0x12a4c,pc),r2
+0x000129fe  mov.b @r2,r1
+0x00012a00  tst r1,r1
+0x00012a02  bf/s 0x00012a54
+0x00012a04  _fadd fr3,fr4
+0x00012a06  extu.b r12,r0
+0x00012a08  cmp/eq 0x1,r0
+0x00012a0a  bf/s 0x00012a54
+0x00012a0c  _nop
+0x00012a0e  mov.l @(0x12a50,pc),r2
+0x00012a10  mov.w @r2,r3
+0x00012a12  bra 0x00012a66
+0x00012a14  _mov.w r3,@r5
+0x00012a54  mov.w @r5,r0
+0x00012a56  extu.w r0,r0
+0x00012a58  cmp/pl r0
+0x00012a5a  bf/s 0x00012a66
+0x00012a5c  _nop
+0x00012a5e  mov.l @(0x12b44,pc),r3
+0x00012a60  mov.w @r5,r2
+0x00012a62  add r3,r2
+0x00012a64  mov.w r2,@r5
+0x00012a66  mov.l @(0x12b48,pc),r9
+0x00012a68  mov.l @(0x12b4c,pc),r11
+0x00012a6a  mov.w @(0x12b3c,pc),r3
+0x00012a6c  mov.b @r3,r0
+0x00012a6e  extu.b r0,r0
+0x00012a70  cmp/eq 0x1,r0
+0x00012a72  bt/s 0x00012a98
+0x00012a74  _fldi0 fr13
+0x00012a76  mov.l @(0x12b50,pc),r2
+0x00012a78  mov.w @r2,r1
+0x00012a7a  extu.w r1,r1
+0x00012a7c  cmp/pl r1
+0x00012a7e  bt/s 0x00012a98
+0x00012a80  _nop
+0x00012a82  mov.l @(0x12b54,pc),r1
+0x00012a84  mov.b @r1,r0
+0x00012a86  extu.b r0,r0
+0x00012a88  cmp/eq 0x1,r0
+0x00012a8a  bt/s 0x00012a98
+0x00012a8c  _nop
+0x00012a8e  mov.w @(0x12b3e,pc),r3
+0x00012a90  fmov.s @r3,fr3
+0x00012a92  fcmp/gt fr4,fr3
+0x00012a94  bt/s 0x00012a9e
+0x00012a96  _nop
+0x00012a98  fmov fr13,fr14
+0x00012a9a  bra 0x00012be8
+0x00012a9c  _fmov fr13,fr15
+0x00012a9e  extu.b r10,r5
+0x00012aa0  mov r5,r0
+0x00012aa2  cmp/eq 0x1,r0
+0x00012aa4  bf/s 0x00012aba
+0x00012aa6  _nop
+0x00012aa8  extu.b r13,r0
+0x00012aaa  cmp/eq 0x1,r0
+0x00012aac  bf/s 0x00012aba
+0x00012aae  _nop
+0x00012ab0  mov.l @(0x12b58,pc),r2
+0x00012ab2  fmov.s @r2,fr14
+0x00012ab4  mov.l @(0x12b5c,pc),r3
+0x00012ab6  bra 0x00012be8
+0x00012ab8  _fmov.s @r3,fr15
+0x00012aba  mov.w @(0x12b40,pc),r6
+0x00012abc  mov.l @(0x12b60,pc),r14
+0x00012abe  mov.l @(0x12b64,pc),r3
+0x00012ac0  mov.b @r3,r0
+0x00012ac2  extu.b r0,r0
+0x00012ac4  cmp/eq 0x1,r0
+0x00012ac6  bf/s 0x00012ad0
+0x00012ac8  _nop
+0x00012aca  tst r5,r5
+0x00012acc  bt/s 0x00012ae4
+0x00012ace  _nop
+0x00012ad0  mov.l @(0x12b68,pc),r3
+0x00012ad2  mov.b @r3,r0
+0x00012ad4  extu.b r0,r0
+0x00012ad6  cmp/eq 0x1,r0
+0x00012ad8  bf/s 0x00012b16
+0x00012ada  _nop
+0x00012adc  extu.b r13,r1
+0x00012ade  tst r1,r1
+0x00012ae0  bf/s 0x00012b16
+0x00012ae2  _nop
+0x00012ae4  extu.b r4,r0
+0x00012ae6  cmp/eq 0x1,r0
+0x00012ae8  bf/s 0x00012b16
+0x00012aea  _nop
+0x00012aec  mov.b @r6,r2
+0x00012aee  tst r2,r2
+0x00012af0  bf/s 0x00012b02
+0x00012af2  _nop
+0x00012af4  mov.l @(0x12b6c,pc),r4
+0x00012af6  jsr @r14
+0x00012af8  _fmov fr12,fr4
+0x00012afa  fmov fr0,fr14
+0x00012afc  mov.l @(0x12b70,pc),r4
+0x00012afe  bra 0x00012b0e
+0x00012b00  _fmov fr12,fr4
+0x00012b02  mov.l @(0x12b74,pc),r4
+0x00012b04  jsr @r14
+0x00012b06  _fmov fr12,fr4
+0x00012b08  mov.l @(0x12b78,pc),r4
+0x00012b0a  fmov fr0,fr14
+0x00012b0c  fmov fr12,fr4
+0x00012b0e  jsr @r14
+0x00012b10  _nop
+0x00012b12  bra 0x00012be8
+0x00012b14  _fmov fr0,fr15
+0x00012b16  mov.l @(0x12b7c,pc),r3
+0x00012b18  mov.b @r3,r2
+0x00012b1a  extu.b r2,r2
+0x00012b1c  cmp/pl r2
+0x00012b1e  bf/s 0x00012b88
+0x00012b20  _nop
+0x00012b22  extu.b r4,r1
+0x00012b24  tst r1,r1
+0x00012b26  bf/s 0x00012b88
+0x00012b28  _nop
+0x00012b2a  mov.l @(0x12b80,pc),r4
+0x00012b2c  jsr @r14
+0x00012b2e  _fmov.s @r15,fr4
+0x00012b30  mov.l @(0x12b84,pc),r4
+0x00012b32  fmov fr0,fr14
+0x00012b34  jsr @r14
+0x00012b36  _fmov.s @r15,fr4
+0x00012b38  bra 0x00012be8
+0x00012b3a  _fmov fr0,fr15
+0x00012b88  mov.l @(0x12c7c,pc),r3
+0x00012b8a  mov.b @r3,r2
+0x00012b8c  tst r2,r2
+0x00012b8e  bf/s 0x00012be4
+0x00012b90  _nop
+0x00012b92  extu.b r4,r0
+0x00012b94  cmp/eq 0x1,r0
+0x00012b96  bf/s 0x00012bc2
+0x00012b98  _nop
+0x00012b9a  fmov.s @r9,fr4
+0x00012b9c  mov.b @r6,r1
+0x00012b9e  tst r1,r1
+0x00012ba0  bf/s 0x00012bb0
+0x00012ba2  _fmov.s @r11,fr5
+0x00012ba4  mov.l @(0x12c80,pc),r2
+0x00012ba6  fmov fr4,fr14
+0x00012ba8  mov.l @(0x12c84,pc),r1
+0x00012baa  fmov.s @r2,fr3
+0x00012bac  bra 0x00012bba
+0x00012bae  _fsub fr3,fr14
+0x00012bb0  mov.l @(0x12c88,pc),r2
+0x00012bb2  fmov fr4,fr14
+0x00012bb4  mov.l @(0x12c8c,pc),r1
+0x00012bb6  fmov.s @r2,fr3
+0x00012bb8  fsub fr3,fr14
+0x00012bba  fmov fr5,fr15
+0x00012bbc  fmov.s @r1,fr2
+0x00012bbe  bra 0x00012be8
+0x00012bc0  _fsub fr2,fr15
+0x00012bc2  mov.l @(0x12c90,pc),r4
+0x00012bc4  jsr @r14
+0x00012bc6  _fmov.s @r15,fr4
+0x00012bc8  mov.l @(0x12c94,pc),r3
+0x00012bca  fmov.s fr0,@r3
+0x00012bcc  mov.l @(0x12c98,pc),r4
+0x00012bce  jsr @r14
+0x00012bd0  _fmov.s @r15,fr4
+0x00012bd2  mov.l @(0x12c9c,pc),r3
+0x00012bd4  fmov.s fr0,@r3
+0x00012bd6  mov.l @(0x12c94,pc),r2
+0x00012bd8  fmov.s @r9,fr14
+0x00012bda  fmov.s @r2,fr3
+0x00012bdc  fmov.s @r11,fr15
+0x00012bde  fsub fr3,fr14
+0x00012be0  bra 0x00012be8
+0x00012be2  _fsub fr0,fr15
+0x00012be4  fmov fr13,fr14
+0x00012be6  fmov fr13,fr15
+0x00012be8  mov.l @(0x12ca0,pc),r2
+0x00012bea  fmov fr13,fr5
+0x00012bec  jsr @r2
+0x00012bee  _fmov fr14,fr4
+0x00012bf0  fmov.s fr0,@r9
+0x00012bf2  fmov fr13,fr5
+0x00012bf4  mov.l @(0x12ca0,pc),r3
+0x00012bf6  jsr @r3
+0x00012bf8  _fmov fr15,fr4
+0x00012bfa  fmov.s fr0,@r11
+0x00012bfc  mov.l @(0x12ca4,pc),r2
+0x00012bfe  mov.b r12,@r2
+0x00012c00  mov.l @(0x12ca8,pc),r3
+0x00012c02  mov.b r10,@r3
+0x00012c04  mov.l @(0x12cac,pc),r1
+0x00012c06  mov.b r13,@r1
+0x00012c08  add 0x4,r15
+0x00012c0a  lds.l @r15+,pr
+0x00012c0c  fmov.s @r15+,fr12
+0x00012c0e  fmov.s @r15+,fr13
+0x00012c10  fmov.s @r15+,fr14
+0x00012c12  fmov.s @r15+,fr15
+0x00012c14  mov.l @r15+,r9
+0x00012c16  mov.l @r15+,r10
+0x00012c18  mov.l @r15+,r11
+0x00012c1a  mov.l @r15+,r12
+0x00012c1c  mov.l @r15+,r13
+0x00012c1e  rts
+0x00012c20  _mov.l @r15+,r14
+0x00012c22  mov.w @(0x12c74,pc),r3
+0x00012c24  mov.w @(0x12c76,pc),r2
+0x00012c26  mov.b @r3,r5
+0x00012c28  mov.l @(0x12c7c,pc),r4
+
+
+--- ignition task 0x142a4 0x000142f0 +20 (func (82596, 'ignition_timing_main_task', '414')) ---
+0x000142f0  mov.l @(0x144d0,pc),r2
+0x000142f2  jsr @r2
+0x000142f4  _nop
+0x000142f6  mov.l @(0x144d4,pc),r3
+0x000142f8  jsr @r3
+0x000142fa  _nop
+0x000142fc  mov.l @(0x144d8,pc),r2
+0x000142fe  jsr @r2
+0x00014300  _nop
+0x00014302  mov.l @(0x144dc,pc),r3
+0x00014304  jsr @r3
+0x00014306  _nop
+0x00014308  mov.l @(0x144e0,pc),r2
+0x0001430a  jsr @r2
+0x0001430c  _nop
+0x0001430e  mov.l @(0x144e4,pc),r3
+0x00014310  jsr @r3
+0x00014312  _nop
+0x00014314  mov.l @(0x144e8,pc),r2
+0x00014316  jsr @r2
+
+
+--- FUN_0001447a call sites 0x0001447a +18 (func (83066, 'FUN_0001447a', '42')) ---
+0x0001447a  sts.l pr,@-r15
+0x0001447c  mov.l @(0x144a4,pc),r3
+0x0001447e  add -0x4,r15
+0x00014480  jsr @r3
+0x00014482  _mov #0x10,r4
+0x00014484  mov.l @(0x145b8,pc),r3
+0x00014486  jsr @r3
+0x00014488  _mov.l r0,@r15
+0x0001448a  mov.l @(0x145bc,pc),r2
+0x0001448c  jsr @r2
+0x0001448e  _nop
+0x00014490  mov.l @(0x145c0,pc),r3
+0x00014492  jsr @r3
+0x00014494  _nop
+0x00014496  mov.l @(0x145c4,pc),r2
+0x00014498  jsr @r2
+0x0001449a  _nop
+0x0001449c  mov.l @r15+,r4
+
+
+--- FUN_00020df0 phase scheduler 0x00020df0 +42 (func (134640, 'FUN_00020df0', '80')) ---
+0x00020df0  mov.l r14,@-r15
+0x00020df2  mov r4,r14
+0x00020df4  mov.l @(0x20ff8,pc),r3
+0x00020df6  sts.l pr,@-r15
+0x00020df8  add -0x4,r15
+0x00020dfa  jsr @r3
+0x00020dfc  _mov #0x10,r4
+0x00020dfe  extu.b r14,r4
+0x00020e00  tst r4,r4
+0x00020e02  bt/s 0x00020e1e
+0x00020e04  _mov.l r0,@r15
+0x00020e06  mov r4,r0
+0x00020e08  cmp/eq 0xc,r0
+0x00020e0a  bt/s 0x00020e1e
+0x00020e0c  _nop
+0x00020e0e  mov r4,r0
+0x00020e10  cmp/eq 0x6,r0
+0x00020e12  bt/s 0x00020e1e
+0x00020e14  _nop
+0x00020e16  mov r4,r0
+0x00020e18  cmp/eq 0x12,r0
+0x00020e1a  bf/s 0x00020e2a
+0x00020e1c  _nop
+0x00020e1e  mov.l @(0x20ffc,pc),r3
+0x00020e20  jsr @r3
+0x00020e22  _mov r14,r4
+0x00020e24  mov.l @(0x21000,pc),r2
+0x00020e26  jsr @r2
+0x00020e28  _mov r14,r4
+0x00020e2a  mov.l @(0x21004,pc),r3
+0x00020e2c  jsr @r3
+0x00020e2e  _mov r14,r4
+0x00020e30  mov.l @(0x21008,pc),r2
+0x00020e32  jsr @r2
+0x00020e34  _mov r14,r4
+0x00020e36  mov.l @r15+,r4
+0x00020e38  mov.l @(0x2100c,pc),r3
+0x00020e3a  lds.l @r15+,pr
+0x00020e3c  jmp @r3
+0x00020e3e  _mov.l @r15+,r14
+0x00020e40  mov.l r14,@-r15
+0x00020e42  mov.l r13,@-r15
+
+
+--- throttle_percent_and_demand_calc 0x193c4 demand/c028/a914 0x00019440 +60 (func (103364, 'throttle_percent_and_demand_calc', '322')) ---
+0x00019440  mov.w @(0x194c2,pc),r14
+0x00019442  mov.l @(0x194f4,pc),r2
+0x00019444  mov.b @r2,r3
+0x00019446  tst r3,r3
+0x00019448  bf/s 0x00019508
+0x0001944a  _fmov.s @r14,fr4
+0x0001944c  mov.w @(0x194c4,pc),r0
+0x0001944e  mov.b @r0,r4
+0x00019450  mov.l @(0x194f8,pc),r3
+0x00019452  extu.b r4,r4
+0x00019454  mov.w @(0x194c6,pc),r2
+0x00019456  mov.b @r2,r0
+0x00019458  extu.b r0,r0
+0x0001945a  cmp/eq 0x1,r0
+0x0001945c  bf/s 0x0001947a
+0x0001945e  _fmov.s @r3,fr4
+0x00019460  mov r4,r0
+0x00019462  cmp/eq 0x1,r0
+0x00019464  bf/s 0x00019470
+0x00019466  _nop
+0x00019468  mov.l @(0x194fc,pc),r1
+0x0001946a  fmov.s @r1,fr3
+0x0001946c  bra 0x00019530
+0x0001946e  _fmov.s fr3,@r14
+0x00019470  mov.w @(0x194c0,pc),r0
+0x00019472  jsr @r13
+0x00019474  _fmov.s @r0,fr5
+0x00019476  bra 0x00019530
+0x00019478  _fmov.s fr0,@r14
+0x0001947a  mov r4,r0
+0x0001947c  cmp/eq 0x1,r0
+0x0001947e  bf/s 0x0001948a
+0x00019480  _fmov.s @r12,fr15
+0x00019482  jsr @r13
+0x00019484  _fmov fr15,fr5
+0x00019486  bra 0x00019530
+0x00019488  _fmov.s fr0,@r14
+0x0001948a  mov.w @(0x194c8,pc),r1
+0x0001948c  mov.l @(0x19500,pc),r3
+0x0001948e  fmov.s @r1,fr5
+0x00019490  jsr @r3
+0x00019492  _fmov fr15,fr4
+0x00019494  mov.w @(0x194ca,pc),r2
+0x00019496  fmov fr0,fr4
+0x00019498  jsr @r13
+0x0001949a  _fmov.s @r2,fr5
+0x0001949c  mov.w @(0x194cc,pc),r3
+0x0001949e  mov.b @r3,r0
+0x000194a0  extu.b r0,r0
+0x000194a2  cmp/eq 0x1,r0
+0x000194a4  bf/s 0x000194ae
+0x000194a6  _fmov fr0,fr4
+0x000194a8  mov.l @(0x194f8,pc),r1
+0x000194aa  bra 0x000194b2
+0x000194ac  _fmov.s @r1,fr5
+0x000194ae  mov.l @(0x19504,pc),r2
+0x000194b0  fmov.s @r2,fr5
+0x000194b2  jsr @r13
+0x000194b4  _nop
+0x000194b6  bra 0x00019530
+
+
+--- FUN_00033040 c028 read 0x000330d0 +20 (func (208960, 'FUN_00033040', '198')) ---
+0x000330d0  extu.b r0,r0
+0x000330d2  cmp/eq 0x1,r0
+0x000330d4  bt/s 0x000330f2
+0x000330d6  _nop
+0x000330d8  mov.w @(0x3310e,pc),r2
+0x000330da  mov.b @r2,r0
+0x000330dc  extu.b r0,r0
+0x000330de  cmp/eq 0x1,r0
+0x000330e0  bf/s 0x000330f6
+0x000330e2  _nop
+0x000330e4  mov.w @(0x33112,pc),r1
+0x000330e6  fmov.s @r1,fr3
+0x000330e8  mov.w @(0x33114,pc),r3
+0x000330ea  fmov.s @r3,fr2
+0x000330ec  fcmp/gt fr2,fr3
+0x000330ee  bf/s 0x000330f6
+0x000330f0  _nop
+0x000330f2  bra 0x00033102
+0x000330f4  _mov.b r7,@r6
+0x000330f6  mov r4,r0
+
+
+--- FUN_00033138 c028 write 0x00033160 +40 (func (209208, 'FUN_00033138', '444')) ---
+0x00033160  mov.w @(0x331fc,pc),r2
+0x00033162  fsub fr5,fr12
+0x00033164  mov.w @(0x331fe,pc),r3
+0x00033166  fsub fr4,fr13
+0x00033168  fmov.s @r1,fr14
+0x0003316a  mov.b @r2,r9
+0x0003316c  mov.b @r3,r8
+0x0003316e  mov.w @(0x33200,pc),r1
+0x00033170  mov.w @(0x33202,pc),r2
+0x00033172  mov.b @r1,r0
+0x00033174  mov.b r0,@(0x4,r15)
+0x00033176  mov.b @r2,r4
+0x00033178  mova @(0x33208,pc),r0
+0x0003317a  fmov.s @r0,fr15
+0x0003317c  mov.w @(0x33204,pc),r10
+0x0003317e  mov.l @(0x3320c,pc),r11
+0x00033180  mov.l @(0x33210,pc),r12
+0x00033182  mov.l @(0x33214,pc),r13
+0x00033184  mov.l @(0x33218,pc),r14
+0x00033186  mov.b @(0x4,r15),r0
+0x00033188  extu.b r0,r0
+0x0003318a  cmp/eq 0x1,r0
+0x0003318c  bt/s 0x00033194
+0x0003318e  _fmov.s @r13,fr5
+0x00033190  bra 0x000332c4
+0x00033192  _nop
+0x00033194  mov.w @r11,r0
+0x00033196  tst r0,r0
+0x00033198  bt/s 0x000331aa
+0x0003319a  _nop
+0x0003319c  mov.l @(0x3321c,pc),r0
+0x0003319e  mov.b @r0,r3
+0x000331a0  tst r3,r3
+0x000331a2  bt/s 0x000331aa
+0x000331a4  _nop
+0x000331a6  bra 0x000332b2
+0x000331a8  _nop
+0x000331aa  extu.b r4,r4
+0x000331ac  mov.l r4,@r15
+0x000331ae  mov r4,r0
+
+
+--- FUN_00033138 c028 write 0x00033230 +40 (func (209208, 'FUN_00033138', '444')) ---
+0x00033234  mov.l @(0x33338,pc),r3
+0x00033236  fmov.s @r3,fr3
+0x00033238  fcmp/gt fr13,fr3
+0x0003323a  bt/s 0x00033248
+0x0003323c  _nop
+0x0003323e  mov.l @(0x3333c,pc),r1
+0x00033240  fmov.s @r1,fr2
+0x00033242  fcmp/gt fr13,fr2
+0x00033244  bt/s 0x0003327c
+0x00033246  _nop
+0x00033248  mov.l @(0x33340,pc),r3
+0x0003324a  fmov.s @r3,fr3
+0x0003324c  mov.w @(0x33332,pc),r2
+0x0003324e  fmov.s @r2,fr2
+0x00033250  fcmp/gt fr2,fr3
+0x00033252  bt/s 0x0003327c
+0x00033254  _nop
+0x00033256  mova @(0x33344,pc),r0
+0x00033258  fmov.s @r0,fr1
+0x0003325a  fcmp/gt fr2,fr1
+0x0003325c  bf/s 0x0003327c
+0x0003325e  _nop
+0x00033260  mov.l @r15,r0
+0x00033262  cmp/eq 0x1,r0
+0x00033264  bf/s 0x00033280
+0x00033266  _nop
+0x00033268  mov.w @(0x33334,pc),r1
+0x0003326a  extu.b r9,r9
+0x0003326c  cmp/ge r1,r9
+0x0003326e  bf/s 0x0003327c
+0x00033270  _nop
+0x00033272  extu.b r8,r8
+0x00033274  mov.w @(0x33334,pc),r1
+0x00033276  cmp/ge r1,r8
+0x00033278  bt/s 0x00033280
+0x0003327a  _nop
+0x0003327c  bra 0x00033290
+0x0003327e  _fmov.s @r14,fr4
+0x00033280  mov.l @(0x33348,pc),r4
+0x00033282  mov.l @(0x3334c,pc),r2
+
+
+--- FUN_0000f4d8 ff04 call 0x0000f640 +40 (func (62680, 'FUN_0000f4d8', '718')) ---
+0x0000f640  mov.b @r1,r3
+0x0000f642  extu.b r3,r3
+0x0000f644  cmp/eq r3,r2
+0x0000f646  bt/s 0x0000f658
+0x0000f648  _nop
+0x0000f64a  extu.b r13,r5
+0x0000f64c  mov.l @(0xf70c,pc),r0
+0x0000f64e  mov.l @(0x4,r15),r4
+0x0000f650  bsr 0x0000fa4e
+0x0000f652  _mov.b @(r0,r5),r5
+0x0000f654  mov.l @(0xf708,pc),r2
+0x0000f656  mov.b r13,@r2
+0x0000f658  mov.l @(0xf710,pc),r3
+0x0000f65a  jsr @r3
+0x0000f65c  _nop
+0x0000f65e  mov r0,r13
+0x0000f660  mov.l @(0xf714,pc),r1
+0x0000f662  extu.w r13,r2
+0x0000f664  mov.w @r1,r3
+0x0000f666  extu.w r3,r3
+0x0000f668  cmp/eq r3,r2
+0x0000f66a  bt/s 0x0000f678
+0x0000f66c  _nop
+0x0000f66e  mov r13,r5
+0x0000f670  bsr 0x0000fb8c
+0x0000f672  _mov.l @(0x4,r15),r4
+0x0000f674  mov.l @(0xf714,pc),r2
+0x0000f676  mov.w r13,@r2
+0x0000f678  mov.w @(0xf700,pc),r3
+0x0000f67a  mov r8,r4
+0x0000f67c  mov r8,r13
+0x0000f67e  add r3,r4
+0x0000f680  bra 0x0000f7d8
+0x0000f682  _mov.l r4,@r15
+0x0000f684  mov.l @(0x8,r13),r5
+0x0000f686  bsr 0x0000fa3a
+0x0000f688  _mov.l @(0x4,r15),r4
+0x0000f68a  mov r0,r9
+0x0000f68c  cmp/ge r10,r9
+0x0000f68e  bf/s 0x0000f6de
+
+
+--- ref_somethingFuelCutRelated 0xf960 ff04 0x0000f950 +40 (func (63774, 'FUN_0000f91e', '38')) ---
+0x0000f960  mov.l r14,@-r15
+0x0000f962  mov #0x4,r0
+0x0000f964  mov.l @(0xfa8c,pc),r3
+0x0000f966  mov.l r13,@-r15
+0x0000f968  mov.l r12,@-r15
+0x0000f96a  mov.l r11,@-r15
+0x0000f96c  mov.l r10,@-r15
+0x0000f96e  mov.l r9,@-r15
+0x0000f970  sts.l pr,@-r15
+0x0000f972  add -0x8,r15
+0x0000f974  mov.b r4,@r15
+0x0000f976  jsr @r3
+0x0000f978  _fmov.s fr4,@( r0,r15 )
+0x0000f97a  mov r0,r4
+0x0000f97c  mova @(0xfa90,pc),r0
+0x0000f97e  fmov.s @r0,fr3
+0x0000f980  mov #0x4,r0
+0x0000f982  fmov.s @(r0,r15),fr2
+0x0000f984  fdiv fr3,fr2
+0x0000f986  fmov fr2,fr2
+0x0000f988  ftrc fr2,fpul
+0x0000f98a  extu.w r4,r4
+0x0000f98c  mov.b @r15,r3
+0x0000f98e  extu.b r3,r3
+0x0000f990  mov.l @(0xfa94,pc),r0
+0x0000f992  shll r3
+0x0000f994  mov.w @(r0,r3),r3
+0x0000f996  extu.w r3,r3
+0x0000f998  tst r4,r3
+0x0000f99a  bf/s 0x0000f9e0
+0x0000f99c  _sts fpul,r10
+0x0000f99e  mov #0x0,r12
+0x0000f9a0  mov.b @r15,r4
+0x0000f9a2  mov #0x3,r11
+0x0000f9a4  mov.l @(0xfaa0,pc),r13
+0x0000f9a6  extu.b r4,r4
+0x0000f9a8  mov.l @(0xfa98,pc),r14
+0x0000f9aa  mov r4,r3
+0x0000f9ac  mov.l @(0xfa9c,pc),r9
+0x0000f9ae  shll r4
+
+

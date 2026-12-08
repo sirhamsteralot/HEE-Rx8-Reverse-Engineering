@@ -25,8 +25,8 @@ void ignition_timing_main_task(void)
   FUN_00013da0();
   coolant_timing_derate_calc();
   FUN_00013e3e();
-  FUN_00012938();
-  FUN_00012dec();
+  spark_cut_latch_update();
+  candidate_fuel_cut_trim_countdown();
   timing_trim_scale_calc();
   dsc_timing_derate_select();
   cranking_timing_leading_filter();

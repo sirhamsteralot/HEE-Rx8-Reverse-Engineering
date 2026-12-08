@@ -9,7 +9,7 @@ void FUN_00021124(undefined4 param_1,char param_2)
   undefined4 uVar1;
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  ref_somethingFuelCutRelated(param_1,(int)param_2);
+  fuel_cut_channel_apply(param_1,(int)param_2);
   ref_setSR(uVar1);
   return;
 }

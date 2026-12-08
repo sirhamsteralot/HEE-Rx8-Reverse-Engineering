@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * decel_cut_request_a_calc [high]: Hysteresis flags a978 (vss >= 3), a979 (coolant >= 105), a97a (rpm >= 5000), a97b (rpm >= 1000); writes decel_cut_request_a 0xffffa96a. Called from fueling_slow_task 0x21246.
+ */
 /* ROM address: 0x000188a4; body bytes: 284; decompiled */
 
-void FUN_000188a4(void)
+void decel_cut_request_a_calc(void)
 
 {
   if (vehicle_speed_ffffbbb4 < 3.0) {

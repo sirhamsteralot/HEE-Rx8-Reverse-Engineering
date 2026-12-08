@@ -1,0 +1,14 @@
+all flags 0, c1d0=0                          -> a430=0x0003 (r0=0x00000000, 160 steps)
+all flags 0, c1d0=1                          -> a430=0x0000 (r0=0x00000001, 155 steps)
+all flags 0, c1d0=2 (nonzero, not 1)         -> a430=0x0000 (r0=0x00000002, 155 steps)
+a444=1, c1d0=1                               -> a430=0x0001 (r0=0x00000001, 85 steps)
+a445=1, c1d0=1                               -> a430=0x0002 (r0=0x00000001, 85 steps)
+a4a4=1, c1d0=1                               -> a430=0x0001 (r0=0x00000001, 91 steps)
+a4a5=1, c1d0=1                               -> a430=0x0002 (r0=0x00000001, 91 steps)
+a444=1,a445=1, c1d0=1 (rev limit both)       -> a430=0x0003 (r0=0x00000001, 15 steps)
+c99c=1 (bankA misc flag), c1d0=1             -> a430=0x0003 (r0=0x00000001, 51 steps)
+cc73=1 (bankB misc flag), c1d0=1             -> a430=0x0002 (r0=0x00000001, 121 steps)
+cdc1=1 (last bankA flag), c1d0=1             -> a430=0x0003 (r0=0x00000001, 148 steps)
+# note: a trailing direct-SR probe of `tst r0,r0` was removed (harness SR read unreliable);
+# the call-level results above are the evidence. They imply SH-2E TST sets T=1 when (Rm&Rn)==0,
+# so at 0xe368/0xe42a `tst c1d0; bf/s` falls through to set the cut bit only when c1d0==0.

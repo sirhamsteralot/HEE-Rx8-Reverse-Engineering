@@ -17,10 +17,10 @@ fidelity), C = P2 residual (static labeling & gap closure), D = P2/P5
 
 **Status.** Groups A and B are complete. Group D is complete apart from register
 item **D18** (fitted MCU variant). Group C is reopened — open items
-34, 36–37, 39, 42–61, 64, 91–94 (the former per-subsystem fold-back
+36–37, 39, 42–61, 64, 91–94 (the former per-subsystem fold-back
 items 62–63 and 65–90 were folded into their source items — fold map in this
 file's git history). Groups E and F remain open as listed below. Pick up
-**C item 34** next.
+**C item 91** next.
 
 **Repository baseline.** `.gitattributes` pins `* text=auto`: a clone that does not
 set `core.autocrlf` keeps a clean tree instead of reporting every text file as
@@ -73,12 +73,6 @@ or orphaned entry fails as stale).
 
 #### C.1 New subsystem coverage — analyze, report, label
 
-- **C item 34 (open)** — **limiter (rev limit / fuel cut / limp).**
-  [reviews/limiter/](docs/investigations/60E15120_N3J1E/reviews/limiter/README.md)
-  holds only a README; fuel-cut arbitration `0xedc4` is currently a subsection
-  of [fueling_control_report.md](docs/investigations/60E15120_N3J1E/fueling_control_report.md)
-  (moves with the merged C items 51+57 report). Deliver a dedicated limiter
-  report + labels.
 - **C item 91 (open)** — **input expander (SCI0) subsystem report.** The
   external input expander read over SCI0 (`sci0_gpio_expander_read` `0x70ac`,
   channel select on PH13/PH14, results latched to `0xffff9ecc`/`0xffff9ecd`/

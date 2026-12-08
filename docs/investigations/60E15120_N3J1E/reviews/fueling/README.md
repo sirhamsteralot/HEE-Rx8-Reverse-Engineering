@@ -243,8 +243,11 @@ here — upstream repo).
    changeover-enrichment gate — writers not identified.
 3. Injector channel index -> harness terminal mapping (2M/2J/2G/2D/3A/3D)
    unresolved (wiring review note in 0x85e4).
-4. Fuel-cut requesters of a464/a465 and the 0x4e27c/0x4e2c8 tables in
-   0xf960 `ref_somethingFuelCutRelated` — candidate only.
+4. Resolved: the sole writer of a464/a465 is the rev-limit decision 0xe910;
+   0xf960 `fuel_cut_channel_apply` (former `ref_somethingFuelCutRelated`)
+   consumes them with tables 0x4e27c/0x4e2c8/0x4e2ce — see
+   [`docs/subsystem-logic/limiter_report.md`](../../../../subsystem-logic/limiter_report.md)
+   and [`reviews/limiter/`](../limiter/README.md).
 5. The task-record dispatch at ROM 0x4ab8 (0x64e8) and the 0x4998 table
    pointer remain unresolved (carried over from the knock review).
 6. `FUN_0005c024` (applied to bf14) reads the diagnostic area

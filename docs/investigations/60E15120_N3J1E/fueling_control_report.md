@@ -381,9 +381,11 @@ Hysteresis via prev-request latches a4a2/a4a3; then calls 0xe2d4. RPM gates
 0x18cfe `fuel_cut_rpm_condition`: `fuel_cut_allowed_ffffa964` =
 (decel_a a96a && rpm>2500) || (decel_b a96c && rpm>1700), with hysteresis flags
 a97c/a97d (1700/2500). Rev-limit conditionals 0xee82: coolant<18 °C flag a4a6 and
-a 12-cycle rev-limit countdown a4ae on mode edge (prev a4ad). Still open: the
-requesters of `fuel_cut_request_a/b` 0xffffa464/a465 (0xf960 `ref_somethingFuelCutRelated`, tables
-0x4e27c/0x4e2c8 — candidate level).
+a 12-cycle rev-limit countdown a4ae on mode edge (prev a4ad). The requesters of
+`fuel_cut_request_a/b` 0xffffa464/a465 are resolved: the sole writer of both is the rev-limit
+ndecision 0xe910; 0xf960 `fuel_cut_channel_apply` (former `ref_somethingFuelCutRelated`) is the
+nper-channel consumer using tables 0x4e27c/0x4e2c8/0x4e2ce. The dedicated limiter subsystem report is
+n[`docs/subsystem-logic/limiter_report.md`](../../subsystem-logic/limiter_report.md).
 
 ### 10.3 Injection-angle semantics — resolved
 
@@ -524,7 +526,8 @@ in §9 of the reference check out against the ROM; the load-side units are settl
 - Static + emulator evidence only (no hardware). Producer semantics of the
   c0cc/c144 term cells (c0e0/c0ec/c0d0/c0dc/c0f0/c0fc, c124/c130/c110/c114/c120)
   are read from the decompiled dataflow, not individually re-derived; the
-  requesters of `fuel_cut_request_a/b` 0xffffa464/a465 (0xf960, tables 0x4e27c/0x4e2c8) and the exact
-  transform of 0x5c024 on bf14 remain candidate-level. Channel→connector-terminal
+  requesters of `fuel_cut_request_a/b` 0xffffa464/a465 are resolved as 0xe910
+  (see [`docs/subsystem-logic/limiter_report.md`](../../subsystem-logic/limiter_report.md));
+  the exact transform of 0x5c024 on bf14 remains candidate-level. Channel→connector-terminal
   hop still board-level. The task-table correction in §10.6 is recorded as a
   dated note in [os_scheduler_can_ivt_report.md](os_scheduler_can_ivt_report.md).

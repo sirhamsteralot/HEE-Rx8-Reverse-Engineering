@@ -6066,7 +6066,7 @@
             <table type="X Axis" storageaddress="0x06C50C" />
             <table type="Y Axis" storageaddress="0x06C54C" />
         </table>
-        <table name="Limiter Warm-Up Coolant Margin A (candidate)" category="Limiters" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="16" sizey="6" storageaddress="0x6C61C">
+        <table name="Rev Limit Cold Margin A (Coolant x Gear)" category="Limiters" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="16" sizey="6" storageaddress="0x6C61C">
             <scaling expression="(x * 10 ) + 0" to_byte="(x - 0) / 10" format="0.00" />
             <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x6C5C4">
                 <scaling expression="x" to_byte="x" />
@@ -6074,9 +6074,9 @@
             <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x6C604">
                 <scaling expression="x" to_byte="x" />
             </table>
-            <description>Purpose not fully verified (candidate label).</description>
+            <description>RPM subtracted from the rev limit when the engine is cold, by coolant temperature and gear (variant A).</description>
         </table>
-        <table name="Limiter Warm-Up Coolant Margin B (candidate)" category="Limiters" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="16" sizey="6" storageaddress="0x6C6D4">
+        <table name="Rev Limit Cold Margin B (Coolant x Gear)" category="Limiters" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="16" sizey="6" storageaddress="0x6C6D4">
             <scaling expression="(x * 10 ) + 0" to_byte="(x - 0) / 10" format="0.00" />
             <table name="Value" type="X Axis" storagetype="float" endian="big" storageaddress="0x6C67C">
                 <scaling expression="x" to_byte="x" />
@@ -6084,7 +6084,7 @@
             <table name="Value" type="Y Axis" storagetype="float" endian="big" storageaddress="0x6C6BC">
                 <scaling expression="x" to_byte="x" />
             </table>
-            <description>Purpose not fully verified (candidate label).</description>
+            <description>RPM subtracted from the rev limit when the engine is cold, by coolant temperature and gear (variant B).</description>
         </table>
         <table name="Ignition Leading - Base Timing" category="Ignition Leading" type="3D" storagetype="uint8" endian="big" expression="x" to_byte="x" sizex="20" sizey="18" storageaddress="0x6CA28">
             <scaling units="deg" expression="x*0.5-50" to_byte="(x+50)/.5" format="0.000" />

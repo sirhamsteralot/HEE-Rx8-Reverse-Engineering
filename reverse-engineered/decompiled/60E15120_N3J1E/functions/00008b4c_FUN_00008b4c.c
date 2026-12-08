@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * injector_pulse_program [high]: 440 B. Per-channel ATU-II injector pulse scheduler (DCNT8A/TIER8/TSR8/DSTR, channel arrays 0xffffa010/a014/a018, latency 0xffffa094); reached via thunk 0x84c2 from 0xf960 (fuel_cut_channel_apply) and used across the fueling chain for pulse writes.
+ */
 /* ROM address: 0x00008b4c; body bytes: 440; decompiled */
 
-void FUN_00008b4c(uint param_1,int param_2)
+void injector_pulse_program(uint param_1,int param_2)
 
 {
   short sVar1;
