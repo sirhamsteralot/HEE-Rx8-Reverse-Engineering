@@ -86,8 +86,8 @@ flowchart LR
 The traced firmware path is PJ7 → `0xfffff76c` bit 0x80; the package-pin to
 harness-terminal hop (pin 183 → 5AA) is a candidate association from the pinout
 document, not a traced wire. The A/C request switch arrives over the SCI0
-input expander (transport documented in
-[`ignition_power_state_report.md`](../investigations/60E15120_N3J1E/ignition_power_state_report.md)):
+input expander (transport and channel map in
+[`input_expander_report.md`](input_expander_report.md)):
 `get_ac_switch_status` `0x2f868` latches `0xffffbdb8 = (0xffff9ecd & 4) == 0`
 (active low). The refrigerant pressure switches on 4W/4Z are harness inputs;
 their firmware-side pin path is not traced in this report (§4.6).
@@ -406,7 +406,7 @@ annotation + integration + comment-merge passes.
   fan high-speed decision `0x2f65c` consumes `0xffffbd68` + `0xffffbdb8`
 - [`idle_control_report.md`](../investigations/60E15120_N3J1E/idle_control_report.md) —
   idle-chain consumers of `ac_clutch_on` `0xffffbd69` (`0x165d6`, `0x16900`)
-- [`ignition_power_state_report.md`](../investigations/60E15120_N3J1E/ignition_power_state_report.md) —
-  SCI0 input-expander transport behind `0xffff9ecd` (A/C switch bit)
+- [`input_expander_report.md`](input_expander_report.md) —
+  SCI0 input-expander transport and channel map behind `0xffff9ecd` (A/C switch bit)
 - [`docs/architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md`](../architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md) —
   terminals 5AA (A/C relay), 4W/4Z (refrigerant pressure switches)

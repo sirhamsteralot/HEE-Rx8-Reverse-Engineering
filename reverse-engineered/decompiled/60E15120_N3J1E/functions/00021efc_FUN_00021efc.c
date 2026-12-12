@@ -59,7 +59,7 @@ uint FUN_00021efc(void)
     }
   }
   if (cVar2 != '\0') {
-    DAT_ffffb2f4 = rx8_add_u16_saturate((int)(short)DAT_ffffb2f4,1);
+    DAT_ffffb2f4 = saturating_add16((int)(short)DAT_ffffb2f4,1);
   }
   fVar5 = (float)rx8_divide_with_zero_fallback(DAT_ffffb320,snapshot_mass_air_flow_ffffa9ec);
   DAT_ffffb300 = fVar5 * 100.0;

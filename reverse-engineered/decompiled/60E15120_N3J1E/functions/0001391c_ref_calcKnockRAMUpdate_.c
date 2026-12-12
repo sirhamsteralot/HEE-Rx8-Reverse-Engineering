@@ -24,7 +24,7 @@ undefined4 * ref_calcKnockRAMUpdate_(void)
     if (0xf9 < knock_seen_counter_ffffa748) {
       knock_seen_learn_trigger_ffffa73f = 1;
     }
-    puVar1 = (undefined4 *)rx8_add_u16_saturate((int)(short)knock_seen_counter_ffffa748,1);
+    puVar1 = (undefined4 *)saturating_add16((int)(short)knock_seen_counter_ffffa748,1);
     knock_seen_counter_ffffa748 = (ushort)puVar1;
   }
   return puVar1;

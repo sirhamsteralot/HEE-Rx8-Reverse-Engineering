@@ -16,7 +16,7 @@ undefined4 FUN_000235f8(void)
   char cVar5;
   
   if (DAT_ffffa228 == '\0') {
-    uVar1 = rx8_add_u16_saturate((int)DAT_ffffb438,1);
+    uVar1 = saturating_add16((int)DAT_ffffb438,1);
     DAT_ffffb438 = (short)uVar1;
   }
   else {

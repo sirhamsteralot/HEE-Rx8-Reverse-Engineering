@@ -60,7 +60,7 @@ void e2ram_learned_table_apply(void)
       if (((float)(&CAL_Table_2D___333_Check_DataType_648)[uVar7 & 0xff] <= snapshot_engine_speed_rpm_ffffb548) &&
          (snapshot_engine_speed_rpm_ffffb548 < *(float *)(&CAL_table_647 + (uVar3 & 0xff) * 4))) {
         if (snapshot_DAT_ffffb6c4 < 0x43) {
-          iVar8 = rx8_add_u16_saturate(iVar8,1);
+          iVar8 = saturating_add16(iVar8,1);
         }
 LAB_000282a0:
         e2ram_learned_table_cell_read(uVar2,iVar5,iVar8,&local_3c,&local_38);

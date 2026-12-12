@@ -16,7 +16,7 @@ uint FUN_0003f756(void)
   snapshot_DAT_ffffaa70 = DAT_ffffaa70;
   if (DAT_ffffc6e0 == 1) {
     if ((1.15 <= DAT_ffffaa70) && (DAT_ffffc6dc < 0xc3)) {
-      DAT_ffffc6dc = rx8_add_u16_saturate((int)(short)DAT_ffffc6dc,1);
+      DAT_ffffc6dc = saturating_add16((int)(short)DAT_ffffc6dc,1);
     }
   }
   else {

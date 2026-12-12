@@ -19,7 +19,7 @@ undefined4 ref_interruptSetup___(void)
   ref_setSR_PARAM(local_8,0xe0);
   if (DAT_ffff9f52 < DAT_ffff9f54) {
     if (DAT_ffff9f58 <= DAT_ffff9f52) {
-      ref_setRegister_REG_BIT_VAL(0xfffff746,0x10,0);
+      gpio_bit_set_clear_16(0xfffff746,0x10,0);
     }
   }
   else {
@@ -27,7 +27,7 @@ undefined4 ref_interruptSetup___(void)
     DAT_ffff9f58 = DAT_ffff9f5a;
     DAT_ffff9f54 = DAT_ffff9f56;
     if ((DAT_ffff9f5c == '\0') && (DAT_ffff9f5a != 0)) {
-      ref_setRegister_REG_BIT_VAL(0xfffff746,0x10,1);
+      gpio_bit_set_clear_16(0xfffff746,0x10,1);
     }
   }
   FUN_00002064(local_8[0]);

@@ -29,11 +29,11 @@ void vdi_solenoid_control(void)
   vdi_command_ffffc1c0 = candidate_vdi_diag_override(iVar1);
   if (vdi_command_ffffc1c0 == '\x01') {
     ref_setSR_PARAM(auStack_14,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff746,0x20,1);
+    gpio_bit_set_clear_16(0xfffff746,0x20,1);
   }
   else {
     ref_setSR_PARAM(&local_18,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff746,0x20,0);
+    gpio_bit_set_clear_16(0xfffff746,0x20,0);
     auStack_14[0] = local_18;
   }
   FUN_00002064(auStack_14[0]);

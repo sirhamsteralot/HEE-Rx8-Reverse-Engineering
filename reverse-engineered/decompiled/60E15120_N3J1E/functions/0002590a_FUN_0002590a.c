@@ -26,13 +26,13 @@ void candidate_charging_dtc_timer_b(void)
     DAT_ffffb63c = 0;
   }
   else {
-    DAT_ffffb63c = rx8_add_u16_saturate((int)(short)DAT_ffffb63c,1);
+    DAT_ffffb63c = saturating_add16((int)(short)DAT_ffffb63c,1);
   }
   if (DAT_ffffb646 == '\0') {
     DAT_ffffb63e = 0;
   }
   else {
-    DAT_ffffb63e = rx8_add_u16_saturate((int)(short)DAT_ffffb63e,1);
+    DAT_ffffb63e = saturating_add16((int)(short)DAT_ffffb63e,1);
   }
   return;
 }

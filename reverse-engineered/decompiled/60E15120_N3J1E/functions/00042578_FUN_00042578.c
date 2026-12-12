@@ -28,20 +28,20 @@ uint FUN_00042578(void)
       if (3 < DAT_ffffc992) {
         DAT_ffffc980 = 1;
       }
-      DAT_ffffc992 = rx8_add_u16_saturate((int)(short)DAT_ffffc992,1);
+      DAT_ffffc992 = saturating_add16((int)(short)DAT_ffffc992,1);
       DAT_ffffc990 = 0;
       goto LAB_0004266e;
     }
     if (0xf < DAT_ffffc990) {
       DAT_ffffc97f = 1;
     }
-    DAT_ffffc990 = rx8_add_u16_saturate((int)(short)DAT_ffffc990,1);
+    DAT_ffffc990 = saturating_add16((int)(short)DAT_ffffc990,1);
   }
   DAT_ffffc992 = 0;
 LAB_0004266e:
   uVar2 = (uint)snapshot_ch7d_pwm_enable_ffffb358;
   if (uVar2 == 1) {
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffc98e,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffc98e,1);
     DAT_ffffc98e = (ushort)uVar2;
   }
   else {

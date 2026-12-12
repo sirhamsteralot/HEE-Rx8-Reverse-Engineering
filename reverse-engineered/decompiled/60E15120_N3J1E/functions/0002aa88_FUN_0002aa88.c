@@ -1,10 +1,14 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * oil_gauge_drive_calc [medium]: Reads 0xffffbc04 (pool 0x2aaf2) and 0xffffbc14 (pool 0x2adde), float-compares against ROM floats 0x75768/0x75784/0x7577c/0x7578c -> gauge drive cells 0xffffbb9a/0xffffbb9b/0xffffbb88. Same batch chain as 0x2ae7c.
+ * RAM 0xffffbc04 candidate_expander_ch1_bit5_debounced (uint8): Debounced ch1 bit5 flag written by 0x2ba88 (threshold ROM 0x775b4 = 16, counters 0xffffbc06/0xffffbc08), active high; read by 0x2aa88. Vehicle-side meaning unidentified.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0002aa88; body bytes: 792; decompiled */
 
-void FUN_0002aa88(void)
+void candidate_oil_gauge_drive_calc(void)
 
 {
   char cVar1;
@@ -15,7 +19,7 @@ void FUN_0002aa88(void)
   char cVar6;
   float snapshot_vehicle_speed_ffffbbb4;
   
-  cVar6 = DAT_ffffbc04;
+  cVar6 = candidate_expander_ch1_bit5_debounced_ffffbc04;
   cVar5 = DAT_ffffbb9b;
   cVar4 = inferred_ram_ad18_ffffad18_ffffad18;
   cVar3 = engine_running_flag_ffffaa68;
@@ -58,7 +62,7 @@ void FUN_0002aa88(void)
     DAT_ffffbb8a = 0;
   }
   else {
-    DAT_ffffbb8a = rx8_add_u16_saturate((int)(short)DAT_ffffbb8a,1);
+    DAT_ffffbb8a = saturating_add16((int)(short)DAT_ffffbb8a,1);
   }
   if ((DAT_ffffbb9e == '\x01') && (cVar4 == '\0')) {
     DAT_ffffbb8e = 0x9c;
@@ -105,7 +109,7 @@ void FUN_0002aa88(void)
     DAT_ffffbb70 = '\0';
   }
   if (((cVar3 == '\x01') && (((cVar2 == '\0' && (DAT_ffffbb96 < 0x1f)) || (DAT_ffffbb70 == '\x01')))
-      ) || ((DAT_ffffbc14 == '\x01' && (DAT_ffffbb9a == '\x01')))) {
+      ) || ((candidate_oil_pressure_gauge_flag_ffffbc14 == '\x01' && (DAT_ffffbb9a == '\x01')))) {
     DAT_ffffbb66 = 1;
   }
   else {
@@ -115,16 +119,16 @@ void FUN_0002aa88(void)
     DAT_ffffbb8c = 0;
   }
   else {
-    DAT_ffffbb8c = rx8_add_u16_saturate((int)(short)DAT_ffffbb8c,1);
+    DAT_ffffbb8c = saturating_add16((int)(short)DAT_ffffbb8c,1);
   }
   if (cVar6 == '\0') {
     DAT_ffffbb90 = 0;
   }
   else {
-    DAT_ffffbb90 = rx8_add_u16_saturate((int)(short)DAT_ffffbb90,1);
+    DAT_ffffbb90 = saturating_add16((int)(short)DAT_ffffbb90,1);
   }
   if ((cVar3 == '\x01') && (cVar2 == '\0')) {
-    DAT_ffffbb96 = rx8_add_u16_saturate((int)(short)DAT_ffffbb96,1);
+    DAT_ffffbb96 = saturating_add16((int)(short)DAT_ffffbb96,1);
   }
   else {
     DAT_ffffbb96 = 0;

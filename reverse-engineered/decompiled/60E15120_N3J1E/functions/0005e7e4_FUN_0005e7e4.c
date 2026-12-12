@@ -12,7 +12,7 @@ uint FUN_0005e7e4(void)
   DAT_ffffd3a4 = inferred_ram_c6ac_ffffc6ac_ffffc6ac;
   if (uVar1 == 1) {
     if (inferred_ram_c6ac_ffffc6ac_ffffc6ac < 1.374) {
-      uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffd3aa,1);
+      uVar1 = saturating_add16((int)(short)DAT_ffffd3aa,1);
       DAT_ffffd3aa = (ushort)uVar1;
       if ((0x18 < DAT_ffffd3aa) && (DAT_ffffd3aa = 0, DAT_ffffd3a8 != 0)) {
         uVar1 = (int)(short)DAT_ffffd3a8 - 1;

@@ -15,8 +15,8 @@ uint candidate_post_cat_trim_filter(void)
   uVar1 = (uint)DAT_ffffcd9c;
   if (uVar1 == 1) {
     post_cat_trim_filtered_ffffcd78 = rx8_first_order_filter(inferred_trim_b074_ffffb074_ffffb074,post_cat_trim_filtered_ffffcd78,0.03,1e-05);
-    DAT_ffffcd88 = rx8_add_u16_saturate((int)DAT_ffffcd88,1);
-    uVar1 = rx8_add_u16_saturate((int)DAT_ffffcd8a,1);
+    DAT_ffffcd88 = saturating_add16((int)DAT_ffffcd88,1);
+    uVar1 = saturating_add16((int)DAT_ffffcd8a,1);
     DAT_ffffcd8a = (short)uVar1;
   }
   else {

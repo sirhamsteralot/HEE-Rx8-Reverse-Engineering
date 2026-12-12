@@ -36,13 +36,13 @@ void ref_calculateACClutchOn__(void)
       ac_clutch_relay_drive_ffffbd68 = 0;
     }
     ac_clutch_on_delay_ffffbd84 = 0;
-    ac_clutch_off_delay_ffffbd86 = rx8_add_u16_saturate((int)(short)ac_clutch_off_delay_ffffbd86,1);
+    ac_clutch_off_delay_ffffbd86 = saturating_add16((int)(short)ac_clutch_off_delay_ffffbd86,1);
   }
   else {
     if (0xd < ac_clutch_on_delay_ffffbd84) {
       ac_clutch_relay_drive_ffffbd68 = 1;
     }
-    ac_clutch_on_delay_ffffbd84 = rx8_add_u16_saturate((int)(short)ac_clutch_on_delay_ffffbd84,1);
+    ac_clutch_on_delay_ffffbd84 = saturating_add16((int)(short)ac_clutch_on_delay_ffffbd84,1);
     ac_clutch_off_delay_ffffbd86 = 0;
   }
   return;

@@ -54,11 +54,11 @@ uint FUN_0001e448(void)
   }
   else {
     DAT_ffffb0e0 = '\x01';
-    sVar2 = rx8_add_u16_saturate(uVar5,1);
+    sVar2 = saturating_add16(uVar5,1);
   }
   if (DAT_ffffb0e0 == '\x01') {
     if (1.01 <= arg1) {
-      uVar6 = rx8_add_u16_saturate(uVar6,1);
+      uVar6 = saturating_add16(uVar6,1);
     }
     if ((arg1 < 0.99) && ((uVar6 & 0xffff) != 0)) {
       uVar6 = uVar6 + 0xffff;
@@ -130,7 +130,7 @@ uint FUN_0001e448(void)
     ref_updateMemoryAtAddress_float_VAL_ADDR(fVar9 * 1.0,&DAT_ffff80dc);
   }
   if (uVar4 == 1) {
-    uVar4 = rx8_add_u16_saturate((int)(short)DAT_ffffb0f0,1);
+    uVar4 = saturating_add16((int)(short)DAT_ffffb0f0,1);
     DAT_ffffb0f0 = (ushort)uVar4;
   }
   else {

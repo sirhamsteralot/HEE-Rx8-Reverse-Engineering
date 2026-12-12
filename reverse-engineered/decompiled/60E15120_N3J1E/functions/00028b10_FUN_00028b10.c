@@ -19,7 +19,7 @@ uint misfire_window_400_tick(void)
     }
     uVar1 = (uint)misfire_supply_enable_ffffb69c;
     if (uVar1 == 1) {
-      uVar1 = rx8_add_u16_saturate((int)(short)misfire_window_400_ffffba9c,1);
+      uVar1 = saturating_add16((int)(short)misfire_window_400_ffffba9c,1);
       misfire_window_400_ffffba9c = (ushort)uVar1;
     }
   }

@@ -9,7 +9,7 @@ void evap_pressure_frontend_batch(void)
   undefined4 uVar1;
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  FUN_0003d7be();
+  candidate_expander_ch2_bit2_switch_read();
   FUN_0004591a();
   tp_correlation_fault_check();
   FUN_00045d90();

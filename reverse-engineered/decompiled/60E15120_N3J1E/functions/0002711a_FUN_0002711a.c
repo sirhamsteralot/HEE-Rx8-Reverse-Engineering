@@ -31,10 +31,10 @@ void e2ram_learned_table_cell_index(void)
       else {
         uVar3 = 0x22;
       }
-      uVar2 = rx8_add_u16_saturate(uVar1,uVar3);
+      uVar2 = saturating_add16(uVar1,uVar3);
     }
     else {
-      uVar2 = rx8_add_u16_saturate(uVar1,0x11);
+      uVar2 = saturating_add16(uVar1,0x11);
     }
   }
   e2ram_learned_table_cell_index_ffffb6c4 = uVar2;

@@ -19,19 +19,19 @@ char candidate_fuel_pump_request_calc(void)
   cVar2 = engine_running_flag_ffffaa68;
   cVar1 = engine_injectors_off_ffffa42c;
   if (engine_running_flag_ffffaa68 == '\x01') {
-    fuel_pump_key_on_grace_counter_ffffbdda = rx8_add_u16_saturate((int)(short)fuel_pump_key_on_grace_counter_ffffbdda,1);
+    fuel_pump_key_on_grace_counter_ffffbdda = saturating_add16((int)(short)fuel_pump_key_on_grace_counter_ffffbdda,1);
   }
   else {
     fuel_pump_key_on_grace_counter_ffffbdda = 0;
   }
   if (cVar1 == '\x01') {
-    fuel_pump_injectors_off_counter_ffffbdde = rx8_add_u16_saturate((int)fuel_pump_injectors_off_counter_ffffbdde,1);
+    fuel_pump_injectors_off_counter_ffffbdde = saturating_add16((int)fuel_pump_injectors_off_counter_ffffbdde,1);
   }
   else {
     fuel_pump_injectors_off_counter_ffffbdde = 0;
     fuel_pump_injectors_off_seen_ffffbde0 = '\0';
   }
-  fuel_pump_run_on_grace_counter_ffffbddc = rx8_add_u16_saturate((int)(short)fuel_pump_run_on_grace_counter_ffffbddc,1);
+  fuel_pump_run_on_grace_counter_ffffbddc = saturating_add16((int)(short)fuel_pump_run_on_grace_counter_ffffbddc,1);
   if (((fuel_pump_key_on_grace_counter_ffffbdda < 0x1f) ||
       (((cVar1 == '\x01' && (cVar1 = fuel_pump_injectors_off_seen_ffffbde0, fuel_pump_injectors_off_seen_ffffbde0 == '\x01')) || (fuel_pump_run_on_grace_counter_ffffbddc < 0x3f)
        ))) && (cVar1 = cVar2, cVar2 == '\x01')) {

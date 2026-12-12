@@ -27,14 +27,14 @@ undefined4 * misfire_sustained_window(void)
         (((4000.0 <= engine_speed_rpm_ffffb548 || (puVar2 = &DAT_0007bf5c, vehicle_speed_ffffbbb4 < 0.0)) ||
          ((misfire_any_event_tick_ffffb694 == '\0' && (misfire_sustained_decay_ffffcb68 == 0)))))))) {
       if (misfire_sustained_counter_a_ffffcb60 < 1000) {
-        puVar2 = (undefined4 *)rx8_add_u16_saturate((int)(short)misfire_sustained_counter_a_ffffcb60,1);
+        puVar2 = (undefined4 *)saturating_add16((int)(short)misfire_sustained_counter_a_ffffcb60,1);
         misfire_sustained_counter_a_ffffcb60 = (ushort)puVar2;
       }
       else {
         misfire_sustained_counter_a_ffffcb60 = 1000;
       }
       if (misfire_sustained_counter_b_ffffcb62 < 1000) {
-        puVar2 = (undefined4 *)rx8_add_u16_saturate((int)(short)misfire_sustained_counter_b_ffffcb62,1);
+        puVar2 = (undefined4 *)saturating_add16((int)(short)misfire_sustained_counter_b_ffffcb62,1);
         misfire_sustained_counter_b_ffffcb62 = (ushort)puVar2;
       }
       else {

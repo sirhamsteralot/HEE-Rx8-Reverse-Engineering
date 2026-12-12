@@ -16,7 +16,7 @@ uint candidate_misfire_persistence_count(void)
   }
   else {
     if (DAT_ffffb6a8 < 0xff) {
-      uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffb6a8,1);
+      uVar1 = saturating_add16((int)(short)DAT_ffffb6a8,1);
       DAT_ffffb6a8 = (ushort)uVar1;
     }
     else {

@@ -31,14 +31,14 @@ uint FUN_000207b2(void)
     else {
       DAT_ffffb269 = 0;
     }
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffb258,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffb258,1);
     DAT_ffffb258 = (ushort)uVar2;
   }
   if (cVar1 == '\0') {
     DAT_ffffb254 = 0;
   }
   else {
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffb254,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffb254,1);
     DAT_ffffb254 = (ushort)uVar2;
   }
   DAT_ffffb262 = cVar1;

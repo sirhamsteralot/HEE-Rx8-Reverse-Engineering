@@ -19,6 +19,8 @@ commits in [`e2ram_nv_storage_report.md`](e2ram_nv_storage_report.md) and
 after-run in [`cooling_fan_control_report.md`](cooling_fan_control_report.md);
 CAN key gating in [`dsc_can_arbitration_report.md`](dsc_can_arbitration_report.md);
 UDS gating in [`uds_mode22_dispatch_report.md`](uds_mode22_dispatch_report.md);
+the SCI0 input-expander transport behind `0x70ac` and its channel consumers in
+[`input_expander_report.md`](../../subsystem-logic/input_expander_report.md);
 pin functions/wire colours in
 [`mazda-rx-8-pcm-pinout-series-1.md`](../../architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md).
 

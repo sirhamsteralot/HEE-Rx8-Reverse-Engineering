@@ -30,7 +30,7 @@ uint FUN_00041bd4(void)
     DAT_ffffc956 = 0;
   }
   else if (DAT_ffffc965 == 1) {
-    DAT_ffffc956 = rx8_add_u16_saturate((int)DAT_ffffc956,1);
+    DAT_ffffc956 = saturating_add16((int)DAT_ffffc956,1);
   }
   uVar3 = (uint)DAT_ffffc94c;
   if (((uVar3 != 1) || (DAT_ffffc948 != 0)) ||

@@ -50,14 +50,14 @@ uint catalyst_monitor_enable_calc(void)
     DAT_ffffcb56 = 0;
   }
   else {
-    DAT_ffffcb56 = rx8_add_u16_saturate((int)(short)DAT_ffffcb56,1);
+    DAT_ffffcb56 = saturating_add16((int)(short)DAT_ffffcb56,1);
   }
   uVar2 = (uint)DAT_ffffcac8;
   if (uVar2 == 1) {
     if (0x25 < DAT_ffffcb58) {
       catalyst_monitor_active_ffffcac9 = 1;
     }
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffcb58,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffcb58,1);
     DAT_ffffcb58 = (ushort)uVar2;
   }
   else {

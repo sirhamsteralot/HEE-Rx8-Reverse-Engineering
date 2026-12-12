@@ -8,7 +8,7 @@ undefined2 * FUN_00048202(void)
   undefined2 *puVar3;
   
   if (DAT_ffffcca4 == '\x01') {
-    DAT_ffffcc8c = rx8_add_u16_saturate((int)(short)DAT_ffffcc8c,1);
+    DAT_ffffcc8c = saturating_add16((int)(short)DAT_ffffcc8c,1);
   }
   else {
     DAT_ffffcc8c = 0;

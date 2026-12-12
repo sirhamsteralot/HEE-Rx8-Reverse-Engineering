@@ -1,10 +1,13 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * expander_ch1_bit1_diag_stage [medium]: Reads ch1 latch 0xffff9ecd, tst 0x2 at 0x17268; folds the bit into a serial/diag data block staged from ROM 0xa8e8-0xa8f5/0xa914 to 0xffffa906/0xffffa8fa. Static only.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0001722e; body bytes: 512; decompiled */
 
-uint FUN_0001722e(void)
+uint candidate_expander_ch1_bit1_diag_stage(void)
 
 {
   bool bVar1;
@@ -22,7 +25,7 @@ uint FUN_0001722e(void)
   cVar4 = DAT_ffffa8ea;
   cVar3 = DAT_ffffa8e9;
   snapshot_DAT_ffffa8e8 = DAT_ffffa8e8;
-  if ((DAT_ffff9ecd & 2) == 0) {
+  if ((vehicle_inputs_expander_ch1_latch_ffff9ecd & 2) == 0) {
     inferred_ram_a8f5_ffffa8f5_ffffa8f5 = '\0';
   }
   else {

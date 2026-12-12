@@ -1,0 +1,300 @@
+{
+  "review": "SCI0 external input expander subsystem, ROM 60E15120_N3J1E",
+  "rom": {
+    "path": "submodules/Mazda_RX8_PCM_ReverseEngineering/Stock_ROMs/60E15120_N3J1E.bin",
+    "sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
+    "size": 524288,
+    "reverified": "rawbin_reverify_log.txt (SHA-256 re-computed and printed there)"
+  },
+  "raw_rom_checks": [
+    {
+      "addr": "0x716a",
+      "u16": "0x4000",
+      "meaning": "PH14 mask used by 0x70ac/0x7188 channel select"
+    },
+    {
+      "addr": "0x7180",
+      "u32": "0x00008000",
+      "meaning": "PH15 mask"
+    },
+    {
+      "addr": "0x716c",
+      "u16": "0xf72c",
+      "meaning": "PHDR_W 0xfffff72c (sign-extended by mov.w pc-rel)"
+    },
+    {
+      "addr": "0x716e",
+      "u16": "0x00ff",
+      "meaning": "command byte 0xff sent by 0x70ac via 0x71ea"
+    },
+    {
+      "addr": "0x7170",
+      "u32": "0x00004bbc",
+      "meaning": "bit RMW helper"
+    },
+    {
+      "addr": "0x717c",
+      "u32": "0x00003920",
+      "meaning": "IRQ mask helper (0x3920)"
+    },
+    {
+      "addr": "0x7184",
+      "u32": "0x00003934",
+      "meaning": "IRQ mask restore (0x3934)"
+    },
+    {
+      "addr": "0x715e",
+      "u16": "0x00b0",
+      "meaning": "mask level used by 0x70ac/0x7188"
+    },
+    {
+      "addr": "0x7160",
+      "u16": "0xf002",
+      "meaning": "SCR0"
+    },
+    {
+      "addr": "0x7164",
+      "u16": "0xf000",
+      "meaning": "SMR0 (written 0x80)"
+    },
+    {
+      "addr": "0x7168",
+      "u16": "0xf001",
+      "meaning": "BRR0 (written 4)"
+    },
+    {
+      "addr": "0x7166",
+      "u16": "0xf006",
+      "meaning": "SDCR0 (written 0xf0)"
+    },
+    {
+      "addr": "0x725c",
+      "u16": "0xf764",
+      "meaning": "0xfffff764 bit0 strobe in 0x71ea"
+    },
+    {
+      "addr": "0x725e",
+      "u16": "0xf004",
+      "meaning": "SSR0"
+    },
+    {
+      "addr": "0x7260",
+      "u16": "0xf003",
+      "meaning": "TDR0"
+    },
+    {
+      "addr": "0x7262",
+      "u16": "0xf005",
+      "meaning": "RDR0"
+    },
+    {
+      "addr": "0x684a",
+      "u16": "0xf74e",
+      "meaning": "PFDR_W read in 0x6744/0x6796"
+    },
+    {
+      "addr": "0x6850",
+      "u32": "0xffff9ed8",
+      "meaning": "PFDR raw"
+    },
+    {
+      "addr": "0x6854",
+      "u32": "0xffff9ec8",
+      "meaning": "PFDR latch"
+    },
+    {
+      "addr": "0x6858",
+      "u32": "0xffff9eda",
+      "meaning": "PHDR raw"
+    },
+    {
+      "addr": "0x685c",
+      "u32": "0xffff9eca",
+      "meaning": "PHDR latch"
+    },
+    {
+      "addr": "0x6864",
+      "u32": "0xffff9edc",
+      "meaning": "ch0 raw"
+    },
+    {
+      "addr": "0x6868",
+      "u32": "0xffff9ecc",
+      "meaning": "ch0 latch (no other consumers)"
+    },
+    {
+      "addr": "0x686c",
+      "u32": "0xffff9edd",
+      "meaning": "ch1 raw"
+    },
+    {
+      "addr": "0x6870",
+      "u32": "0xffff9ecd",
+      "meaning": "ch1 latch"
+    },
+    {
+      "addr": "0x6874",
+      "u32": "0xffff9ede",
+      "meaning": "ch2 raw"
+    },
+    {
+      "addr": "0x6878",
+      "u32": "0xffff9ece",
+      "meaning": "ch2 latch"
+    },
+    {
+      "addr": "0x687c",
+      "u32": "0xffff9ed4",
+      "meaning": "dword zeroed by 0x6744"
+    },
+    {
+      "addr": "0x6880",
+      "u32": "0xffff9ed0",
+      "meaning": "dword zeroed by 0x6744"
+    },
+    {
+      "addr": "0x775b8",
+      "u16": "0x0010",
+      "meaning": "oil light debounce threshold = 16 calls (0x2bafc)"
+    },
+    {
+      "addr": "0x775b4",
+      "u16": "0x0010",
+      "meaning": "ch1-bit5 debounce threshold = 16 (0x2ba88)"
+    },
+    {
+      "addr": "0x7bc78",
+      "u16": "0x0271",
+      "meaning": "gauge counter threshold 625 (0x2bb7c)"
+    },
+    {
+      "addr": "0x7bc7a",
+      "u16": "0x0002",
+      "meaning": "gauge counter threshold 2 (0x2bb7c)"
+    },
+    {
+      "addr": "0x2bc06",
+      "u16": "0xa428",
+      "meaning": "sign-extends to RAM 0xffffa428 (engine_running) gate in 0x2bb7c"
+    },
+    {
+      "addr": "0x2bb68",
+      "u32": "0x000070ac",
+      "meaning": "0x2bafc calls 0x70ac(1) directly"
+    },
+    {
+      "addr": "0x2baf0",
+      "u32": "0x000070ac",
+      "meaning": "0x2ba88 calls 0x70ac(1) directly"
+    },
+    {
+      "addr": "0x2bc08",
+      "u32": "0x000070ac",
+      "meaning": "0x2bb7c calls 0x70ac(2) directly"
+    },
+    {
+      "addr": "0x2f88c",
+      "u32": "0xffff9ecd",
+      "meaning": "get_ac_switch_status reads ch1 latch"
+    },
+    {
+      "addr": "0x28cac",
+      "u32": "0xffffbab0",
+      "meaning": "CAN 0x420 status byte written by 0x28c52, packed by 0x28be4"
+    },
+    {
+      "addr": "0x4aa0",
+      "u32s": [
+        "0x04000400",
+        "0xffff7490",
+        "0x000060c8",
+        "0x01000000"
+      ],
+      "meaning": "task[17] record -> ref_getSensorStuff__ calls 0x6744 (jsr 0x610c)"
+    },
+    {
+      "addr": "0x4a10",
+      "u32s": [
+        "0x04000200",
+        "0xffff7448",
+        "0x0000648e",
+        "0x02000000"
+      ],
+      "meaning": "task[8] record -> task8_entry calls 0x6796 (jsr 0x6490)"
+    }
+  ],
+  "emulator_checks": [
+    {
+      "cmd": "emu.build('utilities/scripts/emu/profiles/60E15120_N3J1E.json'); emu.run(...,300000)",
+      "result": "boots to idle pc=0x3dac",
+      "evidence": "dyn_expander_full.txt"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x70ac,r_args=(ch,)) with TDR0->RDR0 expander hook (PHDR bits 14/15 select channel)",
+      "result": "ch0->r0=0xa0 PHDR=0x0180; ch1->r0=0x85 PHDR=0x4180; ch2->r0=0x3c PHDR=0x8180; TDR0 always 0xff",
+      "evidence": "dyn_expander_full.txt section 1"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x6744)",
+      "result": "raw edc/edd/ede = a0/85/3c, latches ecc/ecd/ece = a0/85/3c, 9ed4=9ed0=0, PFDR/PHDR raw+latch latched",
+      "evidence": "dyn_expander_full.txt section 2"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x6796) x3 with scripted raw/latch",
+      "result": "latch'=(c&(a|b))|(a&b) confirmed: FF,00->A0 ; A0,A0,00->hold A0 ; 00,A0,00->00",
+      "evidence": "dyn_expander_full.txt section 3"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x2bafc) x20 with ch1 bit7=0 then =0x80",
+      "result": "bit7=0 -> 0xffffbc0c=1, rise cnt 0xffffbc0e=20; bit7=0x80 -> bc0c=0, fall cnt 0xffffbc10=20 (threshold ROM 0x775b8=16)",
+      "evidence": "dyn_gauge_matrix.txt"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x2ba88) x20 with ch1 bit5",
+      "result": "bit5=0x20 -> 0xffffbc04=1 cnt 0xffffbc06=20; bit5=0 -> bc04=0 (threshold ROM 0x775b4=16)",
+      "evidence": "dyn_gauge_matrix.txt"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x2bb7c) with 0xffffa428=0 / =1, ch2 bit0 set/clear",
+      "result": "engine off -> 0xffffbc14=1; engine on: bit0=1 -> cnt 0xffffbc16 counts, bc14=0; bit0=0 -> cnt 0xffffbc18 counts",
+      "evidence": "dyn_gauge_engine_running.txt, dyn_expander_full.txt section 5"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x2bb74)",
+      "result": "0xffffbc14 := 1",
+      "evidence": "dyn_gauge_engine_running.txt"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x28c52, ram={bc14,b6c8,bab0})",
+      "result": "(1,1)->bab0 byte=1; (0,1)->1; (1,0)->0",
+      "evidence": "dyn_expander_full.txt section 6"
+    },
+    {
+      "cmd": "harness.call 0x2f868/0x24b64/0x312f8/0x32094/0x3d7be with latch bits set",
+      "result": "bdb8/b53b/bf3d/bf9c = NOT(bit) (movt idiom); c637 = bit2 direct",
+      "evidence": "dyn_expander_full.txt sections 7-8"
+    },
+    {
+      "cmd": "harness.call(bus,cpu,0x7188, ram={0xffff9f34:0x12, 0xffff9f35:0x40})",
+      "result": "TDR0=0x52 sent, PHDR=0xc180 (PH14=PH15=1)",
+      "evidence": "dyn_expander_full.txt section 9"
+    }
+  ],
+  "cross_rom": {
+    "method": "byte-slice probes of 0x70ac/0x6744/0x71ea bodies searched in all 10 Stock_ROMs; full-body compare at found delta",
+    "result": "all 10 ROMs identical; same address in 60E0E500/60E0E700_N3YLEE/60E0FB00/60E0FC00/60E15120_N3J1E; relocated +0x24 in 60E1B900/60E1C500_N3J6EB/60E1D400/60E32000_N3M5E/60E32000_N3N5EB",
+    "evidence": "cross_rom_check.txt"
+  },
+  "discrepancies_resolved": [
+    "Expander channel select bits: PHDR 0x4000/0x8000 = PH14/PH15 (not PH13/PH14); only 0x70ac/0x7188 write those masks; dyn PHDR 0x0180/0x4180/0x8180",
+    "Oil pressure light reads a fresh 0x70ac(1) byte bit 0x80 (not latch 0xffff9ecc); latch 0xffff9ecc has no consumers"
+  ],
+  "open_questions": [
+    "0x2bb7c r4==1 branches unreachable because 0x70ac clobbers r4 to 0xff (pool 0x716e); observed gauge-flag behavior recorded in dyn_gauge_engine_running.txt",
+    "vehicle-side meaning of ch1 bits 0/1/3/5/6 and ch2 bit2 beyond A/C (bit2) and oil switch (bit7) / gauge (bit0)",
+    "purpose of dwords 0xffff9ed4/0xffff9ed0 and of ch0 channel",
+    "exact poll rate of task[17]/task[8] in crank sectors"
+  ],
+  "rawbin_verifier": "utilities/scripts/rx8-pcm-pipeline/verify_input_expander_chain.py \u2014 103/103 pool-word/instruction/constant checks pass; log regenerated by --write (rawbin_reverify_log.txt)",
+  "tests": "tests/test_input_expander.py (15 static) + tests/test_input_expander_dynamic.py (9 emulator) pass; tests/test_reviewed_name_foldback.py passes on the folded-back export"
+}

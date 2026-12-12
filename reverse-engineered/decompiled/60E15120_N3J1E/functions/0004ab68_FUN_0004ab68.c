@@ -10,7 +10,7 @@ void FUN_0004ab68(void)
     DAT_ffffcdc2 = 0;
   }
   else {
-    DAT_ffffcdc2 = rx8_add_u16_saturate((int)DAT_ffffcdc2,1);
+    DAT_ffffcdc2 = saturating_add16((int)DAT_ffffcdc2,1);
   }
   return;
 }

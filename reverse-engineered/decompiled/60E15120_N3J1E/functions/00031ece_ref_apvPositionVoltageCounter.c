@@ -14,7 +14,7 @@ void apv_position_voltage_counter(void)
     apv_position_dwell_counter_ffffbf88 = 0;
   }
   else {
-    apv_position_dwell_counter_ffffbf88 = rx8_add_u16_saturate((int)(short)apv_position_dwell_counter_ffffbf88,1);
+    apv_position_dwell_counter_ffffbf88 = saturating_add16((int)(short)apv_position_dwell_counter_ffffbf88,1);
   }
   return;
 }

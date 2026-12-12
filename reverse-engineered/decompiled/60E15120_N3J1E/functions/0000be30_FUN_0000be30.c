@@ -17,7 +17,7 @@ undefined4 e2ram_send_command2(undefined4 param_1)
   e2ram_cs_port_setup();
   sci4_send_bytes(uStack_8,2);
   ref_setSR_PARAM(&local_c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,0x400,0);
+  gpio_bit_set_clear_16(0xfffff74e,0x400,0);
   uVar1 = FUN_00002064(local_c);
   return uVar1;
 }

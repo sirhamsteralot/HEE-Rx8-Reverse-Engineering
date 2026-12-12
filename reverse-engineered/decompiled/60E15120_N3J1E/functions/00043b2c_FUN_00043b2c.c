@@ -29,7 +29,7 @@ uint candidate_catalyst_monitor_latch_calc(void)
   }
   uVar2 = (uint)DAT_ffffb07c;
   if (uVar2 == 1) {
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffcb54,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffcb54,1);
     DAT_ffffcb54 = (ushort)uVar2;
   }
   else {

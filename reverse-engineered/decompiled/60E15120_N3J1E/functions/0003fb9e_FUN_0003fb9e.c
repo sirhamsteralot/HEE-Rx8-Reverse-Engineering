@@ -72,7 +72,7 @@ void o2_response_monitor_accumulate(void)
   cStack_52 = DAT_ffffc7e4;
   cStack_53 = DAT_ffffc7e5;
   bVar5 = false;
-  DAT_ffffc8fc = rx8_add_u16_saturate((int)(short)DAT_ffffc8fc,1);
+  DAT_ffffc8fc = saturating_add16((int)(short)DAT_ffffc8fc,1);
   if (DAT_ffffc8fc < 2) {
     DAT_ffffc908 = '\0';
   }
@@ -129,7 +129,7 @@ void o2_response_monitor_accumulate(void)
       }
       if ((((o2_monitor_accum_gate_ffffc704 == '\x01') && (cVar33 == '\x01')) &&
           ((DAT_ffffc906 == '\x01' || (DAT_ffffc907 == '\x01')))) && (DAT_ffffc7b8 < 0x32)) {
-        DAT_ffffc7b8 = rx8_add_u16_saturate((int)(short)DAT_ffffc7b8,1);
+        DAT_ffffc7b8 = saturating_add16((int)(short)DAT_ffffc7b8,1);
       }
       DAT_ffffc907 = '\0';
       DAT_ffffc906 = '\0';

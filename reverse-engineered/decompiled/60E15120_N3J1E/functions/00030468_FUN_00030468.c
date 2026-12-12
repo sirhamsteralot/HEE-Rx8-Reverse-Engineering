@@ -53,7 +53,7 @@ uint FUN_00030468(void)
       if (cVar2 == '\x01') {
         uVar3 = rx8_lookup_2d_raw_u16(snapshot_inferred_coolant_temperature_ffffa98c,&PTR_PTR_0006a518);
         DAT_ffffbea0 = uVar3 >> 4;
-        DAT_ffffbe98 = rx8_add_u16_saturate(DAT_ffffbea0,0x27);
+        DAT_ffffbe98 = saturating_add16(DAT_ffffbea0,0x27);
         DAT_ffffbe90 = 0.5;
       }
       else {
@@ -81,7 +81,7 @@ uint FUN_00030468(void)
     }
     uVar4 = (uint)snapshot_engine_injectors_off_ffffa42c;
     if (uVar4 == 1) {
-      uVar4 = rx8_add_u16_saturate((int)(short)DAT_ffffbea2,1);
+      uVar4 = saturating_add16((int)(short)DAT_ffffbea2,1);
       DAT_ffffbea2 = (ushort)uVar4;
     }
     else {

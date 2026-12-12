@@ -57,7 +57,7 @@ uint fan_high_speed_decision(void)
     fan_high_speed_cmd_ffffbda2 = 0;
   }
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)(short)fan_low_speed_timer_ffffbda8,1);
+    uVar1 = saturating_add16((int)(short)fan_low_speed_timer_ffffbda8,1);
     fan_low_speed_timer_ffffbda8 = (ushort)uVar1;
   }
   else {

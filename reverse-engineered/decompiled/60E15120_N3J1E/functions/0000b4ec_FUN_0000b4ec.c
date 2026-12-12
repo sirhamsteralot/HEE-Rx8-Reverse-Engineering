@@ -13,7 +13,7 @@ void FUN_0000b4ec(void)
   undefined4 auStack_24 [2];
   
   ref_setSR_PARAM(auStack_24,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,0x80,1);
+  gpio_bit_set_clear_16(0xfffff74e,0x80,1);
   FUN_00002064(auStack_24[0]);
   DAT_ffffa229 = 0;
   SCI_SMR1_B = 0x80;
@@ -22,10 +22,10 @@ void FUN_0000b4ec(void)
   SCI_SDCR1_B = 0xf8;
   SCI_BRR1_B = 4;
   ref_setSR_PARAM(&uStack_28,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x100,1);
+  gpio_bit_set_clear_16(0xfffff72c,0x100,1);
   FUN_00002064(uStack_28);
   ref_setSR_PARAM(&local_2c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x80,1);
+  gpio_bit_set_clear_16(0xfffff72c,0x80,1);
   FUN_00002064(local_2c);
   bVar1 = ATUII_TCR9C_B;
   ATUII_TCR9C_B = bVar1 & 0xfc | 2;

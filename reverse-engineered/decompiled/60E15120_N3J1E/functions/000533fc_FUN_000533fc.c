@@ -9,7 +9,7 @@ ushort FUN_000533fc(void)
   ushort uVar1;
   ushort uVar2;
   
-  uVar1 = rx8_add_u16_saturate((int)DAT_ffffcfa8,0x10);
+  uVar1 = saturating_add16((int)DAT_ffffcfa8,0x10);
   if (DAT_ffffd1c5 == '\x01') {
     DAT_ffffd180 = 0;
     DAT_ffffd181 = 0;

@@ -16,7 +16,7 @@ uint ref_debounceCruiseControlSET(void)
   }
   uVar1 = (uint)inferred_ram_bc35_ffffbc35_ffffbc35;
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffbfc0,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffbfc0,1);
     DAT_ffffbfc0 = (ushort)uVar1;
   }
   else {

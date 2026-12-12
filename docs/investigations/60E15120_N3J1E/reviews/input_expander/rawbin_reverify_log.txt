@@ -1,0 +1,109 @@
+rawbin reverify — input expander chain — 60E15120_N3J1E.bin
+sha256 a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1  size 524288
+checks 103
+
+OK  0x00717c w32 got 14624 want 14624 — 0x70ac IRQ-mask raise pool 0x717c = 0x3920
+OK  0x00715e w16 got 176 want 176 — 0x70ac mask level pool 0x715e = 0xb0
+OK  0x007160 w16 got 61442 want 61442 — 0x70ac SCR0 pool 0x7160 = 0xfffff002
+OK  0x007162 w16 got 128 want 128 — 0x70ac SMR0 value pool 0x7162 = 0x80 (MP mode)
+OK  0x007164 w16 got 61440 want 61440 — 0x70ac SMR0 pool 0x7164 = 0xfffff000
+OK  0x007166 w16 got 61446 want 61446 — 0x70ac SDCR0 pool 0x7166 = 0xfffff006
+OK  0x007168 w16 got 61441 want 61441 — 0x70ac BRR0 pool 0x7168 = 0xfffff001 (written 4)
+OK  0x00716a w16 got 16384 want 16384 — 0x70ac PH14 mask pool 0x716a = 0x4000
+OK  0x007180 w32 got 32768 want 32768 — 0x70ac PH15 mask pool 0x7180 = 0x8000
+OK  0x007170 w32 got 19388 want 19388 — 0x70ac bit-RMW helper pool 0x7170 = 0x4bbc
+OK  0x00716c w16 got 63276 want 63276 — 0x70ac PHDR_W pool 0x716c = 0xfffff72c
+OK  0x00716e w16 got 255 want 255 — 0x70ac command byte pool 0x716e = 0xff
+OK  0x007184 w32 got 14644 want 14644 — 0x70ac IRQ-mask restore pool 0x7184 = 0x3934
+OK  0x00724c w16 got 176 want 176 — 0x7188 mask level pool 0x724c = 0xb0
+OK  0x007264 w32 got 14624 want 14624 — 0x7188 IRQ-mask raise pool 0x7264 = 0x3920
+OK  0x00724e w16 got 61442 want 61442 — 0x7188 SCR0 pool 0x724e
+OK  0x007250 w16 got 128 want 128 — 0x7188 SMR0 value pool 0x7250 = 0x80
+OK  0x007252 w16 got 61440 want 61440 — 0x7188 SMR0 pool 0x7252
+OK  0x007254 w16 got 61446 want 61446 — 0x7188 SDCR0 pool 0x7254
+OK  0x007256 w16 got 61441 want 61441 — 0x7188 BRR0 pool 0x7256
+OK  0x007258 w16 got 16384 want 16384 — 0x7188 PH14 set mask pool 0x7258 = 0x4000
+OK  0x00725a w16 got 63276 want 63276 — 0x7188 PHDR_W pool 0x725a = 0xfffff72c
+OK  0x007268 w32 got 19388 want 19388 — 0x7188 bit-RMW helper pool 0x7268 = 0x4bbc
+OK  0x00726c w32 got 32768 want 32768 — 0x7188 PH15 set mask pool 0x726c = 0x8000
+OK  0x007270 w32 got 4294942517 want 4294942517 — 0x7188 config byte B pool 0x7270 = 0xffff9f35
+OK  0x007274 w32 got 4294942516 want 4294942516 — 0x7188 config byte A pool 0x7274 = 0xffff9f34
+OK  0x007278 w32 got 14644 want 14644 — 0x7188 IRQ-mask restore pool 0x7278 = 0x3934
+OK  0x00727c w32 got 19476 want 19476 — 0x7188 NOP-delay helper pool 0x727c = 0x4c14
+OK  0x00727c w32 got 19476 want 19476 — 0x71ea delay helper pool 0x727c = 0x4c14 (shared)
+OK  0x00725c w16 got 63332 want 63332 — 0x71ea PGDR_W strobe pool 0x725c = 0xfffff764
+OK  0x007268 w32 got 19388 want 19388 — 0x71ea bit-RMW helper pool 0x7268 = 0x4bbc (shared)
+OK  0x00725e w16 got 61444 want 61444 — 0x71ea SSR0 pool 0x725e = 0xfffff004
+OK  0x007260 w16 got 61443 want 61443 — 0x71ea TDR0 pool 0x7260 = 0xfffff003
+OK  0x007262 w16 got 61445 want 61445 — 0x71ea RDR0 pool 0x7262 = 0xfffff005
+OK  0x007222 w16 got 9048 want 9048 — 0x71ea TEND wait loop instr at 0x7222 = tst r5,r3 (0x40)
+OK  0x00684a w16 got 63310 want 63310 — 0x6744 PFDR_W pool 0x684a = 0xfffff74e
+OK  0x006850 w32 got 4294942424 want 4294942424 — 0x6744 PFDR raw pool 0x6850 = 0xffff9ed8
+OK  0x006854 w32 got 4294942408 want 4294942408 — 0x6744 PFDR latch pool 0x6854 = 0xffff9ec8
+OK  0x00684c w16 got 63276 want 63276 — 0x6744 PHDR_W pool 0x684c = 0xfffff72c
+OK  0x006858 w32 got 4294942426 want 4294942426 — 0x6744 PHDR raw pool 0x6858 = 0xffff9eda
+OK  0x00685c w32 got 4294942410 want 4294942410 — 0x6744 PHDR latch pool 0x685c = 0xffff9eca
+OK  0x006860 w32 got 28844 want 28844 — 0x6744 expander-read call pool 0x6860 = 0x70ac
+OK  0x006864 w32 got 4294942428 want 4294942428 — 0x6744 ch0 raw pool 0x6864 = 0xffff9edc
+OK  0x006868 w32 got 4294942412 want 4294942412 — 0x6744 ch0 latch pool 0x6868 = 0xffff9ecc
+OK  0x00686c w32 got 4294942429 want 4294942429 — 0x6744 ch1 raw pool 0x686c = 0xffff9edd
+OK  0x006870 w32 got 4294942413 want 4294942413 — 0x6744 ch1 latch pool 0x6870 = 0xffff9ecd
+OK  0x006874 w32 got 4294942430 want 4294942430 — 0x6744 ch2 raw pool 0x6874 = 0xffff9ede
+OK  0x006878 w32 got 4294942414 want 4294942414 — 0x6744 ch2 latch pool 0x6878 = 0xffff9ece
+OK  0x00687c w32 got 4294942420 want 4294942420 — 0x6744 scratch dword A pool 0x687c = 0xffff9ed4
+OK  0x006880 w32 got 4294942416 want 4294942416 — 0x6744 scratch dword B pool 0x6880 = 0xffff9ed0
+OK  0x004aa0 w32 got 67109888 want 67109888 — task[17] record word0 at ROM 0x4aa0 = 0x04000400
+OK  0x004aa4 w32 got 4294931600 want 4294931600 — task[17] record word1 at ROM 0x4aa4 = 0xffff7490 (stack)
+OK  0x004aa8 w32 got 24776 want 24776 — task[17] record entry at ROM 0x4aa8 = 0x60c8 (ref_getSensorStuff__)
+OK  0x004a10 w32 got 67109376 want 67109376 — task[8] record word0 at ROM 0x4a10 = 0x04000200
+OK  0x004a18 w32 got 25742 want 25742 — task[8] record entry at ROM 0x4a18 = 0x648e (task8_entry)
+OK  0x02bb68 w32 got 28844 want 28844 — 0x2bafc calls 0x70ac(1) directly, pool 0x2bb68 = 0x70ac
+OK  0x02bb12 w16 got 51328 want 51328 — 0x2bafc tst 0x80 at 0x2bb12 (ch1 bit7, oil pressure switch)
+OK  0x02bb60 w32 got 4294949902 want 4294949902 — 0x2bafc rise-counter pool 0x2bb60 = 0xffffbc0e
+OK  0x02bb64 w32 got 4294949904 want 4294949904 — 0x2bafc fall-counter pool 0x2bb64 = 0xffffbc10
+OK  0x02bb6c w32 got 488888 want 488888 — 0x2bafc threshold pool 0x2bb6c = ROM 0x775b8
+OK  0x0775b8 w16 got 16 want 16 — oil-light debounce threshold word ROM 0x775b8 = 16
+OK  0x02bb5e w16 got 48140 want 48140 — 0x2bafc flag store pool 0x2bb5e = 0xffffbc0c
+OK  0x02bb70 w32 got 9312 want 9312 — 0x2bafc saturating-add pool 0x2bb70 = 0x2460
+OK  0x02baf0 w32 got 28844 want 28844 — 0x2ba88 calls 0x70ac(1), pool 0x2baf0 = 0x70ac
+OK  0x02ba9e w16 got 51232 want 51232 — 0x2ba88 tst 0x20 at 0x2ba9e (ch1 bit5)
+OK  0x02bae8 w32 got 4294949894 want 4294949894 — 0x2ba88 counter pool 0x2bae8 = 0xffffbc06
+OK  0x02baec w32 got 4294949896 want 4294949896 — 0x2ba88 counter pool 0x2baec = 0xffffbc08
+OK  0x02baf4 w32 got 488884 want 488884 — 0x2ba88 threshold pool 0x2baf4 = ROM 0x775b4
+OK  0x0775b4 w16 got 16 want 16 — ch1-bit5 debounce threshold word ROM 0x775b4 = 16
+OK  0x02bae6 w16 got 48132 want 48132 — 0x2ba88 flag store pool 0x2bae6 = 0xffffbc04
+OK  0x02bc08 w32 got 28844 want 28844 — 0x2bb7c calls 0x70ac(2), pool 0x2bc08 = 0x70ac
+OK  0x02bb90 w16 got 8408 want 8408 — 0x2bb7c tst r13(1),r0 at 0x2bb90 (ch2 bit0)
+OK  0x02bc04 w16 got 48148 want 48148 — 0x2bb7c flag pool 0x2bc04 = 0xffffbc14
+OK  0x02bc0c w32 got 4294949912 want 4294949912 — 0x2bb7c counter pool 0x2bc0c = 0xffffbc18
+OK  0x02bc10 w32 got 4294949910 want 4294949910 — 0x2bb7c counter pool 0x2bc10 = 0xffffbc16
+OK  0x02bc06 w16 got 42024 want 42024 — 0x2bb7c engine_running gate pool 0x2bc06 = 0xffffa428
+OK  0x02bc14 w32 got 507000 want 507000 — 0x2bb7c threshold pool 0x2bc14 = ROM 0x7bc78
+OK  0x02bc18 w32 got 507002 want 507002 — 0x2bb7c threshold pool 0x2bc18 = ROM 0x7bc7a
+OK  0x07bc78 w16 got 625 want 625 — gauge threshold word ROM 0x7bc78 = 625
+OK  0x07bc7a w16 got 2 want 2 — gauge threshold word ROM 0x7bc7a = 2
+OK  0x028cac w32 got 4294949552 want 4294949552 — 0x28c52 CAN status byte pool 0x28cac = 0xffffbab0
+OK  0x028c8e w16 got 48148 want 48148 — 0x28c52 reads 0xffffbc14, pool 0x28c8e = 0xbc14
+OK  0x028c90 w16 got 46792 want 46792 — 0x28c52 reads 0xffffb6c8, pool 0x28c90 = 0xb6c8
+OK  0x028c9c w32 got 4294949540 want 4294949540 — 0x28be4 CAN 0x420 frame buffer pool 0x28c9c = 0xffffbaa4
+OK  0x028cb8 w32 got 39344 want 39344 — 0x28be4 TX queue pool 0x28cb8 = 0x99b0
+OK  0x02f88c w32 got 4294942413 want 4294942413 — 0x2f868 get_ac_switch_status reads ch1 latch, pool 0x2f88c
+OK  0x02f870 w16 got 51204 want 51204 — 0x2f868 tst 0x4 at 0x2f870 (ch1 bit2, A/C switch)
+OK  0x02f888 w16 got 48568 want 48568 — 0x2f868 output pool 0x2f888 = 0xffffbdb8
+OK  0x024c60 w32 got 4294942413 want 4294942413 — 0x24b64 reads ch1 latch, pool 0x24c60
+OK  0x024c4a w16 got 46395 want 46395 — 0x24b64 output pool 0x24c4a = 0xffffb53b
+OK  0x0172a0 w32 got 4294942413 want 4294942413 — 0x1722e reads ch1 latch, pool 0x172a0
+OK  0x017268 w16 got 51202 want 51202 — 0x1722e tst 0x2 at 0x17268 (ch1 bit1)
+OK  0x031338 w32 got 4294942413 want 4294942413 — 0x312f8 reads ch1 latch, pool 0x31338
+OK  0x031300 w16 got 51208 want 51208 — 0x312f8 tst 0x8 at 0x31300 (ch1 bit3)
+OK  0x031334 w32 got 4294950717 want 4294950717 — 0x312f8 output pool 0x31334 = 0xffffbf3d
+OK  0x0320b8 w32 got 4294942413 want 4294942413 — 0x32094 reads ch1 latch, pool 0x320b8
+OK  0x03209c w16 got 51264 want 51264 — 0x32094 tst 0x40 at 0x3209c (ch1 bit6)
+OK  0x0320b4 w16 got 49052 want 49052 — 0x32094 output pool 0x320b4 = 0xffffbf9c
+OK  0x03d8dc w32 got 4294942414 want 4294942414 — 0x3d7be reads ch2 latch, pool 0x3d8dc
+OK  0x03d7c6 w16 got 51204 want 51204 — 0x3d7be tst 0x4 at 0x3d7c6 (ch2 bit2)
+OK  0x03d8b8 w16 got 50743 want 50743 — 0x3d7be output pool 0x3d8b8 = 0xffffc637
+OK  0x002474 w32 got 65535 want 65535 — 0x2460 saturating-add bound pool 0x2474 = 0x0000ffff
+OK  0x004bbc bytes got 0x6341666d2668 want 0x6341666d2668 — 0x4bbc body prefix: mov.w @r4,r3; extu.w r6,r6; tst r6,r6
+
+result: 103/103 checks pass

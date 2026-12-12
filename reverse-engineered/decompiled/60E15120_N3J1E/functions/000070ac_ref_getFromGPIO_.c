@@ -22,17 +22,17 @@ int sci0_gpio_expander_read(char param_1)
   SCI_SDCR0_B = 0xf0;
   SCI_BRR0_B = 4;
   if (param_1 == '\0') {
-    ref_setRegister_REG_BIT_VAL(0xfffff72c,0x4000,0);
-    ref_setRegister_REG_BIT_VAL(0xfffff72c,0x8000,0);
+    gpio_bit_set_clear_16(0xfffff72c,0x4000,0);
+    gpio_bit_set_clear_16(0xfffff72c,0x8000,0);
   }
   else {
     if (param_1 != '\x01') {
-      ref_setRegister_REG_BIT_VAL(0xfffff72c,0x4000,0);
+      gpio_bit_set_clear_16(0xfffff72c,0x4000,0);
     }
     else {
-      ref_setRegister_REG_BIT_VAL(0xfffff72c,0x4000,1);
+      gpio_bit_set_clear_16(0xfffff72c,0x4000,1);
     }
-    ref_setRegister_REG_BIT_VAL(0xfffff72c,0x8000,param_1 != '\x01');
+    gpio_bit_set_clear_16(0xfffff72c,0x8000,param_1 != '\x01');
   }
   bVar1 = SCI_SCR0_B;
   SCI_SCR0_B = bVar1 & 0xb | 0x30;

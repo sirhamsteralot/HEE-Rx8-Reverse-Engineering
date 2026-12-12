@@ -26,7 +26,7 @@ void FUN_0001b3f2(void)
   }
   if ((DAT_ffffad8d == '\x01') && (cVar3 == '\0')) {
     DAT_ffffad8e = 9 < DAT_ffffadc8;
-    DAT_ffffadc8 = rx8_add_u16_saturate((int)(short)DAT_ffffadc8,1);
+    DAT_ffffadc8 = saturating_add16((int)(short)DAT_ffffadc8,1);
   }
   else {
     DAT_ffffad8e = '\0';

@@ -25,7 +25,7 @@ uint cranking_in_progress_calc(void)
     cranking_in_progress_ffffd15c = 0;
   }
   if ((cranking_in_progress_ffffd15c == 1) && ((uVar1 & 0xffff) != 0xea)) {
-    uVar2 = rx8_add_u16_saturate(uVar1,1);
+    uVar2 = saturating_add16(uVar1,1);
     uVar1 = ref_updateMemoryAtAddress_16bit_ADDR_VAL(&candidate_cranking_dwell_accumulator_ffff86e8,uVar2);
     return uVar1;
   }

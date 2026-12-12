@@ -101,7 +101,7 @@ address	name	body_bytes	status	file
 00002420	rx8_pack_u8_with_complement	16	decompiled	functions/00002420_ref_encode__.c
 00002430	rx8_pack_u16_with_complement	16	decompiled	functions/00002430_FUN_00002430.c
 00002440	rx8_is_outside_tolerance_band	30	decompiled	functions/00002440_ref_isNotZero_wDivideByZero_Protect.c
-00002460	rx8_add_u16_saturate	20	decompiled	functions/00002460_ref_add16bitSaturate_ADD1_ADD2.c
+00002460	saturating_add16	20	decompiled	functions/00002460_ref_add16bitSaturate_ADD1_ADD2.c
 00002478	rx8_add_u8_saturate	22	decompiled	functions/00002478_ref_addSaturate8Bit.c
 00002490	rx8_encode_u16_affine_saturate	40	decompiled	functions/00002490_ref_floatToFP_16bit_NUMBER_SCALAR_OFFSET.c
 000024c0	rx8_decode_u16_affine	14	decompiled	functions/000024c0_ref_fixedPointToFloat_16bit_MULT_OFF_SIG.c
@@ -171,7 +171,7 @@ address	name	body_bytes	status	file
 000048c8	FUN_000048c8	98	decompiled	functions/000048c8_FUN_000048c8.c
 00004b64	FUN_00004b64	32	decompiled	functions/00004b64_FUN_00004b64.c
 00004b84	FUN_00004b84	32	decompiled	functions/00004b84_FUN_00004b84.c
-00004bbc	ref_setRegister_REG_BIT_VAL	24	decompiled	functions/00004bbc_ref_setRegister_REG_BIT_VAL.c
+00004bbc	gpio_bit_set_clear_16	24	decompiled	functions/00004bbc_ref_setRegister_REG_BIT_VAL.c
 00004bd4	FUN_00004bd4	16	decompiled	functions/00004bd4_FUN_00004bd4.c
 00004be4	FUN_00004be4	16	decompiled	functions/00004be4_FUN_00004be4.c
 00004c14	sh_delay_20_nops	44	decompiled	functions/00004c14_FUN_00004c14.c
@@ -896,7 +896,7 @@ address	name	body_bytes	status	file
 000171e4	FUN_000171e4	14	decompiled	functions/000171e4_FUN_000171e4.c
 000171f2	FUN_000171f2	30	decompiled	functions/000171f2_FUN_000171f2.c
 00017210	FUN_00017210	30	decompiled	functions/00017210_FUN_00017210.c
-0001722e	FUN_0001722e	512	decompiled	functions/0001722e_FUN_0001722e.c
+0001722e	candidate_expander_ch1_bit1_diag_stage	512	decompiled	functions/0001722e_FUN_0001722e.c
 000174b4	FUN_000174b4	670	decompiled	functions/000174b4_FUN_000174b4.c
 0001778e	FUN_0001778e	340	decompiled	functions/0001778e_FUN_0001778e.c
 0001791a	FUN_0001791a	486	decompiled	functions/0001791a_FUN_0001791a.c
@@ -1155,7 +1155,7 @@ address	name	body_bytes	status	file
 000244bc	e2ram_block_encode	1408	decompiled	functions/000244bc_FUN_000244bc.c
 00024b00	FUN_00024b00	20	decompiled	functions/00024b00_FUN_00024b00.c
 00024b44	ref_getAutoTransCal__	26	decompiled_with_warnings	functions/00024b44_ref_getAutoTransCal__.c
-00024b64	FUN_00024b64	40	decompiled	functions/00024b64_FUN_00024b64.c
+00024b64	candidate_expander_ch1_bit0_switch_read	40	decompiled	functions/00024b64_FUN_00024b64.c
 00024b8c	FUN_00024b8c	630	decompiled	functions/00024b8c_FUN_00024b8c.c
 00024e78	FUN_00024e78	8	decompiled	functions/00024e78_FUN_00024e78.c
 00024e80	FUN_00024e80	26	decompiled	functions/00024e80_FUN_00024e80.c
@@ -1296,7 +1296,7 @@ address	name	body_bytes	status	file
 00028c36	FUN_00028c36	10	decompiled	functions/00028c36_FUN_00028c36.c
 00028c40	FUN_00028c40	10	decompiled	functions/00028c40_FUN_00028c40.c
 00028c4a	FUN_00028c4a	8	decompiled	functions/00028c4a_FUN_00028c4a.c
-00028c52	ref_setOilPressureGaugeStatus	38	decompiled	functions/00028c52_ref_setOilPressureGaugeStatus.c
+00028c52	oil_pressure_gauge_can_status_update	38	decompiled	functions/00028c52_ref_setOilPressureGaugeStatus.c
 00028c78	FUN_00028c78	118	decompiled	functions/00028c78_FUN_00028c78.c
 00028d24	ref_scaleCoolantTempForCAN__	60	decompiled	functions/00028d24_ref_scaleCoolantTempForCAN__.c
 00028d90	ref_canRX_216_stubs_	32	decompiled	functions/00028d90_ref_canRX_216_stubs_.c
@@ -1383,8 +1383,8 @@ address	name	body_bytes	status	file
 0002aa02	FUN_0002aa02	68	decompiled	functions/0002aa02_FUN_0002aa02.c
 0002aa46	FUN_0002aa46	28	decompiled	functions/0002aa46_FUN_0002aa46.c
 0002aa62	FUN_0002aa62	38	decompiled_with_warnings	functions/0002aa62_FUN_0002aa62.c
-0002aa88	FUN_0002aa88	792	decompiled	functions/0002aa88_FUN_0002aa88.c
-0002ae7c	FUN_0002ae7c	298	decompiled	functions/0002ae7c_FUN_0002ae7c.c
+0002aa88	candidate_oil_gauge_drive_calc	792	decompiled	functions/0002aa88_FUN_0002aa88.c
+0002ae7c	candidate_oil_light_gauge_drive_calc	298	decompiled	functions/0002ae7c_FUN_0002ae7c.c
 0002afec	jump_to_FUN_0002b220	4	decompiled	functions/0002afec_thunk_FUN_0002b220.c
 0002aff0	ref_CAN4B0RX_Main	86	decompiled	functions/0002aff0_ref_CAN4B0RX_Main.c
 0002b046	candidate_wheelspeed_rear_avg_calc	216	decompiled	functions/0002b046_FUN_0002b046.c
@@ -1421,10 +1421,10 @@ address	name	body_bytes	status	file
 0002ba08	FUN_0002ba08	8	decompiled	functions/0002ba08_FUN_0002ba08.c
 0002ba10	FUN_0002ba10	16	decompiled	functions/0002ba10_FUN_0002ba10.c
 0002ba20	FUN_0002ba20	68	decompiled	functions/0002ba20_FUN_0002ba20.c
-0002ba88	FUN_0002ba88	94	decompiled	functions/0002ba88_FUN_0002ba88.c
-0002bafc	ref_writeOilPressureLight__	98	decompiled	functions/0002bafc_ref_writeOilPressureLight__.c
-0002bb74	FUN_0002bb74	8	decompiled	functions/0002bb74_FUN_0002bb74.c
-0002bb7c	ref_writeOilPressureGauge__	136	decompiled	functions/0002bb7c_ref_writeOilPressureGauge__.c
+0002ba88	candidate_expander_ch1_bit5_debounce_update	94	decompiled	functions/0002ba88_FUN_0002ba88.c
+0002bafc	oil_pressure_light_debounce_update	98	decompiled	functions/0002bafc_ref_writeOilPressureLight__.c
+0002bb74	candidate_oil_gauge_flag_force_set	8	decompiled	functions/0002bb74_FUN_0002bb74.c
+0002bb7c	oil_pressure_gauge_debounce_update	136	decompiled	functions/0002bb7c_ref_writeOilPressureGauge__.c
 0002bc20	FUN_0002bc20	10	decompiled	functions/0002bc20_FUN_0002bc20.c
 0002bc2a	FUN_0002bc2a	10	decompiled	functions/0002bc2a_FUN_0002bc2a.c
 0002bc34	FUN_0002bc34	38	decompiled	functions/0002bc34_FUN_0002bc34.c
@@ -1564,7 +1564,7 @@ address	name	body_bytes	status	file
 00030948	calculate_fuel_amount_per_rotation	346	decompiled	functions/00030948_ref_calculateFuelAmountPerRotationMinMax.c
 00030b08	primary_secondary_fuel_split	880	decompiled_with_warnings	functions/00030b08_FUN_00030b08.c
 00030f5c	split_pulse_time_output	716	decompiled	functions/00030f5c_FUN_00030f5c.c
-000312f8	FUN_000312f8	32	decompiled	functions/000312f8_FUN_000312f8.c
+000312f8	candidate_expander_ch1_bit3_switch_read	32	decompiled	functions/000312f8_FUN_000312f8.c
 00031318	FUN_00031318	24	decompiled	functions/00031318_FUN_00031318.c
 0003133c	FUN_0003133c	310	decompiled	functions/0003133c_FUN_0003133c.c
 000314d0	calculate_air_charge	252	decompiled	functions/000314d0_ref_calculateAirVolume__.c
@@ -1585,7 +1585,7 @@ address	name	body_bytes	status	file
 00031ece	apv_position_voltage_counter	60	decompiled	functions/00031ece_ref_apvPositionVoltageCounter.c
 00031f0a	apv_counter_calc	40	decompiled	functions/00031f0a_ref_calcAPVCounter.c
 00031f32	apv_command_calc	230	decompiled	functions/00031f32_FUN_00031f32.c
-00032094	FUN_00032094	32	decompiled	functions/00032094_FUN_00032094.c
+00032094	candidate_expander_ch1_bit6_switch_read	32	decompiled	functions/00032094_FUN_00032094.c
 000320bc	FUN_000320bc	10	decompiled	functions/000320bc_FUN_000320bc.c
 000320c6	ref_filterVehicleSpeed	30	decompiled	functions/000320c6_ref_filterVehicleSpeed.c
 000320f4	FUN_000320f4	8	decompiled	functions/000320f4_FUN_000320f4.c
@@ -1880,7 +1880,7 @@ address	name	body_bytes	status	file
 0003d71c	FUN_0003d71c	44	decompiled	functions/0003d71c_FUN_0003d71c.c
 0003d774	FUN_0003d774	44	decompiled	functions/0003d774_FUN_0003d774.c
 0003d7ac	FUN_0003d7ac	18	decompiled	functions/0003d7ac_FUN_0003d7ac.c
-0003d7be	FUN_0003d7be	32	decompiled	functions/0003d7be_FUN_0003d7be.c
+0003d7be	candidate_expander_ch2_bit2_switch_read	32	decompiled	functions/0003d7be_FUN_0003d7be.c
 0003d7de	FUN_0003d7de	318	decompiled	functions/0003d7de_FUN_0003d7de.c
 0003d954	FUN_0003d954	214	decompiled	functions/0003d954_FUN_0003d954.c
 0003da5a	FUN_0003da5a	44	decompiled	functions/0003da5a_FUN_0003da5a.c

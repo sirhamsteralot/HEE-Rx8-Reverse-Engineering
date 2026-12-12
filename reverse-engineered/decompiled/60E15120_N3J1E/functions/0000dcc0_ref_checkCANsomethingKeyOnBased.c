@@ -41,7 +41,7 @@ uint can_error_recovery_key_gated(void)
         ref_canSetup();
       }
       ref_CANSetupSomethingDifferentBasedOnBit();
-      uVar1 = rx8_add_u16_saturate((int)(short)can_error_retry_counter_ffffa40c,1);
+      uVar1 = saturating_add16((int)(short)can_error_retry_counter_ffffa40c,1);
       can_error_retry_counter_ffffa40c = (ushort)uVar1;
     }
     else {

@@ -33,13 +33,13 @@ void candidate_low_voltage_dtc_timer(void)
     DAT_ffffb640 = 0;
   }
   else {
-    DAT_ffffb640 = rx8_add_u16_saturate((int)(short)DAT_ffffb640,1);
+    DAT_ffffb640 = saturating_add16((int)(short)DAT_ffffb640,1);
   }
   if (DAT_ffffb647 == '\0') {
     DAT_ffffb642 = 0;
   }
   else {
-    DAT_ffffb642 = rx8_add_u16_saturate((int)(short)DAT_ffffb642,1);
+    DAT_ffffb642 = saturating_add16((int)(short)DAT_ffffb642,1);
   }
   if (DAT_ffffb60e == 0) {
     low_voltage_latch_ffffb5b2 = 1;

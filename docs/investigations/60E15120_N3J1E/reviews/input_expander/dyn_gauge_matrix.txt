@@ -1,0 +1,13 @@
+--- 0x2bb7c matrix: r4arg x ch2bit0, 5 calls each, watch bc14/c18/c16 ---
+r4arg=0 bit0=0 -> bc14=1 c18=5 c16=0
+r4arg=0 bit0=1 -> bc14=1 c18=0 c16=5
+r4arg=1 bit0=0 -> bc14=1 c18=5 c16=0
+r4arg=1 bit0=1 -> bc14=1 c18=0 c16=5
+--- 0x2bafc matrix: ch1 bit7, 20 calls ---
+bit7=0x00 -> bc0c=1 rise=20 fall=0
+bit7=0x80 -> bc0c=0 rise=0 fall=20
+--- 0x2ba88 (ch1 bit5=0x20), threshold ROM 0x775b4=16 ---
+bit5=0x00 -> bc04=0 c06=0 c08=20
+bit5=0x20 -> bc04=1 c06=20 c08=0
+--- 0x7188 return value check with r4 arg ---
+0x7188 r0=0x00 (RDR0 was loaded 0x5A)

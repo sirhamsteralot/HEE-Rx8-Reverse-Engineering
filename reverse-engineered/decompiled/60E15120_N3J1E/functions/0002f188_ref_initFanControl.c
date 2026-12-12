@@ -13,10 +13,10 @@ void fan_output_gpio_init(void)
   undefined4 auStack_10 [2];
   
   ref_setSR_PARAM(auStack_10,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,0x800,fan_low_speed_cmd_ffffbda1 == '\x01');
+  gpio_bit_set_clear_16(0xfffff754,0x800,fan_low_speed_cmd_ffffbda1 == '\x01');
   FUN_00002064(auStack_10[0]);
   ref_setSR_PARAM(&local_14,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,0x10,fan_high_speed_cmd_ffffbda2 == '\x01');
+  gpio_bit_set_clear_16(0xfffff754,0x10,fan_high_speed_cmd_ffffbda2 == '\x01');
   FUN_00002064(local_14);
   return;
 }

@@ -16,7 +16,7 @@ void FUN_000424be(void)
     if (*unaff_r12 == 4) {
       DAT_ffffc97c = 1;
     }
-    sVar1 = rx8_add_u16_saturate((int)*unaff_r12,1);
+    sVar1 = saturating_add16((int)*unaff_r12,1);
     *unaff_r12 = sVar1;
     *unaff_r11 = unaff_r14;
   }
@@ -25,7 +25,7 @@ void FUN_000424be(void)
       if (*unaff_r13 == 8) {
         DAT_ffffc97e = 1;
       }
-      sVar1 = rx8_add_u16_saturate((int)*unaff_r13,1);
+      sVar1 = saturating_add16((int)*unaff_r13,1);
       *unaff_r13 = sVar1;
       *unaff_r12 = unaff_r14;
       *unaff_r11 = unaff_r14;
@@ -34,7 +34,7 @@ void FUN_000424be(void)
     if (*unaff_r11 == 4) {
       DAT_ffffc97d = 1;
     }
-    sVar1 = rx8_add_u16_saturate((int)*unaff_r11,1);
+    sVar1 = saturating_add16((int)*unaff_r11,1);
     *unaff_r11 = sVar1;
     *unaff_r12 = unaff_r14;
   }

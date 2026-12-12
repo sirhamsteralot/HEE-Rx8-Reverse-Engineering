@@ -29,7 +29,7 @@ void FUN_00048558(void)
      (((2 < DAT_ffffccb0 || (snapshot_DAT_ffffcc92 < 3)) || (cVar2 != '\x01')))) {
     if (DAT_ffffccae < 0x40) {
       DAT_ffffcca8 = rx8_min_float(arg0,idle_air_required_ffffb2a4 + fVar3);
-      DAT_ffffccae = rx8_add_u16_saturate((int)(short)DAT_ffffccae,1);
+      DAT_ffffccae = saturating_add16((int)(short)DAT_ffffccae,1);
     }
     else {
       DAT_ffffcca8 = rx8_min_float(arg0,DAT_ffffcca8 + 0.007999999);

@@ -32,7 +32,7 @@ undefined1 * FUN_0002d318(void)
     DAT_ffffbcf2 = 0;
   }
   else {
-    puVar2 = (undefined1 *)rx8_add_u16_saturate((int)(short)DAT_ffffbcf2,1);
+    puVar2 = (undefined1 *)saturating_add16((int)(short)DAT_ffffbcf2,1);
     DAT_ffffbcf2 = (ushort)puVar2;
   }
   DAT_ffffbcf6 = cVar1;

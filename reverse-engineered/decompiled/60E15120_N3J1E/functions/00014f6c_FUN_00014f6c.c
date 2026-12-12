@@ -29,14 +29,14 @@ uint candidate_idle_trim_ramp(void)
   uVar1 = (uint)DAT_ffffa7b4;
   DAT_ffffa7c0 = fVar2;
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffa814,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffa814,1);
     DAT_ffffa814 = (ushort)uVar1;
   }
   else {
     DAT_ffffa814 = 0;
   }
   if (DAT_ffffa7b5 == '\0') {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffa816,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffa816,1);
     DAT_ffffa816 = (ushort)uVar1;
   }
   else {

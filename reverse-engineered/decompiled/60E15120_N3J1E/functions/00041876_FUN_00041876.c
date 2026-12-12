@@ -21,7 +21,7 @@ uint FUN_00041876(void)
         if (0x9b < DAT_ffffc924) {
           DAT_ffffc91c = 1;
         }
-        uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffc924,1);
+        uVar1 = saturating_add16((int)(short)DAT_ffffc924,1);
         DAT_ffffc922 = 0;
         DAT_ffffc924 = (short)uVar1;
         return uVar1;
@@ -29,7 +29,7 @@ uint FUN_00041876(void)
       if (0x9b < DAT_ffffc922) {
         DAT_ffffc91d = 1;
       }
-      uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffc922,1);
+      uVar1 = saturating_add16((int)(short)DAT_ffffc922,1);
       DAT_ffffc922 = (ushort)uVar1;
     }
     else {

@@ -1,0 +1,6 @@
+RAM 0xffffa428 (engine_running) after boot = 0x00
+--- 0x2bb7c with engine_running(0xffffa428)=1 ---
+bit0=1 -> bc14=0 c18=0 c16=8
+bit0=0 -> bc14=0 c18=8 c16=0
+--- 0x2bb74 (set bc14=1, ret 1) ---
+r0=8 bc14=1

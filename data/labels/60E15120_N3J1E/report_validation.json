@@ -373,6 +373,18 @@
       "rom_refs": 70,
       "rom_claims": 0
     },
+    "subsystem-logic/input_expander_report.md": {
+      "map_rows": 52,
+      "fn_checked": 23,
+      "ram_checked": 20,
+      "data_rows": 6,
+      "io_rows": 3,
+      "grouped_rows": 9,
+      "unnamed_rows": 1,
+      "declared_unbacked": 0,
+      "rom_refs": 52,
+      "rom_claims": 0
+    },
     "subsystem-logic/knock_control_report.md": {
       "map_rows": 110,
       "fn_checked": 37,

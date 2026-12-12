@@ -11,7 +11,7 @@ void key_off_time_counter_update(void)
 
 {
   if (engine_running_flag_ffffaa68 == '\0') {
-    key_off_time_counter_ffffa9e2 = rx8_add_u16_saturate((int)key_off_time_counter_ffffa9e2,1);
+    key_off_time_counter_ffffa9e2 = saturating_add16((int)key_off_time_counter_ffffa9e2,1);
   }
   else {
     key_off_time_counter_ffffa9e2 = 0;

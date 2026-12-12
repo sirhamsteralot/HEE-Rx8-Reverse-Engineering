@@ -35,7 +35,7 @@ undefined4 FUN_0001ae74(void)
     DAT_ffffad2c = 0;
   }
   else {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffad2c,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffad2c,1);
     DAT_ffffad2c = (ushort)uVar1;
   }
   return uVar1;
