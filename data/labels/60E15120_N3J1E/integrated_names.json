@@ -3168,7 +3168,7 @@
     "DAT_0004e2ce": "tbl_injector_channel_enable_0004e2ce"
   },
   "function_names_integrated": 860,
-  "files_changed_this_run": 38,
+  "files_changed_this_run": 0,
   "canonical_and_individual_bodies_verified": 3355,
   "backup": "backups/pre_name_integration.zip",
   "ghidra_database_updated": false,
