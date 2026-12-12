@@ -8,8 +8,8 @@ void FUN_0002114a(void)
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_0004afd6();
   FUN_0000e4f4();
-  FUN_0000e910();
-  FUN_0001de6c();
+  rev_limit_fuel_cut_decision();
+  candidate_fuel_cut_status_flags();
   FUN_00020656();
   FUN_000207b2();
   FUN_0002090a();

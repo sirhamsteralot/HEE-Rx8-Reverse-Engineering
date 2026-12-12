@@ -790,3 +790,18 @@ ffff9f6c	adc_battery_blend	uint16	00007338	Battery blend cell: 0x7330 stores the
 ffff9f76	adc_clt_blend	uint16	000073a0	Coolant blend cell: 0x7398 stores the AN28 word here and blends it with weight 0x100 before 0x73a0 converts and range-checks it.
 ffffc5d2	adc_volts_below_window_flag	uint8	0003c55e	Set to 1 when the float argument of 0x3c55e is below 0.2 V (long pool 0x7ab68), else 0 - the low half of the 5 V ratiometric sanity window. Callers 0x3c2ac and 0x3c3c4 debounce it into 0xffffc5d4 and report through ref_getFaultStatus__ 0x66a00 with slot 0xc (P0107).
 ffffc5d3	adc_volts_above_window_flag	uint8	0003c55e	Set to 1 when the float argument of 0x3c55e is above 4.8 V (long pool 0x7ab6c), else 0; debounced by the callers into 0xffffc5d5 and reported through slot 0xd (P0108).
+ffffa430	fuel_cut_bank_bitmask	uint16	0000ff04	Stored by mov.w at 0xe438 (pool 0xe43e = 0xa430, ROM-verified). bit0 = bank-A cut, bit1 = bank-B cut. Bank A = OR(a444, a4a4, a964, c99c, cc71, bc86, cc72, ca45, cdbe, cdbf, cdc0, cdc1) OR c1d0==0 (immo unauthorized); bank B = same with a445/a4a5/bc87/cc73 (pools 0xe3ee-0xe43c, ROM-verified). Polarity emulator-verified: bit set = cut (reviews/limiter/dyn_e2d4.txt).
+ffffa448	rev_limit_base_dynamic	float	0000e910	Written only by rev_limit_base_calc 0xe560 (a458+a46c); read by 0xe910 (pool 0xea1e) as part of limit = a44c+a448.
+ffffa44c	rev_limit_base_static	float	0000e910	Written only by 0xe560 (a454+a45c, a454 = 300.0 not cranking / 500.0 cranking, a45c = 3D tbl 0x68fc4 clamped >= 200); read by 0xe910 (pool 0xea26).
+ffffa484	rev_limit_coolant_margin_a	float	0000e910	3D tbl 0x68fe0 (x coolant 0xffffa98c, y gear a461) loaded at 0xe9a4-0xe9c0; subtracted from the limit (warm-up derate, up to 300 rpm cold/low gear; data 0x6c61c).
+ffffa488	rev_limit_coolant_margin_b	float	0000e910	3D tbl 0x68ffc (same axes); second margin subtracted from the limit (data 0x6c6d4; identical cells to 0x6c61c in this ROM).
+ffffa4ab	rpm_above_5500_flag	uint8	0000eefa	Pool 0xef58; set when rpm >= 5500.0 (float ROM 0x6c744), cleared below 5300.0 (0x6c748 = 200.0) - soft rev-limit hysteresis.
+ffffa4ac	rpm_above_9000_flag	uint8	0000eefa	Pool 0xef5a; set when rpm >= 9000.0 (float ROM 0x6c74c), cleared below 8800.0 (0x6c750 = 200.0) - hard rev-limit hysteresis.
+ffffa56e	fuel_cut_bitmask_mirror	uint16	0000f4d8	Cached copy of a430 written at 0xf658 in 0xf4d8; change triggers the 0xfb8c cut-state rebuild.
+ffffa56c	fuel_cut_applied_flag	uint8	0000f960	Set to 1 via the 0xfa06 tail at the end of 0xf960 after the per-channel cut/pulse apply.
+ffffa67c	rotor_a_timing_term	float	000129c0	Per-rotor timing accumulator forced to 0 by 0x129c0 on spark cut (a689==1 or a444&&a445); scaled into a66c by timing_trim_scale_calc 0x12e60, subtracted at 0x125bc.
+ffffa680	rotor_b_timing_term	float	000129c0	Second per-rotor timing accumulator, same handling as a67c; scaled into a670, subtracted at 0x125f6.
+ffffa68a	spark_cut_latch	uint8	000128ac	Computed by 0x12938 from the a444/a445 release edge at rpm >= 2000 with rpm drop <= 40 (consts ROM 0x72310/0x72314).
+ffffa689	spark_cut_active	uint8	000129c0	Computed by 0x128ac = (ad18 != 0 && a684 != 0 && a68a == 1); gates the a67c/a680 zeroing in 0x129c0.
+ffffc028	throttle_demand_limiter	float	000193c4	Written only by limp_demand_cap_calc 0x33138 (stores at 0x3317c/0x3324c): c028 = clamp(c034+c038, 25.0, 100.0) - the limp-home demand floor is 25%. Read by 0x193c4 at 0x1949c as the outer cap of throttle demand a9bc and by 0x33040 at 0x330e4.
+ffffa461	current_gear_byte	uint8	0000e910	Written by 0xe560: AT -> current_gear 0xffffbc3d, MT -> 1 (bc41 set) or 2; decodes the y axis (gear 1..6) of the 3D margin tables 0x68fe0/0x68ffc/0x68fa8.

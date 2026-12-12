@@ -1,10 +1,13 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * decel_cut_request_b_calc [high]: Hysteresis flags a980 (rpm >= 8500 / < 8400), a981 (3000/2900), a982/a983 (1300/1200); writes decel_cut_request_b 0xffffa96c. Called from 0x21434 (<- dtc_fault_service_batch 0x118d0).
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x00018aea; body bytes: 428; decompiled */
 
-uint FUN_00018aea(void)
+uint decel_cut_request_b_calc(void)
 
 {
   byte snapshot_candidate_idle_learn_flag_ffffcc91;

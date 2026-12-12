@@ -11,7 +11,7 @@ undefined4 FUN_0000f91e(undefined4 param_1)
   
   iVar2 = 0;
   do {
-    uVar1 = ref_somethingFuelCutRelated(param_1,iVar2);
+    uVar1 = fuel_cut_channel_apply(param_1,iVar2);
     iVar2 = iVar2 + 1;
   } while (iVar2 < 2);
   return uVar1;

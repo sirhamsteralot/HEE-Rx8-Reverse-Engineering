@@ -1,0 +1,237 @@
+=== 0x0000a430 : 2 pc-pool refs ===
+  0x0000e434  mov.w @(0xe43e,pc),r3
+  0x0000ff04  mov.w @(0x10000,pc),r3
+=== 0x0000a444 : 13 pc-pool refs ===
+  0x0000e2d4  mov.w @(0xe3ee,pc),r3
+  0x0000edd4  mov.w @(0xee4a,pc),r7
+  0x00012938  mov.w @(0x12a16,pc),r3
+  0x000129dc  mov.w @(0x12a16,pc),r1
+  0x00012c22  mov.w @(0x12c74,pc),r3
+  0x00012ce0  mov.w @(0x12dae,pc),r3
+  0x0001de80  mov.w @(0x1df4a,pc),r1
+  0x000202b4  mov.w @(0x202e0,pc),r1
+  0x00020664  mov.w @(0x20744,pc),r1
+  0x00023508  mov.w @(0x23588,pc),r3
+  0x0004af1c  mov.w @(0x4b00a,pc),r3
+  0x0004afe0  mov.w @(0x4b00a,pc),r3
+  0x0004b194  mov.w @(0x4b1e8,pc),r1
+=== 0x0000a445 : 13 pc-pool refs ===
+  0x0000e370  mov.w @(0xe408,pc),r3
+  0x0000edda  mov.w @(0xee4c,pc),r6
+  0x0001293c  mov.w @(0x12a18,pc),r2
+  0x000129e6  mov.w @(0x12a18,pc),r3
+  0x00012c24  mov.w @(0x12c76,pc),r2
+  0x00012ce6  mov.w @(0x12db0,pc),r2
+  0x0001de90  mov.w @(0x1df4c,pc),r0
+  0x000202b8  mov.w @(0x202e2,pc),r3
+  0x000207c0  mov.w @(0x2089c,pc),r3
+  0x00023514  mov.w @(0x2358a,pc),r1
+  0x0004af20  mov.w @(0x4b00c,pc),r1
+  0x0004afe4  mov.w @(0x4b00c,pc),r2
+  0x0004b198  mov.w @(0x4b1ea,pc),r0
+=== 0x0000a4a4 : 4 pc-pool refs ===
+  0x0000e2e0  mov.w @(0xe3f0,pc),r2
+  0x0000ee70  mov.w @(0xef44,pc),r1
+  0x0000ef8c  mov.w @(0xefd6,pc),r10
+  0x0001de8c  mov.w @(0x1df4e,pc),r2
+=== 0x0000a4a5 : 4 pc-pool refs ===
+  0x0000e37c  mov.w @(0xe40a,pc),r2
+  0x0000ee74  mov.w @(0xef46,pc),r2
+  0x0000ef8e  mov.w @(0xefd8,pc),r11
+  0x0001de9a  mov.w @(0x1df50,pc),r3
+=== 0x0000a914 : 7 pc-pool refs ===
+  0x00016e90  mov.w @(0x16ee0,pc),r3
+  0x00017054  mov.w @(0x170b6,pc),r0
+  0x00017250  mov.w @(0x1728a,pc),r1
+  0x00017d50  mov.w @(0x17d6a,pc),r2
+  0x00017d58  mov.w @(0x17d6a,pc),r1
+  0x0001949c  mov.w @(0x194cc,pc),r3
+  0x0003b800  mov.w @(0x3b836,pc),r0
+=== 0x0000b0c8 : 3 pc-pool refs ===
+  0x0001de94  mov.w @(0x1df54,pc),r6
+  0x000206a0  mov.w @(0x2074a,pc),r2
+  0x0002219e  mov.w @(0x22214,pc),r1
+=== 0x0000b0c9 : 5 pc-pool refs ===
+  0x0001de84  mov.w @(0x1df52,pc),r9
+  0x0001dfb0  mov.w @(0x1e046,pc),r3
+  0x0001dfd0  mov.w @(0x1e046,pc),r3
+  0x000207fe  mov.w @(0x208a2,pc),r2
+  0x000221a8  mov.w @(0x22216,pc),r2
+=== 0x0000b0ca : 21 pc-pool refs ===
+  0x0001d63e  mov.w @(0x1d69c,pc),r3
+  0x0001dfbc  mov.w @(0x1e048,pc),r3
+  0x0001dfc2  mov.w @(0x1e048,pc),r1
+  0x00022356  mov.w @(0x2238e,pc),r3
+  0x00026e5a  mov.w @(0x26eee,pc),r3
+  0x00027346  mov.w @(0x2736e,pc),r1
+  0x000273ac  mov.w @(0x27478,pc),r1
+  0x000274ea  mov.w @(0x27512,pc),r3
+  0x000275b2  mov.w @(0x27650,pc),r2
+  0x00029658  mov.w @(0x2973a,pc),r1
+  0x000296fa  mov.w @(0x2973a,pc),r1
+  0x00029f34  mov.w @(0x2a00c,pc),r2
+  0x00029fa2  mov.w @(0x2a00c,pc),r2
+  0x00034330  mov.w @(0x3440a,pc),r3
+  0x000382ca  mov.w @(0x38312,pc),r3
+  0x0003a202  mov.w @(0x3a2ce,pc),r2
+  0x0003b7f6  mov.w @(0x3b834,pc),r2
+  0x0003e434  mov.w @(0x3e466,pc),r3
+  0x0003e584  mov.w @(0x3e5ae,pc),r1
+  0x0003e83a  mov.w @(0x3e918,pc),r3
+  0x00043b3c  mov.w @(0x43be0,pc),r2
+=== 0x0000b0cb : 8 pc-pool refs ===
+  0x0001dfdc  mov.w @(0x1e04a,pc),r3
+  0x0001dfe2  mov.w @(0x1e04a,pc),r1
+  0x000295fc  mov.w @(0x2962c,pc),r1
+  0x000296cc  mov.w @(0x29746,pc),r1
+  0x00029f22  mov.w @(0x2a008,pc),r1
+  0x00029f90  mov.w @(0x2a008,pc),r1
+  0x00032f9e  mov.w @(0x33000,pc),r2
+  0x0003d122  mov.w @(0x3d16e,pc),r2
+=== 0x0000b0cc : 3 pc-pool refs ===
+  0x00012dec  mov.w @(0x12e9a,pc),r2
+  0x0001dfe8  mov.w @(0x1e04c,pc),r6
+  0x00020934  mov.w @(0x209e4,pc),r1
+=== 0x0000b0cd : 9 pc-pool refs ===
+  0x00012df0  mov.w @(0x12e9c,pc),r3
+  0x0001e000  mov.w @(0x1e04e,pc),r6
+  0x00025ca4  mov.w @(0x25d30,pc),r0
+  0x0002f5a2  mov.w @(0x2f63c,pc),r2
+  0x00033e88  mov.w @(0x33f68,pc),r2
+  0x00033fcc  mov.w @(0x340a8,pc),r2
+  0x000497b8  mov.w @(0x49892,pc),r2
+  0x0004987a  mov.w @(0x49892,pc),r2
+  0x00049c9e  mov.w @(0x49d18,pc),r2
+=== 0x0000b0ce : 1 pc-pool refs ===
+  0x0001e018  mov.w @(0x1e050,pc),r7
+=== 0x0000b0cf : 1 pc-pool refs ===
+  0x0001e030  mov.w @(0x1e052,pc),r7
+=== 0x0000c028 : 4 pc-pool refs ===
+  0x00019494  mov.w @(0x194ca,pc),r2
+  0x000330e4  mov.w @(0x33112,pc),r1
+  0x0003317c  mov.w @(0x33204,pc),r10
+  0x0003324c  mov.w @(0x33332,pc),r2
+=== 0x0000c1d0 : 10 pc-pool refs ===
+  0x0000e364  mov.w @(0xe406,pc),r2
+  0x0000e426  mov.w @(0xe43c,pc),r2
+  0x00010b7c  mov.w @(0x10bde,pc),r2
+  0x00034c18  mov.w @(0x34c82,pc),r3
+  0x00034f00  mov.w @(0x34f9c,pc),r3
+  0x00034f10  mov.w @(0x34f9c,pc),r3
+  0x0003501c  mov.w @(0x350ca,pc),r3
+  0x000352cc  mov.w @(0x35300,pc),r3
+  0x00035340  mov.w @(0x353e6,pc),r3
+  0x00037546  mov.w @(0x37590,pc),r3
+=== 0x0000cc9b : 4 pc-pool refs ===
+  0x00019020  mov.w @(0x19052,pc),r3
+  0x00019454  mov.w @(0x194c6,pc),r2
+  0x00022cd0  mov.w @(0x22d60,pc),r3
+  0x000477ac  mov.w @(0x47812,pc),r4
+=== 0x0000cc9c : 5 pc-pool refs ===
+  0x00019024  mov.w @(0x19054,pc),r2
+  0x0001944c  mov.w @(0x194c4,pc),r0
+  0x00022cdc  mov.w @(0x22d62,pc),r2
+  0x000477c6  mov.w @(0x47814,pc),r5
+  0x000477ec  mov.w @(0x47814,pc),r3
+=== 0x0000e2d4 : 5 pc-pool refs ===
+  0x0000ee40  mov.l @(0xee60,pc),r1
+  0x0001e058  mov.l @(0x1e06c,pc),r3
+  0x0002ca84  mov.l @(0x2cac4,pc),r2
+  0x00034a1a  mov.l @(0x34a54,pc),r3
+  0x000474a0  mov.l @(0x474f8,pc),r3
+=== 0x0000edc4 : 1 pc-pool refs ===
+  0x00020e1e  mov.l @(0x20ffc,pc),r3
+=== 0x0000ff04 : 2 pc-pool refs ===
+  0x0000f658  mov.l @(0xf710,pc),r3
+  0x0000f964  mov.l @(0xfa8c,pc),r3
+=== 0x000128ac : 1 pc-pool refs ===
+  0x00014484  mov.l @(0x145b8,pc),r3
+=== 0x00012938 : 1 pc-pool refs ===
+  0x0001430e  mov.l @(0x144e4,pc),r3
+=== 0x000129c0 : 1 pc-pool refs ===
+  0x00014496  mov.l @(0x145c4,pc),r2
+=== 0x000142a4 : 1 pc-pool refs ===
+  0x00011bbc  mov.l @(0x11d30,pc),r2
+=== 0x000193c4 : 1 pc-pool refs ===
+  0x00019a44  mov.l @(0x19c30,pc),r2
+=== 0x0001de6c : 1 pc-pool refs ===
+  0x00021166  mov.l @(0x21348,pc),r2
+=== 0x0002ca10 : 1 pc-pool refs ===
+  0x00020e2a  mov.l @(0x21004,pc),r3
+=== 0x0004737a : 1 pc-pool refs ===
+  0x00020e24  mov.l @(0x21000,pc),r2
+=== 0x0004e27c : 3 pc-pool refs ===
+  0x0000f6b8  mov.l @(0xf718,pc),r2
+  0x0000f990  mov.l @(0xfa94,pc),r0
+  0x0000fbc8  mov.l @(0xfce0,pc),r0
+=== 0x0004e2c8 : 3 pc-pool refs ===
+  0x0000f3d0  mov.l @(0xf4d0,pc),r2
+  0x0000f466  mov.l @(0xf4d0,pc),r8
+  0x0000f9a8  mov.l @(0xfa98,pc),r14
+=== 0xffffa464 : 2 pc-pool refs ===
+  0x0000ece4  mov.l @(0xedac,pc),r5
+  0x0000edcc  mov.l @(0xee50,pc),r3
+=== 0xffffa465 : 3 pc-pool refs ===
+  0x0000ebd0  mov.l @(0xec64,pc),r6
+  0x0000ecf6  mov.l @(0xedb0,pc),r3
+  0x0000edd0  mov.l @(0xee54,pc),r2
+=== 0xffffa4a2 : 2 pc-pool refs ===
+  0x0000ee0e  mov.l @(0xee5c,pc),r3
+  0x0000ee36  mov.l @(0xee5c,pc),r3
+=== 0xffffa4a3 : 2 pc-pool refs ===
+  0x0000edee  mov.l @(0xee58,pc),r1
+  0x0000ee38  mov.l @(0xee58,pc),r2
+=== 0xffffa4a8 : 4 pc-pool refs ===
+  0x0000ee7a  mov.l @(0xef60,pc),r3
+  0x0000ef90  mov.l @(0xefe0,pc),r13
+  0x0000f052  mov.l @(0xf0d0,pc),r1
+  0x0000f094  mov.l @(0xf0d0,pc),r2
+=== 0xffffa67c : 2 pc-pool refs ===
+  0x00012a66  mov.l @(0x12b48,pc),r9
+  0x00012e7c  mov.l @(0x12ec8,pc),r3
+=== 0xffffa680 : 2 pc-pool refs ===
+  0x00012a68  mov.l @(0x12b4c,pc),r11
+  0x00012e8a  mov.l @(0x12ecc,pc),r1
+=== 0xffffa684 : 2 pc-pool refs ===
+  0x000128ac  mov.l @(0x12924,pc),r4
+  0x000128e0  mov.l @(0x12924,pc),r1
+=== 0xffffa686 : 2 pc-pool refs ===
+  0x00012b88  mov.l @(0x12c7c,pc),r3
+  0x00012c28  mov.l @(0x12c7c,pc),r4
+=== 0xffffa687 : 2 pc-pool refs ===
+  0x00012b16  mov.l @(0x12b7c,pc),r3
+  0x00012d22  mov.l @(0x12dd4,pc),r4
+=== 0xffffa689 : 2 pc-pool refs ===
+  0x000128d4  mov.l @(0x12930,pc),r4
+  0x00012a82  mov.l @(0x12b54,pc),r1
+=== 0xffffa68a : 2 pc-pool refs ===
+  0x000128f0  mov.l @(0x12934,pc),r3
+  0x00012948  mov.l @(0x12a2c,pc),r7
+=== 0xffffa68c : 2 pc-pool refs ===
+  0x00012890  mov.l @(0x12910,pc),r0
+  0x00012944  mov.l @(0x12a28,pc),r6
+=== 0xffffa69c : 2 pc-pool refs ===
+  0x000129f8  mov.l @(0x12a48,pc),r5
+  0x00012a76  mov.l @(0x12b50,pc),r2
+=== 0xffffa69f : 3 pc-pool refs ===
+  0x00012894  mov.l @(0x12914,pc),r3
+  0x0001296e  mov.l @(0x12a30,pc),r2
+  0x000129b6  mov.l @(0x12a30,pc),r3
+=== 0xffffa6a0 : 3 pc-pool refs ===
+  0x0001289a  mov.l @(0x12918,pc),r2
+  0x00012982  mov.l @(0x12a34,pc),r3
+  0x000129b8  mov.l @(0x12a34,pc),r2
+=== 0xffffa6a1 : 2 pc-pool refs ===
+  0x00012abe  mov.l @(0x12b64,pc),r3
+  0x00012c00  mov.l @(0x12ca8,pc),r3
+=== 0xffffa6a2 : 2 pc-pool refs ===
+  0x00012ad0  mov.l @(0x12b68,pc),r3
+  0x00012c04  mov.l @(0x12cac,pc),r1
+=== 0xffffa6a7 : 3 pc-pool refs ===
+  0x000128a0  mov.l @(0x1291c,pc),r3
+  0x00012df4  mov.l @(0x12ea8,pc),r1
+  0x00012e56  mov.l @(0x12ea8,pc),r3
+=== 0xffffa6a8 : 3 pc-pool refs ===
+  0x000128a4  mov.l @(0x12920,pc),r2
+  0x00012e12  mov.l @(0x12eb0,pc),r3
+  0x00012e58  mov.l @(0x12eb0,pc),r2

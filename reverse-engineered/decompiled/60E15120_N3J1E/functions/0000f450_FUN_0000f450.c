@@ -17,7 +17,7 @@ void FUN_0000f450(void)
     iVar5 = 0;
     (&DAT_ffffa4c0)[iVar3 * 0x58] = (char)iVar3;
     (&DAT_ffffa4bc)[iVar3 * 0x16] = (&DAT_0004e2c0)[iVar3];
-    puVar2 = &DAT_0004e2c8 + iVar3 * 3;
+    puVar2 = &tbl_injector_channel_select_0004e2c8 + iVar3 * 3;
     puVar4 = &DAT_ffffa4c4 + iVar3 * 0x58;
     do {
       iVar5 = iVar5 + 1;

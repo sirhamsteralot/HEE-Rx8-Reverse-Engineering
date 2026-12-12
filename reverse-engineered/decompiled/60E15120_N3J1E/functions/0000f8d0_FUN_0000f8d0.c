@@ -16,7 +16,7 @@ void FUN_0000f8d0(void)
   }
   DAT_ffffa564 = 0;
   DAT_ffffa568 = 0;
-  DAT_ffffa56c = 0;
+  fuel_cut_applied_flag_ffffa56c = 0;
   return;
 }
 

@@ -36,7 +36,7 @@ void fueling_slow_task(void)
   FUN_0001eae0();
   FUN_0001eba6();
   FUN_0001ecee();
-  FUN_000188a4();
+  decel_cut_request_a_calc();
   fuel_cut_rpm_condition();
   rev_limit_conditionals();
   ref_setSR(uVar1);

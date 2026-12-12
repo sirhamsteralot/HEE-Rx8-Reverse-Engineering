@@ -16,7 +16,7 @@ void fueling_main_task(void)
   FUN_000303f2();
   cranking_pulse_adder();
   candidate_cranking_pulse_product();
-  FUN_0000eefa();
+  rev_limit_state_update();
   FUN_00034364();
   plate_range_high_fault();
   FUN_000341be();

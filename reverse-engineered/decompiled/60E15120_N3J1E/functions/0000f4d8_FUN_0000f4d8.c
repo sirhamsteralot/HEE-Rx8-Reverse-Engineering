@@ -1,6 +1,10 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * injection_event_scheduler [high]: 718 B. At 0xf658 calls 0xff04 and caches a430 into 0xffffa56e; on change calls 0xfb8c (0xf670) to rebuild per-event cut state; per-event cut byte at 0xffffa4b4 + i*0x58 + 1 = (u16[PTR_DAT_0004e27c + 2*event[0xc]] & a56e) != 0 (0xf6b8 region); pulse computation/scheduling (fn-ptr table PTR_FUN_0004e2a8) runs only when the cut byte == 0. Called every phase from 0x20df0 (pool 0x21008).
+ * RAM 0xffffa56e fuel_cut_bitmask_mirror (uint16): Cached copy of a430 written at 0xf658 in 0xf4d8; change triggers the 0xfb8c cut-state rebuild.
+ */
 /* ROM address: 0x0000f4d8; body bytes: 718; decompiled */
 
-uint FUN_0000f4d8(byte param_1)
+uint injection_event_scheduler(byte param_1)
 
 {
   short sVar2;
@@ -30,7 +34,7 @@ uint FUN_0000f4d8(byte param_1)
   if (DAT_ffffa571 == '\x01') {
     DAT_ffffa571 = '\0';
     DAT_ffffa56d = 0;
-    DAT_ffffa56e = 0;
+    fuel_cut_bitmask_mirror_ffffa56e = 0;
     DAT_ffffa564 = 0;
     DAT_ffffa568 = 0;
     for (pcVar6 = pcVar10; pcVar5 = pcVar10, pcVar6 < &DAT_ffffa564; pcVar6 = pcVar6 + 0x58) {
@@ -96,11 +100,11 @@ uint FUN_0000f4d8(byte param_1)
     FUN_0000fa4e(iVar12,(int)(char)(&DAT_0004e29c)[bVar4]);
     DAT_ffffa56d = bVar4;
   }
-  uVar1 = FUN_0000ff04();
+  uVar1 = fuel_cut_bitmask_get();
   uVar8 = uVar1;
-  if ((uVar1 & 0xffff) != (uint)DAT_ffffa56e) {
-    uVar8 = FUN_0000fb8c(iVar12,uVar1);
-    DAT_ffffa56e = (ushort)uVar1;
+  if ((uVar1 & 0xffff) != (uint)fuel_cut_bitmask_mirror_ffffa56e) {
+    uVar8 = injection_event_cut_update(iVar12,uVar1);
+    fuel_cut_bitmask_mirror_ffffa56e = (ushort)uVar1;
   }
   do {
     if ((char *)0xffffa563 < pcVar10) {
@@ -114,8 +118,8 @@ uint FUN_0000f4d8(byte param_1)
       pcVar10[2] = '\0';
       pcVar10[7] = '\0';
       *pcVar10 = (&DAT_0004e29c)[DAT_ffffa56d];
-      pcVar10[1] = (*(ushort *)((int)&PTR_DAT_0004e27c + (uint)(byte)pcVar10[0xc] * 2) &
-                   DAT_ffffa56e) != 0;
+      pcVar10[1] = (*(ushort *)((int)&tbl_injector_channel_bitmask_0004e27c + (uint)(byte)pcVar10[0xc] * 2) &
+                   fuel_cut_bitmask_mirror_ffffa56e) != 0;
       pcVar10[3] = '\0';
     }
     iVar11 = (int)*pcVar10;

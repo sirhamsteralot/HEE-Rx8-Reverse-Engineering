@@ -16,7 +16,7 @@ void fueling_condition_flags_task(void)
   FUN_0001f6ae();
   FUN_0001fd48();
   blend_weight_update();
-  FUN_0000e560();
+  rev_limit_base_calc();
   FUN_0003133c();
   calculate_air_charge();
   ref_calculateSecondaryAirPumpEnirchment();

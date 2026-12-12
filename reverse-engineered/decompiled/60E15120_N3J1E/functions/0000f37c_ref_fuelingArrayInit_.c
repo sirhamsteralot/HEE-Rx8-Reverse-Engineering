@@ -15,7 +15,7 @@ void ref_fuelingArrayInit_(void)
   
   iVar2 = 0;
   DAT_ffffa56d = 0;
-  DAT_ffffa56e = 0;
+  fuel_cut_bitmask_mirror_ffffa56e = 0;
   DAT_ffffa571 = 1;
   do {
     iVar5 = iVar2 * 0x58;
@@ -30,7 +30,7 @@ void ref_fuelingArrayInit_(void)
     (&DAT_ffffa4bb)[iVar5] = 0;
     (&DAT_ffffa4bc)[iVar2 * 0x16] = (&DAT_0004e2c0)[iVar2];
     (&DAT_ffffa4c0)[iVar5] = (char)iVar2;
-    puVar3 = &DAT_0004e2c8 + iVar2 * 3;
+    puVar3 = &tbl_injector_channel_select_0004e2c8 + iVar2 * 3;
     iVar5 = 0;
     do {
       uVar1 = *puVar3;
@@ -50,7 +50,7 @@ void ref_fuelingArrayInit_(void)
   ref_setAllInjectorto0_();
   DAT_ffffa564 = 0;
   DAT_ffffa568 = 0;
-  DAT_ffffa56c = 0;
+  fuel_cut_applied_flag_ffffa56c = 0;
   return;
 }
 
