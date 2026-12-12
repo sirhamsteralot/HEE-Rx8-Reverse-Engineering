@@ -1,0 +1,39 @@
+{
+  "rom": "60E15120_N3J1E",
+  "rom_sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
+  "rawbin_reverify": {
+    "log": "rawbin_reverify_log.txt",
+    "generator": "utilities/scripts/rx8-pcm-pipeline/verify_limiter_chain.py",
+    "checks": 72,
+    "passed": 72
+  },
+  "static_tests": {
+    "file": "tests/test_limiter.py",
+    "passed": 13,
+    "total": 13,
+    "covers": [
+      "ROM SHA-256 + size",
+      "pool words of 0x20df0 (0x20ffc=0xedc4 etc.), 0xe2d4 (0xe3ee-0xe43e), 0xedc4 (0xee50-0xee60), 0xe910, 0xeefa, 0x12938, 0xff04/0x10000, 0x84c2 thunk body",
+      "table 0x4e27c cells and 0x4e2c8 select bytes",
+      "float/word constants 0x6c736-0x6c750, 0x72308/0x72310/0x72314, 0xfa90",
+      "callgraph edges (0x20df0->0xedc4 via pool, 0x20e40->0xeefa, 0x142a4->0x12938/0x12dec/0x12e60, 0x1447a->0x128ac/0x129c0, e2d4 callers)",
+      "limiter_labels.json <-> accepted TSV coverage",
+      "export integration (function_index names, symbols.tsv RAM aliases)"
+    ]
+  },
+  "dynamic_tests": {
+    "file": "tests/test_limiter_dynamic.py",
+    "passed": 5,
+    "total": 5,
+    "covers": [
+      "0xe2d4 bit polarity + c1d0==0 immo term (dyn_e2d4.txt)",
+      "0xff04 returns 0xffffa430",
+      "0xedc4 arbitration: a464 -> both flags/a430=3; a465 rising edge param 6/0 -> a430=1/2; held -> cleared (dyn_limiter.txt)",
+      "0xeefa rpm hysteresis a4ab/a4ac at 6000/9500/5000 rpm"
+    ]
+  },
+  "cross_rom": {
+    "file": "cross_rom_and_docs.md",
+    "result": "8/10 stock ROMs share the reference limiter body (relocated); 60E32000 pair has a different body; bitmask builder and 0xff04 consumer shared corpus-wide"
+  }
+}

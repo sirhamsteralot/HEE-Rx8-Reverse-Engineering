@@ -2256,23 +2256,23 @@
    "alias": null
   },
   "0x68fe0": {
-   "name": "Limiter Warm-Up Coolant Margin A (candidate)",
+   "name": "Rev Limit Cold Margin A (Coolant x Gear)",
    "category": "Limiters",
-   "note": "3D 16x6 u8, x coolant -40..110 C @0x6c5c4, y 1-6 @0x6c604, data 0x6c61c; coolant-margin table of the limiter decision 0xe910 (with 0x68ffc); the y axis meaning and the split between the two tables are not established.",
-   "desc": "Purpose not fully verified (candidate label).",
+   "note": "3D 16x6 u8 x10 rpm, x coolant -40..110 C @0x6c5c4, y gear 1-6 @0x6c604 (decoded from current_gear_byte 0xffffa461), data 0x6c61c; subtracted from the rev limit in rev_limit_fuel_cut_decision 0xe910 into 0xffffa484 (up to 300 rpm cold in gears 1-4, else 50). The split between this table and 0x68ffc is not established (identical cells in the reference ROM).",
+   "desc": "RPM subtracted from the rev limit when the engine is cold, by coolant temperature and gear (variant A).",
    "evidence": "",
-   "source": "docs/investigations/60E15120_N3J1E/reviews/limiter/README.md",
-   "confidence": "candidate",
+   "source": "docs/subsystem-logic/limiter_report.md §2.2/§2.9; docs/investigations/60E15120_N3J1E/reviews/limiter/tables_limiter.md",
+   "confidence": "high",
    "alias": null
   },
   "0x68ffc": {
-   "name": "Limiter Warm-Up Coolant Margin B (candidate)",
+   "name": "Rev Limit Cold Margin B (Coolant x Gear)",
    "category": "Limiters",
-   "note": "3D 16x6 u8, x coolant @0x6c67c, y 1-6 @0x6c6bc, data 0x6c6d4; second coolant-margin table of 0xe910.",
-   "desc": "Purpose not fully verified (candidate label).",
+   "note": "3D 16x6 u8 x10 rpm, x coolant @0x6c67c, y gear @0x6c6bc, data 0x6c6d4; second margin table of 0xe910 into 0xffffa488. Split vs 0x68fe0 not established.",
+   "desc": "RPM subtracted from the rev limit when the engine is cold, by coolant temperature and gear (variant B).",
    "evidence": "",
-   "source": "docs/investigations/60E15120_N3J1E/reviews/limiter/README.md",
-   "confidence": "candidate",
+   "source": "docs/subsystem-logic/limiter_report.md §2.2/§2.9; docs/investigations/60E15120_N3J1E/reviews/limiter/tables_limiter.md",
+   "confidence": "high",
    "alias": null
   },
   "0x6bbe0": {
@@ -2458,8 +2458,8 @@
  },
  "counts": {
   "total": 245,
-  "high": 184,
-  "candidate": 61,
+  "high": 186,
+  "candidate": 59,
   "categorized": 245
  },
  "scalar_entries": {

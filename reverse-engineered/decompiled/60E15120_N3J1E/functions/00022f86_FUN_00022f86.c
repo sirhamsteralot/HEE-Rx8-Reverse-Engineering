@@ -9,8 +9,8 @@ void dbw_control_batch(void)
   undefined4 uVar1;
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  FUN_00033040();
-  FUN_00033138();
+  limp_home_monitor();
+  limp_demand_cap_calc();
   FUN_000475f8();
   FUN_00047610();
   FUN_00047704();

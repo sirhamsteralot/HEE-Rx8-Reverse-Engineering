@@ -385,6 +385,18 @@
       "rom_refs": 110,
       "rom_claims": 0
     },
+    "subsystem-logic/limiter_report.md": {
+      "map_rows": 76,
+      "fn_checked": 30,
+      "ram_checked": 34,
+      "data_rows": 12,
+      "io_rows": 0,
+      "grouped_rows": 10,
+      "unnamed_rows": 2,
+      "declared_unbacked": 0,
+      "rom_refs": 85,
+      "rom_claims": 0
+    },
     "subsystem-logic/misfire_detection_report.md": {
       "map_rows": 125,
       "fn_checked": 54,

@@ -54,3 +54,6 @@ DAT_00003d48	tbl_os_class_bit_00003d48	source_review_os_scheduling	Bytes 01 02 0
 0006a150	tbl_dsc_mode_c_max_throttle_plate_opening_allowed	source_review_throttle_dbw	RX8Defs 'DSC Mode C - Max Throttle Plate Opening Allowed'; 2D lookup in 0x218c4 -> b2bc -> clamp in 0x233ec.
 0006a164	tbl_trans_requested_torque_to_throttle_plate_position	source_review_throttle_dbw	RX8Defs 'Trans Requested Torque To Throttle Plate Position'; 3D lookup in 0x218c4/0x21a80 -> b2e4/b2b8/b2c4.
 0006a180	tbl_throttle_position_to_torque	source_review_throttle_dbw	RX8Defs 'Throttle Position To Torque'; 3D lookups in 0x21a80/0x21ae8/0x21970 -> b2c0/b2e8/b2c8.
+PTR_DAT_0004e27c	tbl_injector_channel_bitmask_0004e27c	source_review_limiter	16 u16 cells 0x0001,0x0002,...,0x8000 + 0x0000 terminator at ROM 0x4e27c-0x4e29c (verified); per-channel cut bitmask (1<<ch), indexed by channel/stage; refs 0xf6b8/0xf990/0xfbc8/0xf994 in 0xf4d8/0xf960.
+DAT_0004e2c8	tbl_injector_channel_select_0004e2c8	source_review_limiter	3 channel-id bytes per phase (stride 3*param): ch0 = 00 01 02, ch1 = 03 04 05, ... (ROM 0x4e2c8.., verified); passed to 0x8b4c via thunk 0x84c2; refs 0xf3d0/0xf466/0xf9a8.
+DAT_0004e2ce	tbl_injector_channel_enable_0004e2ce	source_review_limiter	Matching per-entry enable bytes (byte == 1 -> program the pulse for that channel); refs 0xf3d0/0xf466/0xf9b6-0xf9c2.

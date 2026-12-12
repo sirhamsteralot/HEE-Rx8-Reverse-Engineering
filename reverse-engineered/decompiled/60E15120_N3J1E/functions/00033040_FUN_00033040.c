@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * limp_home_monitor [high]: Limp latch c030: threshold c02c = 500.0 default or tbl 0x793e0/0x793e4/0x793e8 selected by mode 0xffffbff3 in {1,5,6} and 0xffffbfe4; c042 = (bfa0 >= c02c); latch cleared when c042==0 || b53a==1 || (c030==1 && a9b4 < c028); reads throttle_demand_limiter c028 at 0x330e4. Runs in dbw_control_batch 0x22f86.
+ */
 /* ROM address: 0x00033040; body bytes: 198; decompiled */
 
-char FUN_00033040(void)
+char limp_home_monitor(void)
 
 {
   char cVar1;
@@ -38,7 +41,7 @@ LAB_000330a0:
     DAT_ffffc042 = '\x01';
   }
   if (((DAT_ffffc042 == '\0') || (cVar1 = '\x01', DAT_ffffb53a == '\x01')) ||
-     ((DAT_ffffc030 == '\x01' && (cVar1 = '\x01', accelerator_pedal_1_percent_ffffa9b4 < DAT_ffffc028)))) {
+     ((DAT_ffffc030 == '\x01' && (cVar1 = '\x01', accelerator_pedal_1_percent_ffffa9b4 < throttle_demand_limiter_ffffc028)))) {
     DAT_ffffc030 = '\0';
   }
   else {

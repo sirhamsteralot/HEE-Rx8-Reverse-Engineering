@@ -3,7 +3,7 @@
 void FUN_0000fa06(void)
 
 {
-  DAT_ffffa56c = 1;
+  fuel_cut_applied_flag_ffffa56c = 1;
   return;
 }
 

@@ -1,8 +1,11 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * fuel_cut_trim_countdown [medium]: Reads the diag cut flags b0cc (any of a444/a445) / b0cd (both) produced by 0x1de6c and runs the a688 countdown feeding the a698 trim-scale lookup of 0x12e60. Called from 0x142a4 at 0x14316 (pool 0x144e8).
+ */
 /* ROM address: 0x00012dec; body bytes: 116; decompiled_with_warnings */
 
 /* WARNING: Removing unreachable block (ram,0x00012e42) */
 
-undefined1 * FUN_00012dec(void)
+undefined1 * candidate_fuel_cut_trim_countdown(void)
 
 {
   undefined1 *puVar1;

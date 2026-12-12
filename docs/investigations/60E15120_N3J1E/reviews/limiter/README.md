@@ -1,6 +1,19 @@
 # Rev-limiter RE findings + behavior patcher
 
-RE pass for the limiter patcher spec. Topology (all verified against the ROM):
+The dedicated subsystem report is
+[`docs/subsystem-logic/limiter_report.md`](../../../../subsystem-logic/limiter_report.md);
+this folder holds the evidence. Contents: `rev_limit_request_side.md` +
+`disasm_rev_limit.txt` + `disasm_e910_decision.txt` + `tables_limiter.md` +
+`ram_map_request_side.md` (request/decision side), `consumers_limp.md` +
+`disasm_consumers.txt` + `refs_scan.txt` (fuel/spark consumers + limp cap),
+`cross_rom_and_docs.md` (corpus-wide block comparison + docs survey),
+`dyn_e2d4.txt` + `dyn_limiter.txt` (emulator runs), `rawbin_reverify_log.txt`
+(72 raw-ROM checks via `verify_limiter_chain.py`), `validation.json`,
+`REVIEW_NOTES.md`. Label record:
+[`data/labels/60E15120_N3J1E/limiter_labels.json`](../../../../../data/labels/60E15120_N3J1E/limiter_labels.json)
+(generator `utilities/scripts/rx8-pcm-pipeline/review_limiter_labels.py`).
+
+Legacy patcher-spec topology (all verified against the ROM):
 
 ```
 0xe910 limiter decision (limit = 0xffffa44c + 0xffffa448; coolant margins via 3D

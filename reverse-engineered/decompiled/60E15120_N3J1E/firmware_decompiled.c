@@ -12140,14 +12140,14 @@ void FUN_000083ca(uint param_1,int param_2,int param_3)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * jump_to_FUN_00008b4c [high]: 4-byte body: word 0xa343 = `bra 0x8b4c` + delay-slot word 0x0009 (ROM-verified at 0x000084c2). Direct tail-jump to `FUN_00008b4c` 0x00008b4c; callers in callgraph: 0x0000f960. Upstream name `thunk_FUN_00008b4c` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6).
+ * jump_to_injector_pulse_program [high]: 4-byte body: word 0xa343 = `bra 0x8b4c` + delay-slot word 0x0009 (ROM-verified at 0x000084c2). Direct tail-jump to `injector_pulse_program` 0x00008b4c; callers in callgraph: 0x0000f960. Upstream name `thunk_FUN_00008b4c` is Ghidra's mechanical thunk auto-name (single-jump function), not a semantic label and not an uncertainty marker - the target is proven from the bra displacement resp. the PC-relative literal pool, so renamed per the label ladder (rule 6).
  */
 /* ROM address: 0x000084c2; body bytes: 4; decompiled */
 
-void jump_to_FUN_00008b4c(void)
+void jump_to_injector_pulse_program(void)
 
 {
-  FUN_00008b4c();
+  injector_pulse_program();
   return;
 }
 
@@ -12509,9 +12509,12 @@ void injector_pulse_set_channel(uint param_1)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * injector_pulse_program [high]: 440 B. Per-channel ATU-II injector pulse scheduler (DCNT8A/TIER8/TSR8/DSTR, channel arrays 0xffffa010/a014/a018, latency 0xffffa094); reached via thunk 0x84c2 from 0xf960 (fuel_cut_channel_apply) and used across the fueling chain for pulse writes.
+ */
 /* ROM address: 0x00008b4c; body bytes: 440; decompiled */
 
-void FUN_00008b4c(uint param_1,int param_2)
+void injector_pulse_program(uint param_1,int param_2)
 
 {
   short sVar1;
@@ -18592,14 +18595,14 @@ int fuel_cut_bitmask_build(void)
 {
   int iVar1;
   
-  DAT_ffffa430 = 0;
+  fuel_cut_bank_bitmask_ffffa430 = 0;
   if ((((fuel_cut_flag_a_ffffa444 == '\x01') || (rev_limit_state_a_ffffa4a4 == '\x01')) || (fuel_cut_allowed_ffffa964 == '\x01')) ||
      ((((DAT_ffffc99c == '\x01' || (DAT_ffffcc71 == '\x01')) ||
        ((DAT_ffffbc86 == '\x01' || ((DAT_ffffcc72 == '\x01' || (DAT_ffffca45 == '\x01')))))) ||
       ((DAT_ffffcdbe == '\x01' ||
        ((((DAT_ffffcdbf == '\x01' || (DAT_ffffcdc0 == '\x01')) || (DAT_ffffcdc1 == '\x01')) ||
         (inferred_ram_c1d0_ffffc1d0_ffffc1d0 == '\0')))))))) {
-    DAT_ffffa430 = 1;
+    fuel_cut_bank_bitmask_ffffa430 = 1;
   }
   iVar1 = 1;
   if (((fuel_cut_flag_b_ffffa445 == '\x01') || (iVar1 = 1, rev_limit_state_b_ffffa4a5 == '\x01')) ||
@@ -18610,7 +18613,7 @@ int fuel_cut_bitmask_build(void)
         (iVar1 = 1, DAT_ffffcdbe == '\x01')) ||
        (((iVar1 = 1, DAT_ffffcdbf == '\x01' || (iVar1 = 1, DAT_ffffcdc0 == '\x01')) ||
         ((iVar1 = 1, DAT_ffffcdc1 == '\x01' || (iVar1 = (int)inferred_ram_c1d0_ffffc1d0_ffffc1d0, iVar1 == 0)))))))))) {
-    DAT_ffffa430 = DAT_ffffa430 | 2;
+    fuel_cut_bank_bitmask_ffffa430 = fuel_cut_bank_bitmask_ffffa430 | 2;
   }
   return iVar1;
 }
@@ -18716,7 +18719,7 @@ void FUN_0000e4f4(void)
     DAT_ffffa460 = rx8_lookup_2d_raw_u8(&tbl_table_2d_288_check_datatype_00068f5c);
   }
   else if (automatic_transmission_ffffb534 == '\x01') {
-    uVar2 = rx8_decode_u8_affine(0x3f800000,0,(int)DAT_ffffa461);
+    uVar2 = rx8_decode_u8_affine(0x3f800000,0,(int)current_gear_byte_ffffa461);
     DAT_ffffa460 = rx8_lookup_3d_raw_u8(engine_speed_rpm_ffffb548,uVar2,&tbl_table_3d_103_00068f94);
   }
   else {
@@ -18738,13 +18741,16 @@ void FUN_0000e4f4(void)
  * Descriptor 0x00068fa8: Off Throttle Fuel Cut - Fuel Resume - In Gear Threshold (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x00068fc4: Off Throttle Fuel Cut - Fuel Resume - NOTUSED (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * rev_limit_base_calc [high]: Sole writer of the limit cells 0xffffa448 = a458+a46c and 0xffffa44c = a454+a45c (0xe560 decompile). a468 = lookup_2d(decode_u16_affine(8.0,0,engine_running_timer 0xffffa424), tbl 0x68f48); a458 = a468 + modifiers (+5000 if 0xffffcca1, +10000 if dsc_mode_c 0xffffb2d0, +1500 if 0xffffa7b8); a46c = 2D tbl 0x68f80 (neutral) or 3D tbl 0x68fa8 (in gear, coolant 0xffffa98c x gear byte a461); a45c = 3D tbl 0x68fc4 clamped >= 200. Called from 0x211fe (fueling_condition_flags_task); the limit is consumed by 0xe910 as a44c+a448.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0000e560; body bytes: 672; decompiled */
 
-undefined2 * FUN_0000e560(void)
+undefined2 * rev_limit_base_calc(void)
 
 {
   char cVar1;
@@ -18774,13 +18780,13 @@ undefined2 * FUN_0000e560(void)
     DAT_ffffa48c = DAT_ffffa48c + -1;
   }
   if (automatic_transmission_ffffb534 == '\x01') {
-    DAT_ffffa461 = current_gear_ffffbc3d;
+    current_gear_byte_ffffa461 = current_gear_ffffbc3d;
   }
   else if (DAT_ffffbc41 == '\x01') {
-    DAT_ffffa461 = '\x01';
+    current_gear_byte_ffffa461 = '\x01';
   }
   else {
-    DAT_ffffa461 = '\x02';
+    current_gear_byte_ffffa461 = '\x02';
   }
   fVar6 = DAT_ffffb54c;
   snapshot_inferred_coolant_temperature_ffffa98c = inferred_coolant_temperature_ffffa98c;
@@ -18823,14 +18829,14 @@ undefined2 * FUN_0000e560(void)
     DAT_ffffa46c = (float)lookup_2d_descriptor_scaled(snapshot_inferred_coolant_temperature_ffffa98c,&tbl_off_throttle_fuel_cut_fuel_resume_in_neutral_threshold_00068f80);
   }
   else {
-    fVar6 = (float)rx8_decode_u8_affine(0x3f800000,0,(int)DAT_ffffa461);
+    fVar6 = (float)rx8_decode_u8_affine(0x3f800000,0,(int)current_gear_byte_ffffa461);
     DAT_ffffa46c = (float)lookup_3d_descriptor_scaled(snapshot_inferred_coolant_temperature_ffffa98c,fVar6,&tbl_off_throttle_fuel_cut_fuel_resume_in_gear_threshold_00068fa8);
   }
-  DAT_ffffa448 = DAT_ffffa458 + DAT_ffffa46c;
+  rev_limit_base_dynamic_ffffa448 = DAT_ffffa458 + DAT_ffffa46c;
   if (cranking_active_ffffaa62_ffffaa62 == '\0') {
     DAT_ffffa454 = 300.0;
   }
-  else if (snapshot_inferred_predicted_engine_speed_ffffb55c < DAT_ffffa448) {
+  else if (snapshot_inferred_predicted_engine_speed_ffffb55c < rev_limit_base_dynamic_ffffa448) {
     DAT_ffffa454 = 500.0;
   }
   fVar9 = 0.0;
@@ -18843,13 +18849,13 @@ undefined2 * FUN_0000e560(void)
   }
   fVar6 = DAT_ffffa454 + fVar9;
   DAT_ffffa45c = fVar9;
-  if (((DAT_ffffa448 <= snapshot_inferred_predicted_engine_speed_ffffb55c) && (puVar4 = &DAT_0006c298, 0x5d < DAT_ffffa496)) &&
+  if (((rev_limit_base_dynamic_ffffa448 <= snapshot_inferred_predicted_engine_speed_ffffb55c) && (puVar4 = &DAT_0006c298, 0x5d < DAT_ffffa496)) &&
      (DAT_ffffb53a == '\0')) {
     fVar6 = rx8_min_float(fVar6,200.0);
     puVar4 = extraout_r0;
   }
-  DAT_ffffa44c = fVar6;
-  if (snapshot_inferred_predicted_engine_speed_ffffb55c < DAT_ffffa448) {
+  rev_limit_base_static_ffffa44c = fVar6;
+  if (snapshot_inferred_predicted_engine_speed_ffffb55c < rev_limit_base_dynamic_ffffa448) {
     DAT_ffffa496 = 0;
   }
   else {
@@ -18868,13 +18874,21 @@ undefined2 * FUN_0000e560(void)
  * Descriptor 0x00068fe0: Table 3D - 2 (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x00068ffc: Table 3D - 3 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * rev_limit_fuel_cut_decision [high]: 946 B. limit = 0xffffa44c + 0xffffa448 (pools 0xea26/0xea1e); coolant margins a484/a488 from 3D tbls 0x68fe0/0x68ffc (coolant 0xffffa98c x gear a461) subtracted; hysteresis flags a49a-a4a0; sole writer of the cut requests fuel_cut_request_b 0xffffa465 (pools 0xec66/0xedb2) and fuel_cut_request_a 0xffffa464 (pool 0xedae); a465 cleared when fuel_cut_allowed a964 || dsc_torque_limit_active b2cf || 0xffffcc71; counters a490-a498 saturate. Called from 0x2114a (<- dbw_task9_batch 0x1150e).
+ * RAM 0xffffa448 rev_limit_base_dynamic (float): Written only by rev_limit_base_calc 0xe560 (a458+a46c); read by 0xe910 (pool 0xea1e) as part of limit = a44c+a448.
+ * RAM 0xffffa44c rev_limit_base_static (float): Written only by 0xe560 (a454+a45c, a454 = 300.0 not cranking / 500.0 cranking, a45c = 3D tbl 0x68fc4 clamped >= 200); read by 0xe910 (pool 0xea26).
+ * RAM 0xffffa484 rev_limit_coolant_margin_a (float): 3D tbl 0x68fe0 (x coolant 0xffffa98c, y gear a461) loaded at 0xe9a4-0xe9c0; subtracted from the limit (warm-up derate, up to 300 rpm cold/low gear; data 0x6c61c).
+ * RAM 0xffffa488 rev_limit_coolant_margin_b (float): 3D tbl 0x68ffc (same axes); second margin subtracted from the limit (data 0x6c6d4; identical cells to 0x6c61c in this ROM).
+ * RAM 0xffffa461 current_gear_byte (uint8): Written by 0xe560: AT -> current_gear 0xffffbc3d, MT -> 1 (bc41 set) or 2; decodes the y axis (gear 1..6) of the 3D margin tables 0x68fe0/0x68ffc/0x68fa8.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x0000e910; body bytes: 946; decompiled */
 
-uint FUN_0000e910(void)
+uint rev_limit_fuel_cut_decision(void)
 
 {
   undefined4 snapshot_inferred_coolant_temperature_ffffa98c;
@@ -18897,7 +18911,7 @@ uint FUN_0000e910(void)
   snapshot_DAT_ffffb41c = DAT_ffffb41c;
   snapshot_cranking_active_ffffaa62_ffffaa62 = cranking_active_ffffaa62_ffffaa62;
   snapshot_inferred_coolant_temperature_ffffa98c = inferred_coolant_temperature_ffffa98c;
-  snapshot_DAT_ffffa448 = DAT_ffffa448;
+  snapshot_DAT_ffffa448 = rev_limit_base_dynamic_ffffa448;
   snapshot_inferred_predicted_engine_speed_ffffb55c = inferred_predicted_engine_speed_ffffb55c;
   snapshot_engine_speed_rpm_ffffb548 = engine_speed_rpm_ffffb548;
   DAT_ffffa470 = (float)lookup_2d_descriptor_scaled(inferred_predicted_engine_speed_ffffb55c,&tbl_table_2d_145_0006a4dc);
@@ -18905,10 +18919,10 @@ uint FUN_0000e910(void)
   DAT_ffffa478 = DAT_ffffa470 * DAT_ffffa474;
   DAT_ffffa47c = (float)lookup_2d_descriptor_scaled(snapshot_engine_speed_rpm_ffffb548,&tbl_table_2d_3_00068f34);
   fVar10 = DAT_ffffa47c + 0.015;
-  fVar11 = DAT_ffffa44c + snapshot_DAT_ffffa448;
-  uVar9 = rx8_decode_u8_affine(0x3f800000,0,(int)DAT_ffffa461);
-  DAT_ffffa484 = (float)lookup_3d_descriptor_scaled(snapshot_inferred_coolant_temperature_ffffa98c,uVar9,&tbl_table_3d_2_00068fe0);
-  DAT_ffffa488 = (float)lookup_3d_descriptor_scaled(snapshot_inferred_coolant_temperature_ffffa98c,uVar9,&tbl_table_3d_3_00068ffc);
+  fVar11 = rev_limit_base_static_ffffa44c + snapshot_DAT_ffffa448;
+  uVar9 = rx8_decode_u8_affine(0x3f800000,0,(int)current_gear_byte_ffffa461);
+  rev_limit_coolant_margin_a_ffffa484 = (float)lookup_3d_descriptor_scaled(snapshot_inferred_coolant_temperature_ffffa98c,uVar9,&tbl_table_3d_2_00068fe0);
+  rev_limit_coolant_margin_b_ffffa488 = (float)lookup_3d_descriptor_scaled(snapshot_inferred_coolant_temperature_ffffa98c,uVar9,&tbl_table_3d_3_00068ffc);
   if (DAT_ffffa47c <= snapshot_engine_load_ffffc0b4) {
     if (fVar10 <= snapshot_engine_load_ffffc0b4) {
       DAT_ffffa450 = '\0';
@@ -18933,16 +18947,16 @@ uint FUN_0000e910(void)
   else {
     DAT_ffffa49b = '\x01';
   }
-  if (snapshot_engine_speed_rpm_ffffb548 < fVar11 - DAT_ffffa484) {
-    if (snapshot_engine_speed_rpm_ffffb548 < snapshot_DAT_ffffa448 - DAT_ffffa484) {
+  if (snapshot_engine_speed_rpm_ffffb548 < fVar11 - rev_limit_coolant_margin_a_ffffa484) {
+    if (snapshot_engine_speed_rpm_ffffb548 < snapshot_DAT_ffffa448 - rev_limit_coolant_margin_a_ffffa484) {
       DAT_ffffa49c = '\0';
     }
   }
   else {
     DAT_ffffa49c = '\x01';
   }
-  if (snapshot_inferred_predicted_engine_speed_ffffb55c < fVar11 - DAT_ffffa488) {
-    if (snapshot_inferred_predicted_engine_speed_ffffb55c < snapshot_DAT_ffffa448 - DAT_ffffa488) {
+  if (snapshot_inferred_predicted_engine_speed_ffffb55c < fVar11 - rev_limit_coolant_margin_b_ffffa488) {
+    if (snapshot_inferred_predicted_engine_speed_ffffb55c < snapshot_DAT_ffffa448 - rev_limit_coolant_margin_b_ffffa488) {
       DAT_ffffa49d = '\0';
     }
   }
@@ -19163,53 +19177,58 @@ void rev_limit_conditionals(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * rev_limit_state_update [high]: Entry 0xeefa; the inherited ref_ label calculateRevLimiterFuelCut sits at 0xeefe (2nd prologue instruction) - both addresses tied. rpm hysteresis: a4ab = rpm >= 5500.0 (clear < 5300.0; floats ROM 0x6c744/0x6c748), a4ac = rpm >= 9000.0 (clear < 8800.0; ROM 0x6c74c/0x6c750); pools 0xef56/0xef58/0xef5a = b548/a4ab/a4ac. Writes rev_limit_state_a/b/c 0xffffa4a4/a4a5/a4a8 (pools 0xef44/0xef46/0xef62; a4a8 saturate+1, compare thresholds 275/450 at ROM 0x6c736/0x6c738) gated on a4a6/a4aa/b53a. Called from fueling_main_task 0x20e40 at 0x20e78 via pool 0x21020 = 0x0000eefa (ROM w32-verified).
+ * RAM 0xffffa4ab rpm_above_5500_flag (uint8): Pool 0xef58; set when rpm >= 5500.0 (float ROM 0x6c744), cleared below 5300.0 (0x6c748 = 200.0) - soft rev-limit hysteresis.
+ * RAM 0xffffa4ac rpm_above_9000_flag (uint8): Pool 0xef5a; set when rpm >= 9000.0 (float ROM 0x6c74c), cleared below 8800.0 (0x6c750 = 200.0) - hard rev-limit hysteresis.
+ */
 /* ROM address: 0x0000eefa; body bytes: 372; decompiled */
 
-undefined1 * FUN_0000eefa(void)
+undefined1 * rev_limit_state_update(void)
 
 {
   undefined1 *puVar1;
   
   if (engine_speed_rpm_ffffb548 < 5500.0) {
     if (engine_speed_rpm_ffffb548 < 5300.0) {
-      DAT_ffffa4ab = 0;
+      rpm_above_5500_flag_ffffa4ab = 0;
     }
   }
   else {
-    DAT_ffffa4ab = 1;
+    rpm_above_5500_flag_ffffa4ab = 1;
   }
   if (engine_speed_rpm_ffffb548 < 9000.0) {
     if (engine_speed_rpm_ffffb548 < 8800.0) {
-      DAT_ffffa4ac = 0;
+      rpm_above_9000_flag_ffffa4ac = 0;
     }
   }
   else {
-    DAT_ffffa4ac = 1;
+    rpm_above_9000_flag_ffffa4ac = 1;
   }
   if ((((coolant_below_18c_flag_ffffa4a6 == '\x01') || (rev_limit_countdown_active_ffffa4aa == 1)) &&
-      (puVar1 = (undefined1 *)((int)&vector_Poweron_Reset + 1), DAT_ffffa4ab == 0)) ||
-     (((coolant_below_18c_flag_ffffa4a6 == '\0' && (puVar1 = &rev_limit_countdown_active_ffffa4aa, rev_limit_countdown_active_ffffa4aa == 0)) && (DAT_ffffa4ac == 0))
+      (puVar1 = (undefined1 *)((int)&vector_Poweron_Reset + 1), rpm_above_5500_flag_ffffa4ab == 0)) ||
+     (((coolant_below_18c_flag_ffffa4a6 == '\0' && (puVar1 = &rev_limit_countdown_active_ffffa4aa, rev_limit_countdown_active_ffffa4aa == 0)) && (rpm_above_9000_flag_ffffa4ac == 0))
      )) {
     rev_limit_state_b_ffffa4a5 = 0;
     rev_limit_state_a_ffffa4a4 = 0;
     rev_limit_state_c_ffffa4a8 = 0;
   }
   else {
-    if ((((coolant_below_18c_flag_ffffa4a6 == '\x01') || (rev_limit_countdown_active_ffffa4aa == 1)) && (DAT_ffffa4ab == 1)) ||
-       (((coolant_below_18c_flag_ffffa4a6 == '\0' && (rev_limit_countdown_active_ffffa4aa == 0)) && (DAT_ffffa4ac == 1)))) {
+    if ((((coolant_below_18c_flag_ffffa4a6 == '\x01') || (rev_limit_countdown_active_ffffa4aa == 1)) && (rpm_above_5500_flag_ffffa4ab == 1)) ||
+       (((coolant_below_18c_flag_ffffa4a6 == '\0' && (rev_limit_countdown_active_ffffa4aa == 0)) && (rpm_above_9000_flag_ffffa4ac == 1)))) {
       rev_limit_state_a_ffffa4a4 = 1;
       rev_limit_state_c_ffffa4a8 = rx8_add_u16_saturate((int)rev_limit_state_c_ffffa4a8,1);
     }
     if (DAT_ffffb53a == '\0') {
-      if ((((coolant_below_18c_flag_ffffa4a6 == '\x01') && (DAT_ffffa4ab == 1)) &&
+      if ((((coolant_below_18c_flag_ffffa4a6 == '\x01') && (rpm_above_5500_flag_ffffa4ab == 1)) &&
           (puVar1 = (undefined1 *)(int)rev_limit_state_c_ffffa4a8, (undefined1 *)0x113 < puVar1)) ||
          (((puVar1 = (undefined1 *)(uint)rev_limit_countdown_active_ffffa4aa,
            puVar1 == (undefined1 *)((int)&vector_Poweron_Reset + 1) &&
-           (puVar1 = (undefined1 *)(uint)DAT_ffffa4ab,
+           (puVar1 = (undefined1 *)(uint)rpm_above_5500_flag_ffffa4ab,
            puVar1 == (undefined1 *)((int)&vector_Poweron_Reset + 1))) ||
           ((coolant_below_18c_flag_ffffa4a6 == '\0' &&
            (((rev_limit_countdown_active_ffffa4aa == 0 &&
-             (puVar1 = (undefined1 *)(uint)DAT_ffffa4ac,
+             (puVar1 = (undefined1 *)(uint)rpm_above_9000_flag_ffffa4ac,
              puVar1 == (undefined1 *)((int)&vector_Poweron_Reset + 1))) &&
             (puVar1 = (undefined1 *)(int)rev_limit_state_c_ffffa4a8, (undefined1 *)0x1c2 < puVar1)))))))) {
         rev_limit_state_b_ffffa4a5 = 1;
@@ -19432,7 +19451,7 @@ void ref_fuelingArrayInit_(void)
   
   iVar2 = 0;
   DAT_ffffa56d = 0;
-  DAT_ffffa56e = 0;
+  fuel_cut_bitmask_mirror_ffffa56e = 0;
   DAT_ffffa571 = 1;
   do {
     iVar5 = iVar2 * 0x58;
@@ -19447,7 +19466,7 @@ void ref_fuelingArrayInit_(void)
     (&DAT_ffffa4bb)[iVar5] = 0;
     (&DAT_ffffa4bc)[iVar2 * 0x16] = (&DAT_0004e2c0)[iVar2];
     (&DAT_ffffa4c0)[iVar5] = (char)iVar2;
-    puVar3 = &DAT_0004e2c8 + iVar2 * 3;
+    puVar3 = &tbl_injector_channel_select_0004e2c8 + iVar2 * 3;
     iVar5 = 0;
     do {
       uVar1 = *puVar3;
@@ -19467,7 +19486,7 @@ void ref_fuelingArrayInit_(void)
   ref_setAllInjectorto0_();
   DAT_ffffa564 = 0;
   DAT_ffffa568 = 0;
-  DAT_ffffa56c = 0;
+  fuel_cut_applied_flag_ffffa56c = 0;
   return;
 }
 
@@ -19491,7 +19510,7 @@ void FUN_0000f450(void)
     iVar5 = 0;
     (&DAT_ffffa4c0)[iVar3 * 0x58] = (char)iVar3;
     (&DAT_ffffa4bc)[iVar3 * 0x16] = (&DAT_0004e2c0)[iVar3];
-    puVar2 = &DAT_0004e2c8 + iVar3 * 3;
+    puVar2 = &tbl_injector_channel_select_0004e2c8 + iVar3 * 3;
     puVar4 = &DAT_ffffa4c4 + iVar3 * 0x58;
     do {
       iVar5 = iVar5 + 1;
@@ -19507,9 +19526,13 @@ void FUN_0000f450(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * injection_event_scheduler [high]: 718 B. At 0xf658 calls 0xff04 and caches a430 into 0xffffa56e; on change calls 0xfb8c (0xf670) to rebuild per-event cut state; per-event cut byte at 0xffffa4b4 + i*0x58 + 1 = (u16[PTR_DAT_0004e27c + 2*event[0xc]] & a56e) != 0 (0xf6b8 region); pulse computation/scheduling (fn-ptr table PTR_FUN_0004e2a8) runs only when the cut byte == 0. Called every phase from 0x20df0 (pool 0x21008).
+ * RAM 0xffffa56e fuel_cut_bitmask_mirror (uint16): Cached copy of a430 written at 0xf658 in 0xf4d8; change triggers the 0xfb8c cut-state rebuild.
+ */
 /* ROM address: 0x0000f4d8; body bytes: 718; decompiled */
 
-uint FUN_0000f4d8(byte param_1)
+uint injection_event_scheduler(byte param_1)
 
 {
   short sVar2;
@@ -19539,7 +19562,7 @@ uint FUN_0000f4d8(byte param_1)
   if (DAT_ffffa571 == '\x01') {
     DAT_ffffa571 = '\0';
     DAT_ffffa56d = 0;
-    DAT_ffffa56e = 0;
+    fuel_cut_bitmask_mirror_ffffa56e = 0;
     DAT_ffffa564 = 0;
     DAT_ffffa568 = 0;
     for (pcVar6 = pcVar10; pcVar5 = pcVar10, pcVar6 < &DAT_ffffa564; pcVar6 = pcVar6 + 0x58) {
@@ -19605,11 +19628,11 @@ uint FUN_0000f4d8(byte param_1)
     FUN_0000fa4e(iVar12,(int)(char)(&DAT_0004e29c)[bVar4]);
     DAT_ffffa56d = bVar4;
   }
-  uVar1 = FUN_0000ff04();
+  uVar1 = fuel_cut_bitmask_get();
   uVar8 = uVar1;
-  if ((uVar1 & 0xffff) != (uint)DAT_ffffa56e) {
-    uVar8 = FUN_0000fb8c(iVar12,uVar1);
-    DAT_ffffa56e = (ushort)uVar1;
+  if ((uVar1 & 0xffff) != (uint)fuel_cut_bitmask_mirror_ffffa56e) {
+    uVar8 = injection_event_cut_update(iVar12,uVar1);
+    fuel_cut_bitmask_mirror_ffffa56e = (ushort)uVar1;
   }
   do {
     if ((char *)0xffffa563 < pcVar10) {
@@ -19623,8 +19646,8 @@ uint FUN_0000f4d8(byte param_1)
       pcVar10[2] = '\0';
       pcVar10[7] = '\0';
       *pcVar10 = (&DAT_0004e29c)[DAT_ffffa56d];
-      pcVar10[1] = (*(ushort *)((int)&PTR_DAT_0004e27c + (uint)(byte)pcVar10[0xc] * 2) &
-                   DAT_ffffa56e) != 0;
+      pcVar10[1] = (*(ushort *)((int)&tbl_injector_channel_bitmask_0004e27c + (uint)(byte)pcVar10[0xc] * 2) &
+                   fuel_cut_bitmask_mirror_ffffa56e) != 0;
       pcVar10[3] = '\0';
     }
     iVar11 = (int)*pcVar10;
@@ -19737,7 +19760,7 @@ void FUN_0000f8d0(void)
   }
   DAT_ffffa564 = 0;
   DAT_ffffa568 = 0;
-  DAT_ffffa56c = 0;
+  fuel_cut_applied_flag_ffffa56c = 0;
   return;
 }
 
@@ -19755,19 +19778,23 @@ undefined4 FUN_0000f91e(undefined4 param_1)
   
   iVar2 = 0;
   do {
-    uVar1 = ref_somethingFuelCutRelated(param_1,iVar2);
+    uVar1 = fuel_cut_channel_apply(param_1,iVar2);
     iVar2 = iVar2 + 1;
   } while (iVar2 < 2);
   return uVar1;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * fuel_cut_channel_apply [high]: 146 B; replaces the inherited ref_ hypothesis ref_somethingFuelCutRelated (body now fully traced). mask = fuel_cut_bitmask_get() at 0xf976; if (mask & u16[PTR_DAT_0004e27c + 2*param]) != 0 the injector pulse writes are skipped (early return); else for i in 0..2 with DAT_0004e2ce[3*param+i]==1 calls thunk 0x84c2 (4-byte body a343 0009 = bra 0x8b4c, ROM-verified) -> 0x8b4c injector_pulse_program with channel id DAT_0004e2c8[3*param+i] and r5 = int(fr4/0.25) (float ROM 0xfa90 = 0.25); then sets 0xffffa56c = 1 via tail 0xfa06. Callers 0xf91e (<- 0x21106 <- 0x11c78) and 0x21124 (<- 0x11c84).
+ * RAM 0xffffa56c fuel_cut_applied_flag (uint8): Set to 1 via the 0xfa06 tail at the end of 0xf960 after the per-channel cut/pulse apply.
+ */
 /* ROM address: 0x0000f960; body bytes: 146; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0000f964 (146 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void ref_somethingFuelCutRelated(float param_1,byte param_2)
+void fuel_cut_channel_apply(float param_1,byte param_2)
 
 {
   ushort uVar1;
@@ -19775,14 +19802,14 @@ void ref_somethingFuelCutRelated(float param_1,byte param_2)
   char *pcVar3;
   char *pcVar4;
   
-  uVar1 = FUN_0000ff04();
-  if ((uVar1 & *(ushort *)((int)&PTR_DAT_0004e27c + (uint)param_2 * 2)) == 0) {
+  uVar1 = fuel_cut_bitmask_get();
+  if ((uVar1 & *(ushort *)((int)&tbl_injector_channel_bitmask_0004e27c + (uint)param_2 * 2)) == 0) {
     iVar2 = 0;
-    pcVar4 = &DAT_0004e2c8 + (uint)param_2 * 3;
-    pcVar3 = &DAT_0004e2ce + (uint)param_2 * 3;
+    pcVar4 = &tbl_injector_channel_select_0004e2c8 + (uint)param_2 * 3;
+    pcVar3 = &tbl_injector_channel_enable_0004e2ce + (uint)param_2 * 3;
     do {
       if (*pcVar3 == '\x01') {
-        jump_to_FUN_00008b4c((int)*pcVar4,(int)(param_1 / 0.25));
+        jump_to_injector_pulse_program((int)*pcVar4,(int)(param_1 / 0.25));
       }
       iVar2 = iVar2 + 1;
       pcVar4 = pcVar4 + 1;
@@ -19813,7 +19840,7 @@ void FUN_0000f9f2(void)
 void FUN_0000fa06(void)
 
 {
-  DAT_ffffa56c = 1;
+  fuel_cut_applied_flag_ffffa56c = 1;
   return;
 }
 
@@ -19907,9 +19934,12 @@ LAB_0000fb32:
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * injection_event_cut_update [high]: 324 B. Walks the injection event structs at 0xffffa4b4 (stride 0x58); when the per-event cut byte disagrees with a430 & PTR_DAT_0004e27c[event[0xc]] and the event angle is already past, calls injector_channel_disable 0x85e4 (clears the per-injector enable at 0xffffa017 and the channel TIER bit) or releases the event. Called from 0xf4d8 at 0xf670.
+ */
 /* ROM address: 0x0000fb8c; body bytes: 324; decompiled */
 
-void FUN_0000fb8c(undefined4 param_1,ushort param_2)
+void injection_event_cut_update(undefined4 param_1,ushort param_2)
 
 {
   bool bVar1;
@@ -19925,7 +19955,7 @@ void FUN_0000fb8c(undefined4 param_1,ushort param_2)
     if ((char *)0xffffa563 < pcVar4) {
       return;
     }
-    uVar7 = param_2 & *(ushort *)((int)&PTR_DAT_0004e27c + (uint)(byte)pcVar4[0xc] * 2);
+    uVar7 = param_2 & *(ushort *)((int)&tbl_injector_channel_bitmask_0004e27c + (uint)(byte)pcVar4[0xc] * 2);
     if ((((pcVar4[1] == '\x01') && (uVar7 == 0)) || ((pcVar4[1] == '\0' && (uVar7 != 0)))) &&
        (iVar2 = FUN_0000fa3a(param_1,*(undefined4 *)(pcVar4 + 8)), 0x167ffff < iVar2)) {
       if (uVar7 == 0) {
@@ -20167,12 +20197,16 @@ int FUN_0000feb4(char *param_1)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * fuel_cut_bitmask_get [high]: 6-byte accessor: mov.w @(0x10000,pc),r3 (pool 0x10000 = 0xa430, ROM-verified); rts; mov.w @r3,r0 (delay slot) - returns 0xffffa430. Sole reader of the bitmask besides the store in 0xe2d4; callers 0xf658 (0xf4d8) and 0xf976 (0xf960).
+ * RAM 0xffffa430 fuel_cut_bank_bitmask (uint16): Stored by mov.w at 0xe438 (pool 0xe43e = 0xa430, ROM-verified). bit0 = bank-A cut, bit1 = bank-B cut. Bank A = OR(a444, a4a4, a964, c99c, cc71, bc86, cc72, ca45, cdbe, cdbf, cdc0, cdc1) OR c1d0==0 (immo unauthorized); bank B = same with a445/a4a5/bc87/cc73 (pools 0xe3ee-0xe43c, ROM-verified). Polarity emulator-verified: bit set = cut (reviews/limiter/dyn_e2d4.txt).
+ */
 /* ROM address: 0x0000ff04; body bytes: 6; decompiled */
 
-int FUN_0000ff04(void)
+int fuel_cut_bitmask_get(void)
 
 {
-  return (int)DAT_ffffa430;
+  return (int)fuel_cut_bank_bitmask_ffffa430;
 }
 
 
@@ -21754,7 +21788,7 @@ void FUN_00011b7e(undefined4 param_1)
 {
   FUN_00019794();
   FUN_00038d3c(param_1);
-  FUN_00020df0(param_1);
+  fuel_cut_phase_dispatch(param_1);
   FUN_000141e2(param_1);
   fuel_pump_grace_eval_locked(param_1);
   return;
@@ -22501,9 +22535,13 @@ void FUN_000128a0(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * spark_cut_enable_calc [high]: Computes spark_cut_active a689 = (0xffffad18 != 0 && a684 != 0 && a68a == 1); a684 is a countdown set to 0xfa (ROM word 0x72308) while vehicle speed 0xffffbbb4 > 0. Called from 0x1447a at 0x14484 (pool 0x145b8 region).
+ * RAM 0xffffa68a spark_cut_latch (uint8): Computed by 0x12938 from the a444/a445 release edge at rpm >= 2000 with rpm drop <= 40 (consts ROM 0x72310/0x72314).
+ */
 /* ROM address: 0x000128ac; body bytes: 88; decompiled */
 
-void FUN_000128ac(void)
+void spark_cut_enable_calc(void)
 
 {
   if (vehicle_speed_ffffbbb4 <= 0.0) {
@@ -22515,18 +22553,21 @@ void FUN_000128ac(void)
     DAT_ffffa684 = 0xfa;
   }
   if ((inferred_ram_ad18_ffffad18_ffffad18 == '\0') || (DAT_ffffa684 == 0)) {
-    DAT_ffffa689 = 0;
+    spark_cut_active_ffffa689 = 0;
   }
-  else if (DAT_ffffa68a == '\x01') {
-    DAT_ffffa689 = 1;
+  else if (spark_cut_latch_ffffa68a == '\x01') {
+    spark_cut_active_ffffa689 = 1;
   }
   return;
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * spark_cut_latch_update [high]: Reads fuel_cut_flag_a/b a444/a445 (pools 0x12a16/0x12a18, ROM-verified) and rpm b548 (pool 0x12a1a); computes spark_cut_latch a68a = 1 iff (b534==1 || ca4c==1) && aa62==1 && a fuel-cut flag released on this call (prev mirrors a69f/a6a0 stored at 0x129b6-0x129be) && rpm >= 2000.0 (ROM 0x72314) && rpm drop since last call <= 40.0 (ROM 0x72310). Called from ignition_timing_main_task 0x142a4 at 0x1430e (pool 0x144e4).
+ */
 /* ROM address: 0x00012938; body bytes: 136; decompiled */
 
-char FUN_00012938(void)
+char spark_cut_latch_update(void)
 
 {
   char cVar1;
@@ -22536,10 +22577,10 @@ char FUN_00012938(void)
       (((DAT_ffffa69f != '\x01' || (cVar1 = '\0', fuel_cut_flag_a_ffffa444 != '\0')) &&
        ((cVar1 = DAT_ffffa6a0, DAT_ffffa6a0 != '\x01' || (fuel_cut_flag_b_ffffa445 != '\0')))))) ||
      ((DAT_ffffa68c - engine_speed_rpm_ffffb548 < 40.0 || (2000.0 < engine_speed_rpm_ffffb548)))) {
-    DAT_ffffa68a = 0;
+    spark_cut_latch_ffffa68a = 0;
   }
   else {
-    DAT_ffffa68a = 1;
+    spark_cut_latch_ffffa68a = 1;
   }
   DAT_ffffa68c = engine_speed_rpm_ffffb548;
   DAT_ffffa69f = fuel_cut_flag_a_ffffa444;
@@ -22551,9 +22592,15 @@ char FUN_00012938(void)
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x0006a038: Table 2D - 105 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * per_rotor_timing_cut [high]: 472 B. Forces the per-rotor timing terms 0xffffa67c/a680 to 0 when b53a==1 || a69c!=0 || a689==1 || rpm <= a7ac+10, and directly when a444==1 && a445==1; tail clamps max(x,0) via 0x23e4 (0x12be8-0x12bfa). Called from 0x1447a at 0x14496; a67c/a680 are scaled into a66c/a670 by timing_trim_scale_calc 0x12e60 and subtracted at 0x125bc/0x125f6.
+ * RAM 0xffffa67c rotor_a_timing_term (float): Per-rotor timing accumulator forced to 0 by 0x129c0 on spark cut (a689==1 or a444&&a445); scaled into a66c by timing_trim_scale_calc 0x12e60, subtracted at 0x125bc.
+ * RAM 0xffffa680 rotor_b_timing_term (float): Second per-rotor timing accumulator, same handling as a67c; scaled into a670, subtracted at 0x125f6.
+ * RAM 0xffffa689 spark_cut_active (uint8): Computed by 0x128ac = (ad18 != 0 && a684 != 0 && a68a == 1); gates the a67c/a680 zeroing in 0x129c0.
+ */
 /* ROM address: 0x000129c0; body bytes: 472; decompiled */
 
-void FUN_000129c0(void)
+void per_rotor_timing_cut(void)
 
 {
   char cVar1;
@@ -22577,7 +22624,7 @@ void FUN_000129c0(void)
     DAT_ffffa69c = DAT_ffffa69c + -1;
   }
   arg1 = 0.0;
-  if ((((DAT_ffffb53a == '\x01') || (DAT_ffffa69c != 0)) || (DAT_ffffa689 == '\x01')) ||
+  if ((((DAT_ffffb53a == '\x01') || (DAT_ffffa69c != 0)) || (spark_cut_active_ffffa689 == '\x01')) ||
      (engine_speed_rpm_ffffb548 <= inferred_ram_a7ac_ffffa7ac_ffffa7ac + 10.0)) {
     arg0 = 0.0;
     arg0_00 = 0.0;
@@ -22608,14 +22655,14 @@ void FUN_000129c0(void)
         else {
           pfVar4 = (float *)&DAT_00072330;
         }
-        arg0 = DAT_ffffa67c - 0.16;
-        arg0_00 = DAT_ffffa680 - *pfVar4;
+        arg0 = rotor_a_timing_term_ffffa67c - 0.16;
+        arg0_00 = rotor_b_timing_term_ffffa680 - *pfVar4;
       }
       else {
         DAT_ffffa690 = (float)lookup_2d_descriptor_scaled(DAT_ffffa678,&DAT_0006a024);
         DAT_ffffa694 = (float)lookup_2d_descriptor_scaled(uVar6,&tbl_table_2d_105_0006a038);
-        arg0 = DAT_ffffa67c - DAT_ffffa690;
-        arg0_00 = DAT_ffffa680 - DAT_ffffa694;
+        arg0 = rotor_a_timing_term_ffffa67c - DAT_ffffa690;
+        arg0_00 = rotor_b_timing_term_ffffa680 - DAT_ffffa694;
       }
     }
     else {
@@ -22627,8 +22674,8 @@ void FUN_000129c0(void)
     arg0 = (float)lookup_2d_descriptor_scaled(DAT_ffffa678,&DAT_00069ffc);
     arg0_00 = (float)lookup_2d_descriptor_scaled(uVar6,&DAT_0006a010);
   }
-  DAT_ffffa67c = rx8_max_float(arg0,arg1);
-  DAT_ffffa680 = rx8_max_float(arg0_00,arg1);
+  rotor_a_timing_term_ffffa67c = rx8_max_float(arg0,arg1);
+  rotor_b_timing_term_ffffa680 = rx8_max_float(arg0_00,arg1);
   DAT_ffffa69e = cVar3;
   DAT_ffffa6a1 = cVar1;
   DAT_ffffa6a2 = cVar2;
@@ -22708,11 +22755,14 @@ uint FUN_00012cd6(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * fuel_cut_trim_countdown [medium]: Reads the diag cut flags b0cc (any of a444/a445) / b0cd (both) produced by 0x1de6c and runs the a688 countdown feeding the a698 trim-scale lookup of 0x12e60. Called from 0x142a4 at 0x14316 (pool 0x144e8).
+ */
 /* ROM address: 0x00012dec; body bytes: 116; decompiled_with_warnings */
 
 /* WARNING: Removing unreachable block (ram,0x00012e42) */
 
-undefined1 * FUN_00012dec(void)
+undefined1 * candidate_fuel_cut_trim_countdown(void)
 
 {
   undefined1 *puVar1;
@@ -22748,8 +22798,8 @@ void timing_trim_scale_calc(void)
   
   uVar1 = rx8_decode_u8_affine(0x3f800000,0,(int)DAT_ffffa688);
   DAT_ffffa698 = (float)lookup_2d_descriptor_scaled(uVar1,&DAT_0006a04c);
-  DAT_ffffa66c = DAT_ffffa67c * DAT_ffffa698;
-  DAT_ffffa670 = DAT_ffffa680 * DAT_ffffa698;
+  DAT_ffffa66c = rotor_a_timing_term_ffffa67c * DAT_ffffa698;
+  DAT_ffffa670 = rotor_b_timing_term_ffffa680 * DAT_ffffa698;
   return;
 }
 
@@ -23882,8 +23932,8 @@ void ignition_timing_main_task(void)
   FUN_00013da0();
   coolant_timing_derate_calc();
   FUN_00013e3e();
-  FUN_00012938();
-  FUN_00012dec();
+  spark_cut_latch_update();
+  candidate_fuel_cut_trim_countdown();
   timing_trim_scale_calc();
   dsc_timing_derate_select();
   cranking_timing_leading_filter();
@@ -23974,10 +24024,10 @@ void FUN_0001447a(void)
   undefined4 uVar1;
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  FUN_000128ac();
+  spark_cut_enable_calc();
   FUN_00012c22();
   FUN_00012cd6();
-  FUN_000129c0();
+  per_rotor_timing_cut();
   ref_setSR(uVar1);
   return;
 }
@@ -27458,9 +27508,12 @@ undefined4 secondary_air_solenoid_control(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * decel_cut_request_a_calc [high]: Hysteresis flags a978 (vss >= 3), a979 (coolant >= 105), a97a (rpm >= 5000), a97b (rpm >= 1000); writes decel_cut_request_a 0xffffa96a. Called from fueling_slow_task 0x21246.
+ */
 /* ROM address: 0x000188a4; body bytes: 284; decompiled */
 
-void FUN_000188a4(void)
+void decel_cut_request_a_calc(void)
 
 {
   if (vehicle_speed_ffffbbb4 < 3.0) {
@@ -27553,13 +27606,16 @@ undefined1 * FUN_000189f8(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * decel_cut_request_b_calc [high]: Hysteresis flags a980 (rpm >= 8500 / < 8400), a981 (3000/2900), a982/a983 (1300/1200); writes decel_cut_request_b 0xffffa96c. Called from 0x21434 (<- dtc_fault_service_batch 0x118d0).
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x00018aea; body bytes: 428; decompiled */
 
-uint FUN_00018aea(void)
+uint decel_cut_request_b_calc(void)
 
 {
   byte snapshot_candidate_idle_learn_flag_ffffcc91;
@@ -28072,6 +28128,7 @@ void pedal_learned_zero_subtract(void)
  * throttle_percent_and_demand_calc [high]: TP percents 0xffffa9b4/a9b8 = clamp(a9ac/a9b0 / 12.7 * 100, 0, 100) (span pool 0x414b3333=12.7); demand 0xffffa9bc = min(max(a9b4, cruise output 0xffffbcf8), limiter 0xffffc028) capped 13.5/100. Emulator: AN4 50% -> a9b4=39.27 (learned zero default), 75% -> 100; TP%=30 + bcf8=70 + c028=100 -> a9bc=70. Called from 0x199d4 (jsr 0x19a46, pool 0x19c30).
  * RAM 0xffffa9b4 accelerator_pedal_1_percent (float): CORRECTION (was 'throttle_position_1_percent'): a9b4 = clamp(a9ac/12.7f*100, 0, 100) where a9ac comes from AN4 (0xffff9eec) via 0x94f0/0x18f60/0x1933a -- the PEDAL (APP1) percent; it feeds demand a9bc (0x193c4), the pedal-zero learner 0x18fe8 and the cruise pedal-override compare inside 0x4c896 (against cruise output bcf8); the pedal-to-plate maps 0x228dc read the demand a9bc, not a9b4. The throttle PLATE position is ad44 (AN18/AN19 chain). Pool 0x194d4=0x6ef18 (12.7f), 0x194d0=0x42c80000 (100.0f), 0x194e0=0x2404 (clamp).
  * RAM 0xffffa9b8 accelerator_pedal_2_percent (float): CORRECTION (was 'throttle_position_2_percent'): a9b8 = same chain from AN5 (0xffff9eee) -- the PEDAL (APP2) percent; see a9b4. Pool 0x194bc=0xa9b4/0xa9b0, 0x194be=0xa9b0.
+ * RAM 0xffffc028 throttle_demand_limiter (float): Written only by limp_demand_cap_calc 0x33138 (stores at 0x3317c/0x3324c): c028 = clamp(c034+c038, 25.0, 100.0) - the limp-home demand floor is 25%. Read by 0x193c4 at 0x1949c as the outer cap of throttle demand a9bc and by 0x33040 at 0x330e4.
  */
 /* ROM address: 0x000193c4; body bytes: 322; decompiled_with_warnings */
 
@@ -28121,7 +28178,7 @@ undefined4 throttle_percent_and_demand_calc(void)
   }
   else {
     fVar2 = rx8_max_float(accelerator_pedal_1_percent_ffffa9b4,cruise_set_speed_ffffbcf8);
-    fVar2 = rx8_min_float(fVar2,DAT_ffffc028);
+    fVar2 = rx8_min_float(fVar2,throttle_demand_limiter_ffffc028);
     if (DAT_ffffa914 == '\x01') {
       fVar3 = 13.5;
     }
@@ -31519,9 +31576,12 @@ undefined4 * cold_start_enrichment(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * fuel_cut_status_flags [medium]: Computes the diagnostic cut-status flags b0c8-b0cf from a444/a445, a4a4/a4a5, a964, c99c, cc71, ca45, cdbe-cdc1 (+bc83/cc70): b0cc = any of a444/a445, b0cd = both, b0ce/b0cf = any/both of a4a4/a4a5; then rebuilds the shared bitmask via jmp 0xe2d4 at 0x1e058 (r4=1). Called from 0x2114a; readers include 0x12dec, misfire monitor 0x26d70, catalyst monitor 0x43b2c and the CAN/UDS path.
+ */
 /* ROM address: 0x0001de6c; body bytes: 464; decompiled */
 
-void FUN_0001de6c(void)
+void candidate_fuel_cut_status_flags(void)
 
 {
   if (((((fuel_cut_allowed_ffffa964 == '\x01') || (DAT_ffffc99c == '\x01')) || (DAT_ffffcc71 == '\x01')) ||
@@ -33592,9 +33652,12 @@ void FUN_00020dc4(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * fuel_cut_phase_dispatch [high]: 80 B. Raises the interrupt mask (pool 0x20ff8 = 0x3920); only for phase param in {0,6,12,18} (tests at 0x20e00-0x20e1a) calls fuel_cut_arbitration 0xedc4 via POOL WORD 0x20ffc = 0x0000edc4 (ROM w32-verified) with r4=param, then 0x4737a (pool 0x21000), 0x2ca10 (pool 0x21004), 0xf4d8 (pool 0x21008); restores SR via 0x3934. Sole caller 0x11b7e at 0x11b8e (ref_task1_ 0x65f6 chain). This pool word is the limiter-patcher repoint site.
+ */
 /* ROM address: 0x00020df0; body bytes: 80; decompiled */
 
-void FUN_00020df0(uint param_1)
+void fuel_cut_phase_dispatch(uint param_1)
 
 {
   undefined4 uVar1;
@@ -33607,7 +33670,7 @@ void FUN_00020df0(uint param_1)
     ref_fuelCutSomethingSomething(param_1);
   }
   FUN_0002ca10(param_1);
-  FUN_0000f4d8(param_1);
+  injection_event_scheduler(param_1);
   ref_setSR(uVar1);
   return;
 }
@@ -33631,7 +33694,7 @@ void fueling_main_task(void)
   FUN_000303f2();
   cranking_pulse_adder();
   candidate_cranking_pulse_product();
-  FUN_0000eefa();
+  rev_limit_state_update();
   FUN_00034364();
   plate_range_high_fault();
   FUN_000341be();
@@ -33759,7 +33822,7 @@ void FUN_00021124(undefined4 param_1,char param_2)
   undefined4 uVar1;
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  ref_somethingFuelCutRelated(param_1,(int)param_2);
+  fuel_cut_channel_apply(param_1,(int)param_2);
   ref_setSR(uVar1);
   return;
 }
@@ -33775,8 +33838,8 @@ void FUN_0002114a(void)
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_0004afd6();
   FUN_0000e4f4();
-  FUN_0000e910();
-  FUN_0001de6c();
+  rev_limit_fuel_cut_decision();
+  candidate_fuel_cut_status_flags();
   FUN_00020656();
   FUN_000207b2();
   FUN_0002090a();
@@ -33833,7 +33896,7 @@ void fueling_condition_flags_task(void)
   FUN_0001f6ae();
   FUN_0001fd48();
   blend_weight_update();
-  FUN_0000e560();
+  rev_limit_base_calc();
   FUN_0003133c();
   calculate_air_charge();
   ref_calculateSecondaryAirPumpEnirchment();
@@ -33881,7 +33944,7 @@ void fueling_slow_task(void)
   FUN_0001eae0();
   FUN_0001eba6();
   FUN_0001ecee();
-  FUN_000188a4();
+  decel_cut_request_a_calc();
   fuel_cut_rpm_condition();
   rev_limit_conditionals();
   ref_setSR(uVar1);
@@ -33920,7 +33983,7 @@ void FUN_00021434(void)
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_00030468();
   FUN_000189f8();
-  FUN_00018aea();
+  decel_cut_request_b_calc();
   FUN_00018db8();
   ref_setSR(uVar1);
   return;
@@ -34292,6 +34355,10 @@ uint ref_throttlePlateControl_Related(void)
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
+ */
+/* [ADDITIONAL SOURCE REVIEW]
+ * throttle_gear_mode_flags [high]: Sets b2cc/b2cd/b2ce by priority from the gear bytes 0xffffbc41/bc42/bc43 (written by 0x2c15a; 0xffffb534 from 0x24b44 = 1 on this bin); the map select in 0x228dc is b2cc->0x6a458, b2cd->0x6a474, b2ce->0x6a490, else 0x6a4ac; calls ref_throttlePlatePosToTorqueOutput_ 0x21a80; computes b2d4 = idle_air b2a4 + b38c, b2c0 = tbl 0x6a180 (Throttle Position To Torque), b2c4/b2e0 = tbl 0x6a164 (Trans Requested Torque To Throttle Plate Position). Called from 0x21b4c.
+ * RAM 0xffffb2cc throttle_gear_mode_1_2 (uint8): Gear-mode flags b2cc/b2cd/b2ce set by 0x21970 from AT bytes bc41/bc42/bc43 + automatic_transmission b534; select the pedal-to-plate map (0x228dc) and the 0x21970 branch.
  */
 /* ROM address: 0x00021970; body bytes: 202; decompiled */
 
@@ -34971,6 +35038,11 @@ void ch7d_pwm_duty_batch(void)
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ch7d_pwm_enable_condition [high]: b358 = engine_running 0xffffa428==1 && engine_running_timer 0xffffa424 >= the u16 3D-table result (tbl 0x6a340 on coolant-derived b35c and IAT ade0) in 0xffffb386 && coolant valid (>= -50.0f @0x7353c) && 9.0f <= battery 0xffffb590 < 16.0f (@0x73540/0x73544) && 0xffffcd70==0; else b358=0. Called from 0x2253c.
+ * RAM 0xffffb358 ch7d_pwm_enable (uint8): Enable flag from 0x22574 (engine running, timer, coolant valid, battery 9-16V, !cd70); gates b368 counter and forces b354=0 in 0x22630 when clear.
+ * RAM 0xffffcd70 throttle_fault_latch (uint8): Stuck-duty latch: 0x4a11c ORs six flags c91d/c912/c914/c96d/c96f/c971, written by the stall monitor 0x416bc from b354 stuck <10% or >=90% (counters c911-c918); read by 0x22574 -> disables the PWM duty loop (b358=0 -> b354=0).
+ */
 /* ROM address: 0x00022574; body bytes: 188; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00022ee0 (188 bytes). Names prefixed ref_
@@ -35026,6 +35098,10 @@ uint ch7d_pwm_enable_condition(void)
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
+ */
+/* [ADDITIONAL SOURCE REVIEW]
+ * ch7d_pwm_duty_control_loop [high]: Closed-loop duty b354 (0-100%): PID-ish on 0xffffaa78 (filtered AN11/AN23 pair ratio) -- P (aa78-30.0f @0x7355c)*4.5f (@0x73550), I b364 += (aa78-30)*0.1875f (@0x73554), D (b36c-aa78)*0.75f (@0x73558), hysteresis 39/44/40/45 -> b389/b38a (@0x7354c/0x73548); feedforward/limit tbls 0x6a2cc/0x6a2f4 (aa78), 0x6a324 (rpm, maf aa38), 0x6a2e0 (battery) -> b360 = b378*min(b370,b374); timer b368 -> tbl 0x6a308; b354=0 when b358==0. Called from 0x2253c.
+ * RAM 0xffffb354 ch7d_pwm_duty_percent (float): 0-100% PWM duty computed by 0x22630 (PID loop on 0xffffaa78, limit b360, enable b358 -> 0); read by 0x25198 (clamp/100 -> b570 -> 0xb2c0) and stall monitors 0x4162e/0x416bc.
  */
 /* ROM address: 0x00022630; body bytes: 442; decompiled */
 
@@ -35204,6 +35280,9 @@ LAB_00022932:
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * pedal_demand_filter_coeffs [high]: b3d4 = first_order_filter(a9bc, b3d4, 0.1, 1e-5); rate-decay flag b3ed at +/-2.0; filter coefficients from 2D tables 0x6a354/0x6a368/0x6a37c/0x6a390 (rpm) selected by gear flags/auto trans 0xffffb534, coolant tables 0x6a3a4/0x6a3b8, base thresholds 0x6a3cc/0x6a3e0/0x6a3f4-0x6a430; base position b38c compared against b3dc with 2.0 hysteresis -> b3ee. Called from batch 0x22f86.
+ */
 /* ROM address: 0x00022a14; body bytes: 646; decompiled */
 
 undefined4 pedal_demand_filter_coeffs(void)
@@ -35379,6 +35458,11 @@ undefined4 throttle_base_position_filter(void)
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * throttle_servo_override [high]: Servo/homing override in batch 0x22f86. dir b400 = (b4b0 >= readValue_float(0xffff807c, default 15.0f @0x6f438)+0.5f @0x747c4, band 0x747c8=0.0f); mode byte ccbc; duty b3f8: mode!=1 -> 0.0; mode==1 && b401==0 -> min(b410+learned, learned+0.5f @0x747b8) while b401==0; else decay max(5.0f @0x747bc, b3f8-0.05f @0x747c0) while the word counters b3fc/b3fe exceed 2 (0x747b4/0x747b6). Pools 0x22e9e-0x22f18 verified: 0x22ea0=0xb4b0, 0x22ea2=0xccbc, 0x22ea4=0xb3f8, 0x22ea6=0xb410, 0x22ebc=0xffffb400, 0x22ec0=0xffffb3fc, 0x22ec4=0xffffb3fe, 0x22ec8/0x22f18=0xffffb401.
+ * RAM 0xffffb3f8 throttle_servo_override_duty (float): Servo/homing override duty float written by 0x22db4 (pool 0x22ea4=0xb3f8); 0.0 when mode ccbc!=1; decay max(5.0, b3f8-0.05) with counters b3fc/b3fe; read by 0x231f0 (ccbc branch) and by its own decay path.
+ * RAM 0xffffb400 throttle_servo_direction (uint8): Direction byte written by 0x22db4 (pool 0x22ebc=0xffffb400): 1 when target b4b0 >= learned 0xffff807c + 0.5f. No other reader found in ROM (whole-ROM pool scan).
+ */
 /* ROM address: 0x00022db4; body bytes: 274; decompiled */
 
 uint throttle_servo_override(void)
@@ -35514,8 +35598,8 @@ void dbw_control_batch(void)
   undefined4 uVar1;
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
-  FUN_00033040();
-  FUN_00033138();
+  limp_home_monitor();
+  limp_demand_cap_calc();
   FUN_000475f8();
   FUN_00047610();
   FUN_00047704();
@@ -35725,6 +35809,10 @@ undefined4 learned_pedal_value_calc(void)
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
+ */
+/* [ADDITIONAL SOURCE REVIEW]
+ * throttle_target_plate_position [high]: Arbitrated plate target: b424 = clamp(b2b8, b418=tbl 0x6a4c8(coolant), b38c+b2a4) when b2cf==1 (DSC torque limit), = max(b38c+b2a4, b2bc) when b2d0==1 (DSC mode C max opening), else clamp(b38c+b2a4, 0, 84.0) with fuel-cut decel reduction via tbls 0x6a4dc/0x6a4f0/0x6a504 (descriptors 0x6a4c8/0x6a4dc/0x6a4f0/0x6a504) -> b434/b422; b410 = FUN_0005ccb4(b424) stored with fmov.s at 0x2353e (float in b424 units, PIDs 0x004c/0x091a; 0x5ccb4 quantizes to 1/512 for the PID export and decodes back for descriptor codes 5/7). Called from batch 0x22f86.
+ * RAM 0xffffb424 throttle_target_plate_percent (float): Arbitrated plate target percent from 0x233ec (DSC limit b2cf/b2b8, DSC mode C b2d0/b2bc, idle air + base b2a4+b38c, fuel-cut decel, clamp 84.0); passed through the PID 0x091a export 0x5ccb4 into the float b410.
  */
 /* ROM address: 0x000233ec; body bytes: 300; decompiled */
 
@@ -50029,9 +50117,12 @@ undefined4 ref_getCrankEnrichment_(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * limp_home_monitor [high]: Limp latch c030: threshold c02c = 500.0 default or tbl 0x793e0/0x793e4/0x793e8 selected by mode 0xffffbff3 in {1,5,6} and 0xffffbfe4; c042 = (bfa0 >= c02c); latch cleared when c042==0 || b53a==1 || (c030==1 && a9b4 < c028); reads throttle_demand_limiter c028 at 0x330e4. Runs in dbw_control_batch 0x22f86.
+ */
 /* ROM address: 0x00033040; body bytes: 198; decompiled */
 
-char FUN_00033040(void)
+char limp_home_monitor(void)
 
 {
   char cVar1;
@@ -50069,7 +50160,7 @@ LAB_000330a0:
     DAT_ffffc042 = '\x01';
   }
   if (((DAT_ffffc042 == '\0') || (cVar1 = '\x01', DAT_ffffb53a == '\x01')) ||
-     ((DAT_ffffc030 == '\x01' && (cVar1 = '\x01', accelerator_pedal_1_percent_ffffa9b4 < DAT_ffffc028)))) {
+     ((DAT_ffffc030 == '\x01' && (cVar1 = '\x01', accelerator_pedal_1_percent_ffffa9b4 < throttle_demand_limiter_ffffc028)))) {
     DAT_ffffc030 = '\0';
   }
   else {
@@ -50086,13 +50177,16 @@ LAB_000330a0:
  * Descriptor 0x0006aef0: Table 2D - 202 (RX8Defs data pointer, axes and dimensions match).
  * Descriptor 0x0006af04: Table 2D - 203 (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * limp_demand_cap_calc [high]: Writes DAT_ffffc028 = clamp(c034+c038, 25.0, 100.0) at 0x3317c/0x3324c (25% = limp-home floor). Read by throttle_percent_and_demand_calc 0x193c4 at 0x1949c as the outer demand cap (a9bc = min(min(max(a9b4, cruise bcf8), c028), a914==1 ? 13.5 : 100)) and by 0x33040 at 0x330e4. Runs in 0x22f86.
+ */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
  * See readability/changes.json for evidence and remaining ABI limitations.
  */
 /* ROM address: 0x00033138; body bytes: 444; decompiled */
 
-void FUN_00033138(void)
+void limp_demand_cap_calc(void)
 
 {
   byte snapshot_can212_torque_signal_ffffbbc8;
@@ -50125,14 +50219,14 @@ void FUN_00033138(void)
       }
       else {
         fVar5 = DAT_ffffc038;
-        if (((((fVar7 < -0.25) || (0.25 <= fVar7)) && (0.0 <= DAT_ffffc028)) &&
-            (DAT_ffffc028 < 100.0)) && ((cVar3 != '\x01' || ((0xfd < snapshot_can212_torque_signal_ffffbbc8 && (0xfd < snapshot_DAT_ffffbbc9)))))) {
+        if (((((fVar7 < -0.25) || (0.25 <= fVar7)) && (0.0 <= throttle_demand_limiter_ffffc028)) &&
+            (throttle_demand_limiter_ffffc028 < 100.0)) && ((cVar3 != '\x01' || ((0xfd < snapshot_can212_torque_signal_ffffbbc8 && (0xfd < snapshot_DAT_ffffbbc9)))))) {
           DAT_ffffc03c = (float)lookup_2d_descriptor_scaled(fVar6,&tbl_table_2d_203_0006af04);
           fVar5 = DAT_ffffc038 + DAT_ffffc03c;
         }
       }
       DAT_ffffc038 = rx8_clamp_float(fVar5,0.0,100.0);
-      DAT_ffffc028 = rx8_clamp_float(DAT_ffffc034 + DAT_ffffc038,25.0,arg2);
+      throttle_demand_limiter_ffffc028 = rx8_clamp_float(DAT_ffffc034 + DAT_ffffc038,25.0,arg2);
       DAT_ffffc040 = 0x10;
     }
     if (DAT_ffffc040 != 0) {
@@ -50140,15 +50234,15 @@ void FUN_00033138(void)
     }
   }
   else {
-    if (accelerator_pedal_1_percent_ffffa9b4 <= DAT_ffffc028) {
+    if (accelerator_pedal_1_percent_ffffa9b4 <= throttle_demand_limiter_ffffc028) {
       DAT_ffffc034 = 0.0;
       DAT_ffffc038 = 100.0;
-      DAT_ffffc028 = 100.0;
+      throttle_demand_limiter_ffffc028 = 100.0;
     }
     else {
       DAT_ffffc034 = rx8_clamp_float(DAT_ffffc034 + 0.3,0.0,100.0);
       DAT_ffffc038 = rx8_clamp_float(DAT_ffffc038 + 0.3,0.0,100.0);
-      DAT_ffffc028 = rx8_clamp_float(DAT_ffffc034 + DAT_ffffc038,25.0,arg2);
+      throttle_demand_limiter_ffffc028 = rx8_clamp_float(DAT_ffffc034 + DAT_ffffc038,25.0,arg2);
     }
     DAT_ffffc040 = 0;
   }

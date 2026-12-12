@@ -1,0 +1,393 @@
+# Annotated disassembly excerpts — rev-limit / fuel-cut REQUEST side, ROM 60E15120_N3J1E
+# Generated from hee_disasm_rom (committed listing); pool words resolved against submodules/.../60E15120_N3J1E.bin (read-only).
+# mov.w pool entries 0xA4xx/0xB5xx are the low halves of RAM addresses 0xFFFFA4xx/0xFFFFB5xx per repo convention (see accepted_ram_aliases.tsv).
+
+## 0x0000eefa calculateRevLimiterFuelCut (ref_ label @0x0000eefe; entry 0xeefa, 372 B per function_index) — full body
+{
+  "lines": [
+    "0000eefa  e400  mov #0x0,r4
+    "0000eefc  2fe6  mov.l r14,@-r15
+    "0000eefe  2fd6  mov.l r13,@-r15
+    "0000ef00  2fc6  mov.l r12,@-r15
+    "0000ef02  2fb6  mov.l r11,@-r15
+    "0000ef04  2fa6  mov.l r10,@-r15
+    "0000ef06  4f22  sts.l pr,@-r15
+    "0000ef08  9325  mov.w @(0xef56,pc),r3  ; pool[0xef56]=0xb548
+    "0000ef0a  f438  fmov.s @r3,fr4
+    "0000ef0c  d219  mov.l @(0xef74,pc),r2  ; pool[0xef74]=0x0006c744 -> ROM 0x6c744 dword=0x45abe000
+    "0000ef0e  f528  fmov.s @r2,fr5
+    "0000ef10  d119  mov.l @(0xef78,pc),r1  ; pool[0xef78]=0x0006c748 -> ROM 0x6c748 dword=0x43480000
+    "0000ef12  f75c  fmov fr5,fr7
+    "0000ef14  d519  mov.l @(0xef7c,pc),r5  ; pool[0xef7c]=0x0006c74c -> ROM 0x6c74c dword=0x460ca000
+    "0000ef16  f318  fmov.s @r1,fr3
+    "0000ef18  d319  mov.l @(0xef80,pc),r3  ; pool[0xef80]=0x0006c750 -> ROM 0x6c750 dword=0x43480000
+    "0000ef1a  f731  fsub fr3,fr7
+    "0000ef1c  f658  fmov.s @r5,fr6
+    "0000ef1e  f238  fmov.s @r3,fr2
+    "0000ef20  961a  mov.w @(0xef58,pc),r6  ; pool[0xef58]=0xa4ab
+    "0000ef22  f621  fsub fr2,fr6
+    "0000ef24  f545  fcmp/gt fr4,fr5
+    "0000ef26  8d02  bt/s 0x0000ef2e
+    "0000ef28  ee01  _mov #0x1,r14
+    "0000ef2a  a004  bra 0x0000ef36
+    "0000ef2c  26e0  _mov.b r14,@r6
+    "0000ef2e  f745  fcmp/gt fr4,fr7
+    "0000ef30  8f01  bf/s 0x0000ef36
+    "0000ef32  0009  _nop
+    "0000ef34  2640  mov.b r4,@r6
+    "0000ef36  9610  mov.w @(0xef5a,pc),r6  ; pool[0xef5a]=0xa4ac
+    "0000ef38  f358  fmov.s @r5,fr3
+    "0000ef3a  f345  fcmp/gt fr4,fr3
+    "0000ef3c  8d22  bt/s 0x0000ef84
+    "0000ef3e  0009  _nop
+    "0000ef40  a024  bra 0x0000ef8c
+    "0000ef42  26e0  _mov.b r14,@r6
+    "0000ef84  f645  fcmp/gt fr4,fr6
+    "0000ef86  8f01  bf/s 0x0000ef8c
+    "0000ef88  0009  _nop
+    "0000ef8a  2640  mov.b r4,@r6
+    "0000ef8c  9a23  mov.w @(0xefd6,pc),r10  ; pool[0xefd6]=0xa4a4
+    "0000ef8e  9b23  mov.w @(0xefd8,pc),r11  ; pool[0xefd8]=0xa4a5
+    "0000ef90  dd13  mov.l @(0xefe0,pc),r13  ; pool[0xefe0]=0xffffa4a8 RAM 0xffffa4a8
+    "0000ef92  9222  mov.w @(0xefda,pc),r2  ; pool[0xefda]=0xa4a6
+    "0000ef94  6c20  mov.b @r2,r12
+    "0000ef96  60cc  extu.b r12,r0
+    "0000ef98  8801  cmp/eq 0x1,r0
+    "0000ef9a  8d06  bt/s 0x0000efaa
+    "0000ef9c  6c03  _mov r0,r12
+    "0000ef9e  d311  mov.l @(0xefe4,pc),r3  ; pool[0xefe4]=0xffffa4aa RAM 0xffffa4aa
+    "0000efa0  6030  mov.b @r3,r0
+    "0000efa2  600c  extu.b r0,r0
+    "0000efa4  8801  cmp/eq 0x1,r0
+    "0000efa6  8f05  bf/s 0x0000efb4
+    "0000efa8  0009  _nop
+    "0000efaa  9217  mov.w @(0xefdc,pc),r2  ; pool[0xefdc]=0xa4ab
+    "0000efac  6320  mov.b @r2,r3
+    "0000efae  2338  tst r3,r3
+    "0000efb0  8d0d  bt/s 0x0000efce
+    "0000efb2  0009  _nop
+    "0000efb4  2cc8  tst r12,r12
+    "0000efb6  8f17  bf/s 0x0000efe8
+    "0000efb8  0009  _nop
+    "0000efba  d00a  mov.l @(0xefe4,pc),r0  ; pool[0xefe4]=0xffffa4aa RAM 0xffffa4aa
+    "0000efbc  6100  mov.b @r0,r1
+    "0000efbe  2118  tst r1,r1
+    "0000efc0  8f12  bf/s 0x0000efe8
+    "0000efc2  0009  _nop
+    "0000efc4  930b  mov.w @(0xefde,pc),r3  ; pool[0xefde]=0xa4ac
+    "0000efc6  6230  mov.b @r3,r2
+    "0000efc8  2228  tst r2,r2
+    "0000efca  8f0d  bf/s 0x0000efe8
+    "0000efcc  0009  _nop
+    "0000efce  2b40  mov.b r4,@r11
+    "0000efd0  2a40  mov.b r4,@r10
+    "0000efd2  a06e  bra 0x0000f0b2
+    "0000efd4  2d41  _mov.w r4,@r13
+  ]
+}
+
+## 0x0000edc4 fuel_cut_arbitration (134 B) — full body
+{
+  "lines": [
+    "0000edc4  2fe6  mov.l r14,@-r15
+    "0000edc6  2fd6  mov.l r13,@-r15
+    "0000edc8  2fc6  mov.l r12,@-r15
+    "0000edca  2fb6  mov.l r11,@-r15
+    "0000edcc  d320  mov.l @(0xee50,pc),r3  ; pool[0xee50]=0xffffa464 RAM 0xffffa464
+    "0000edce  6d30  mov.b @r3,r13
+    "0000edd0  d220  mov.l @(0xee54,pc),r2  ; pool[0xee54]=0xffffa465 RAM 0xffffa465
+    "0000edd2  60dc  extu.b r13,r0
+    "0000edd4  9739  mov.w @(0xee4a,pc),r7  ; pool[0xee4a]=0xa444
+    "0000edd6  8801  cmp/eq 0x1,r0
+    "0000edd8  6b20  mov.b @r2,r11
+    "0000edda  9637  mov.w @(0xee4c,pc),r6  ; pool[0xee4c]=0xa445
+    "0000eddc  8f03  bf/s 0x0000ede6
+    "0000edde  ee01  _mov #0x1,r14
+    "0000ede0  27e0  mov.b r14,@r7
+    "0000ede2  a028  bra 0x0000ee36
+    "0000ede4  26e0  _mov.b r14,@r6
+    "0000ede6  60bc  extu.b r11,r0
+    "0000ede8  8801  cmp/eq 0x1,r0
+    "0000edea  8f22  bf/s 0x0000ee32
+    "0000edec  e500  _mov #0x0,r5
+    "0000edee  d11a  mov.l @(0xee58,pc),r1  ; pool[0xee58]=0xffffa4a3 RAM 0xffffa4a3
+    "0000edf0  6010  mov.b @r1,r0
+    "0000edf2  2008  tst r0,r0
+    "0000edf4  8f0b  bf/s 0x0000ee0e
+    "0000edf6  6c4c  _extu.b r4,r12
+    "0000edf8  60c3  mov r12,r0
+    "0000edfa  8806  cmp/eq 0x6,r0
+    "0000edfc  8d14  bt/s 0x0000ee28
+    "0000edfe  0009  _nop
+    "0000ee00  60c3  mov r12,r0
+    "0000ee02  8812  cmp/eq 0x12,r0
+    "0000ee04  8d10  bt/s 0x0000ee28
+    "0000ee06  0009  _nop
+    "0000ee08  2750  mov.b r5,@r7
+    "0000ee0a  a014  bra 0x0000ee36
+    "0000ee0c  26e0  _mov.b r14,@r6
+    "0000ee0e  d313  mov.l @(0xee5c,pc),r3  ; pool[0xee5c]=0xffffa4a2 RAM 0xffffa4a2
+    "0000ee10  6030  mov.b @r3,r0
+    "0000ee12  600c  extu.b r0,r0
+    "0000ee14  8801  cmp/eq 0x1,r0
+    "0000ee16  8f0e  bf/s 0x0000ee36
+    "0000ee18  0009  _nop
+    "0000ee1a  2cc8  tst r12,r12
+    "0000ee1c  8d04  bt/s 0x0000ee28
+    "0000ee1e  0009  _nop
+    "0000ee20  60c3  mov r12,r0
+    "0000ee22  880c  cmp/eq 0xc,r0
+    "0000ee24  8f02  bf/s 0x0000ee2c
+    "0000ee26  0009  _nop
+    "0000ee28  a004  bra 0x0000ee34
+    "0000ee2a  27e0  _mov.b r14,@r7
+    "0000ee2c  2750  mov.b r5,@r7
+    "0000ee2e  a002  bra 0x0000ee36
+    "0000ee30  26e0  _mov.b r14,@r6
+    "0000ee32  2750  mov.b r5,@r7
+    "0000ee34  2650  mov.b r5,@r6
+    "0000ee36  d309  mov.l @(0xee5c,pc),r3  ; pool[0xee5c]=0xffffa4a2 RAM 0xffffa4a2
+    "0000ee38  d207  mov.l @(0xee58,pc),r2  ; pool[0xee58]=0xffffa4a3 RAM 0xffffa4a3
+    "0000ee3a  23d0  mov.b r13,@r3
+    "0000ee3c  22b0  mov.b r11,@r2
+    "0000ee3e  6bf6  mov.l @r15+,r11
+    "0000ee40  d107  mov.l @(0xee60,pc),r1  ; pool[0xee60]=0x0000e2d4 -> ROM 0xe2d4 dword=0x938b6030
+    "0000ee42  6cf6  mov.l @r15+,r12
+    "0000ee44  6df6  mov.l @r15+,r13
+    "0000ee46  412b  jmp @r1
+    "0000ee48  6ef6  _mov.l @r15+,r14
+  ]
+}
+
+## 0x0000e2d4 fuel_cut_bitmask_build (324 B) — head + tail (flag OR into 0xffffa430)
+{
+  "lines": [
+    "0000e2d4  938b  mov.w @(0xe3ee,pc),r3  ; pool[0xe3ee]=0xa444
+    "0000e2d6  6030  mov.b @r3,r0
+    "0000e2d8  600c  extu.b r0,r0
+    "0000e2da  8801  cmp/eq 0x1,r0
+    "0000e2dc  8d47  bt/s 0x0000e36e
+    "0000e2de  e400  _mov #0x0,r4
+    "0000e2e0  9286  mov.w @(0xe3f0,pc),r2  ; pool[0xe3f0]=0xa4a4
+    "0000e2e2  6020  mov.b @r2,r0
+    "0000e2e4  600c  extu.b r0,r0
+    "0000e2e6  8801  cmp/eq 0x1,r0
+    "0000e2e8  8d41  bt/s 0x0000e36e
+    "0000e2ea  0009  _nop
+    "0000e2ec  9181  mov.w @(0xe3f2,pc),r1  ; pool[0xe3f2]=0xa964
+    "0000e2ee  6010  mov.b @r1,r0
+    "0000e2f0  600c  extu.b r0,r0
+    "0000e2f2  8801  cmp/eq 0x1,r0
+    "0000e2f4  8d3b  bt/s 0x0000e36e
+    "0000e2f6  0009  _nop
+  [...]
+    "0000e378  8d5a  bt/s 0x0000e430
+    "0000e384  8d54  bt/s 0x0000e430
+    "0000e390  8d4e  bt/s 0x0000e430
+    "0000e39c  8d48  bt/s 0x0000e430
+    "0000e3a8  8d42  bt/s 0x0000e430
+    "0000e3b4  8d3c  bt/s 0x0000e430
+    "0000e3c0  8d36  bt/s 0x0000e430
+    "0000e3cc  8d30  bt/s 0x0000e430
+    "0000e3d8  8d2a  bt/s 0x0000e430
+    "0000e3e4  8d24  bt/s 0x0000e430
+    "0000e416  8d0b  bt/s 0x0000e430
+    "0000e422  8d05  bt/s 0x0000e430
+    "0000e42c  8f02  bf/s 0x0000e434
+    "0000e430  e102  mov #0x2,r1
+    "0000e432  241b  or r1,r4
+    "0000e434  9303  mov.w @(0xe43e,pc),r3  ; pool[0xe43e]=0xa430
+    "0000e436  000b  rts
+    "0000e438  2341  _mov.w r4,@r3
+
+## 0x00020df0 FUN_00020df0 (80 B) — phase scheduler, call site of 0xedc4 via pool word 0x20ffc
+{
+  "lines": [
+    "00020df0  2fe6  mov.l r14,@-r15
+    "00020df2  6e43  mov r4,r14
+    "00020df4  d380  mov.l @(0x20ff8,pc),r3  ; pool[0x20ff8]=0x00003920 -> ROM 0x3920 dword=0x95050002
+    "00020df6  4f22  sts.l pr,@-r15
+    "00020df8  7ffc  add -0x4,r15
+    "00020dfa  430b  jsr @r3
+    "00020dfc  e410  _mov #0x10,r4
+    "00020dfe  64ec  extu.b r14,r4
+    "00020e00  2448  tst r4,r4
+    "00020e02  8d0c  bt/s 0x00020e1e
+    "00020e04  2f02  _mov.l r0,@r15
+    "00020e06  6043  mov r4,r0
+    "00020e08  880c  cmp/eq 0xc,r0
+    "00020e0a  8d08  bt/s 0x00020e1e
+    "00020e0c  0009  _nop
+    "00020e0e  6043  mov r4,r0
+    "00020e10  8806  cmp/eq 0x6,r0
+    "00020e12  8d04  bt/s 0x00020e1e
+    "00020e14  0009  _nop
+    "00020e16  6043  mov r4,r0
+    "00020e18  8812  cmp/eq 0x12,r0
+    "00020e1a  8f06  bf/s 0x00020e2a
+    "00020e1c  0009  _nop
+    "00020e1e  d377  mov.l @(0x20ffc,pc),r3  ; pool[0x20ffc]=0x0000edc4 -> ROM 0xedc4 dword=0x2fe62fd6
+    "00020e20  430b  jsr @r3
+    "00020e22  64e3  _mov r14,r4
+    "00020e24  d276  mov.l @(0x21000,pc),r2  ; pool[0x21000]=0x0004737a -> ROM 0x4737a dword=0x2fe62fd6
+    "00020e26  420b  jsr @r2
+    "00020e28  64e3  _mov r14,r4
+    "00020e2a  d376  mov.l @(0x21004,pc),r3  ; pool[0x21004]=0x0002ca10 -> ROM 0x2ca10 dword=0x2fe62fd6
+    "00020e2c  430b  jsr @r3
+    "00020e2e  64e3  _mov r14,r4
+
+## 0x00011b7e (38 B) — caller of 0x20df0, param passthrough
+{
+  "lines": [
+    "00011b7e  2fe6  mov.l r14,@-r15
+    "00011b80  4f22  sts.l pr,@-r15
+    "00011b82  d363  mov.l @(0x11d10,pc),r3  ; pool[0x11d10]=0x00019794 -> ROM 0x19794 dword=0x4f227ff8
+    "00011b84  430b  jsr @r3
+    "00011b86  6e43  _mov r4,r14
+    "00011b88  d262  mov.l @(0x11d14,pc),r2  ; pool[0x11d14]=0x00038d3c -> ROM 0x38d3c dword=0x4f227ff8
+    "00011b8a  420b  jsr @r2
+    "00011b8c  64e3  _mov r14,r4
+    "00011b8e  d362  mov.l @(0x11d18,pc),r3  ; pool[0x11d18]=0x00020df0 -> ROM 0x20df0 dword=0x2fe66e43
+    "00011b90  430b  jsr @r3
+    "00011b92  64e3  _mov r14,r4
+    "00011b94  d261  mov.l @(0x11d1c,pc),r2  ; pool[0x11d1c]=0x000141e2 -> ROM 0x141e2 dword=0x2fe64f22
+    "00011b96  420b  jsr @r2
+    "00011b98  64e3  _mov r14,r4
+    "00011b9a  64e3  mov r14,r4
+    "00011b9c  4f26  lds.l @r15+,pr
+    "00011b9e  d360  mov.l @(0x11d20,pc),r3  ; pool[0x11d20]=0x0002f98c -> ROM 0x2f98c dword=0x4f227ffc
+    "00011ba0  432b  jmp @r3
+    "00011ba2  6ef6  _mov.l @r15+,r14
+    "00011ba4  2fe6  mov.l r14,@-r15
+    "00011ba6  4f22  sts.l pr,@-r15
+    "00011ba8  d35e  mov.l @(0x11d24,pc),r3  ; pool[0x11d24]=0x000197be -> ROM 0x197be dword=0x4f22d353
+    "00011baa  7ffc  add -0x4,r15
+    "00011bac  430b  jsr @r3
+  ]
+}
+
+## 0x00020e40 fueling_main_task — call to 0xeefa at 0x20e78 (pool word 0x21020)
+    "00020e74  430b  jsr @r3
+    "00020e76  0009  _nop
+    "00020e78  d269  mov.l @(0x21020,pc),r2  ; pool[0x21020]=0x0000eefa -> ROM 0xeefa dword=0xe4002fe6
+    "00020e7a  420b  jsr @r2
+    "00020e7c  0009  _nop
+    "00020e7e  d369  mov.l @(0x21024,pc),r3  ; pool[0x21024]=0x00034364 -> ROM 0x34364 dword=0x2fe62fd6
+
+## 0x0000f960 ref_somethingFuelCutRelated (146 B) — full body
+{
+  "lines": [
+    "0000f960  2fe6  mov.l r14,@-r15
+    "0000f962  e004  mov #0x4,r0
+    "0000f964  d349  mov.l @(0xfa8c,pc),r3  ; pool[0xfa8c]=0x0000ff04 -> ROM 0xff04 dword=0x937c000b
+    "0000f966  2fd6  mov.l r13,@-r15
+    "0000f968  2fc6  mov.l r12,@-r15
+    "0000f96a  2fb6  mov.l r11,@-r15
+    "0000f96c  2fa6  mov.l r10,@-r15
+    "0000f96e  2f96  mov.l r9,@-r15
+    "0000f970  4f22  sts.l pr,@-r15
+    "0000f972  7ff8  add -0x8,r15
+    "0000f974  2f40  mov.b r4,@r15
+    "0000f976  430b  jsr @r3
+    "0000f978  ff47  _fmov.s fr4,@( r0,r15 )
+    "0000f97a  6403  mov r0,r4
+    "0000f97c  c744  mova @(0xfa90,pc),r0
+    "0000f97e  f308  fmov.s @r0,fr3
+    "0000f980  e004  mov #0x4,r0
+    "0000f982  f2f6  fmov.s @(r0,r15),fr2
+    "0000f984  f233  fdiv fr3,fr2
+    "0000f986  f22c  fmov fr2,fr2
+    "0000f988  f23d  ftrc fr2,fpul
+    "0000f98a  644d  extu.w r4,r4
+    "0000f98c  63f0  mov.b @r15,r3
+    "0000f98e  633c  extu.b r3,r3
+    "0000f990  d040  mov.l @(0xfa94,pc),r0  ; pool[0xfa94]=0x0004e27c -> ROM 0x4e27c dword=0x00010002
+    "0000f992  4300  shll r3
+    "0000f994  033d  mov.w @(r0,r3),r3
+    "0000f996  633d  extu.w r3,r3
+    "0000f998  2348  tst r4,r3
+    "0000f99a  8f21  bf/s 0x0000f9e0
+    "0000f99c  0a5a  _sts fpul,r10
+    "0000f99e  ec00  mov #0x0,r12
+    "0000f9a0  64f0  mov.b @r15,r4
+    "0000f9a2  eb03  mov #0x3,r11
+    "0000f9a4  dd3e  mov.l @(0xfaa0,pc),r13  ; pool[0xfaa0]=0x0004e2ce -> ROM 0x4e2ce dword=0x01000001
+    "0000f9a6  644c  extu.b r4,r4
+    "0000f9a8  de3b  mov.l @(0xfa98,pc),r14  ; pool[0xfa98]=0x0004e2c8 -> ROM 0x4e2c8 dword=0x00010203
+    "0000f9aa  6343  mov r4,r3
+    "0000f9ac  d93b  mov.l @(0xfa9c,pc),r9  ; pool[0xfa9c]=0x000084c2 -> ROM 0x84c2 dword=0xa3430009
+    "0000f9ae  4400  shll r4
+    "0000f9b0  343c  add r3,r4
+    "0000f9b2  3e4c  add r4,r14
+    "0000f9b4  3d4c  add r4,r13
+    "0000f9b6  60d0  mov.b @r13,r0
+    "0000f9b8  8801  cmp/eq 0x1,r0
+    "0000f9ba  8f03  bf/s 0x0000f9c4
+    "0000f9bc  0009  _nop
+    "0000f9be  65a3  mov r10,r5
+    "0000f9c0  490b  jsr @r9
+    "0000f9c2  64e0  _mov.b @r14,r4
+    "0000f9c4  7c01  add 0x1,r12
+    "0000f9c6  7e01  add 0x1,r14
+    "0000f9c8  3cb3  cmp/ge r11,r12
+    "0000f9ca  8ff4  bf/s 0x0000f9b6
+    "0000f9cc  7d01  _add 0x1,r13
+    "0000f9ce  7f08  add 0x8,r15
+    "0000f9d0  4f26  lds.l @r15+,pr
+    "0000f9d2  69f6  mov.l @r15+,r9
+    "0000f9d4  6af6  mov.l @r15+,r10
+    "0000f9d6  6bf6  mov.l @r15+,r11
+    "0000f9d8  6cf6  mov.l @r15+,r12
+    "0000f9da  6df6  mov.l @r15+,r13
+    "0000f9dc  a013  bra 0x0000fa06
+    "0000f9de  6ef6  _mov.l @r15+,r14
+    "0000f9e0  7f08  add 0x8,r15
+    "0000f9e2  4f26  lds.l @r15+,pr
+    "0000f9e4  69f6  mov.l @r15+,r9
+    "0000f9e6  6af6  mov.l @r15+,r10
+    "0000f9e8  6bf6  mov.l @r15+,r11
+    "0000f9ea  6cf6  mov.l @r15+,r12
+    "0000f9ec  6df6  mov.l @r15+,r13
+    "0000f9ee  000b  rts
+    "0000f9f0  6ef6  _mov.l @r15+,r14
+    "0000f9f2  e501  mov #0x1,r5
+    "0000f9f4  9346  mov.w @(0xfa84,pc),r3  ; pool[0xfa84]=0xa568
+    "0000f9f6  4f22  sts.l pr,@-r15
+    "0000f9f8  d22a  mov.l @(0xfaa4,pc),r2  ; pool[0xfaa4]=0x00002304 -> ROM 0x2304 dword=0x354f8f04
+    "0000f9fa  420b  jsr @r2
+    "0000f9fc  6432  _mov.l @r3,r4
+    "0000f9fe  9341  mov.w @(0xfa84,pc),r3  ; pool[0xfa84]=0xa568
+    "0000fa00  4f26  lds.l @r15+,pr
+    "0000fa02  000b  rts
+    "0000fa04  2302  _mov.l r0,@r3
+    "0000fa06  e201  mov #0x1,r2
+    "0000fa08  913d  mov.w @(0xfa86,pc),r1  ; pool[0xfa86]=0xa56c
+    "0000fa0a  000b  rts
+    "0000fa0c  2120  _mov.b r2,@r1
+    "0000fa0e  d026  mov.l @(0xfaa8,pc),r0  ; pool[0xfaa8]=0xffffa570 RAM 0xffffa570
+    "0000fa10  d226  mov.l @(0xfaac,pc),r2  ; pool[0xfaac]=0x001e0000
+    "0000fa12  6300  mov.b @r0,r3
+  ]
+}
+
+## 0x000084c2 jump_to_FUN_00008b4c (4 B thunk)
+{
+  "lines": [
+    "000084c2  a343  bra 0x00008b4c
+    "000084c4  0009  _nop
+    "000084c6  e013  mov #0x13,r0
+    "000084c8  2fe6  mov.l r14,@-r15
+
+## 0x0000ff04 (6 B) — returns 0xffffa430 word; second entry 0xff0a writes 0xffffa574
+{
+  "lines": [
+    "0000ff04  937c  mov.w @(0x10000,pc),r3  ; pool[0x10000]=0xa430
+    "0000ff06  000b  rts
+    "0000ff08  6031  _mov.w @r3,r0
+    "0000ff0a  d241  mov.l @(0x10010,pc),r2  ; pool[0x10010]=0xffffa574 RAM 0xffffa574
+    "0000ff0c  000b  rts
+    "0000ff0e  6020  _mov.b @r2,r0
+    "0000ff10  9377  mov.w @(0x10002,pc),r3  ; pool[0x10002]=0xa428
+    "0000ff12  6430  mov.b @r3,r4
+    "0000ff14  644c  extu.b r4,r4
+    "0000ff16  2448  tst r4,r4

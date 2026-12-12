@@ -1,0 +1,13 @@
+== 0xff04 accessor returns a430 ==
+after e2d4 with all flags clear: a430=0x0000
+ff04() with a430=3 -> r0=0x00000003 (expect 3)
+== 0xedc4 arbitration (fuel_cut_arbitration), r4=param ==
+a464=1,param=0        -> a444=1 a445=1 a430=0x0003 mirrors a4a2=1 a4a3=0
+a465=1 rising,param=6 -> a444=1 a445=0 a430=0x0001 mirrors a4a2=0 a4a3=1
+a465=1 rising,param=0 -> a444=0 a445=1 a430=0x0002 mirrors a4a2=0 a4a3=1
+a465=1 held,param=6   -> a444=0 a445=0 a430=0x0000 mirrors a4a2=0 a4a3=1
+no requests,param=12  -> a444=0 a445=0 a430=0x0000 mirrors a4a2=0 a4a3=0
+== 0xeefa rev_limit_state_update rpm hysteresis ==
+rpm=6000 -> a4ab(>=5500)=1 a4ac(>=9000)=0 (expect 1 0)
+rpm=9500 -> a4ab=1 a4ac=1 (expect 1 1)
+rpm=5000 -> a4ab=0 a4ac=0 (expect 0 0 after hysteresis: 5000<5300)

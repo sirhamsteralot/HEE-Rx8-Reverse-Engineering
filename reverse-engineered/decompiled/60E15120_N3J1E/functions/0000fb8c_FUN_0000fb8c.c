@@ -1,6 +1,9 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * injection_event_cut_update [high]: 324 B. Walks the injection event structs at 0xffffa4b4 (stride 0x58); when the per-event cut byte disagrees with a430 & PTR_DAT_0004e27c[event[0xc]] and the event angle is already past, calls injector_channel_disable 0x85e4 (clears the per-injector enable at 0xffffa017 and the channel TIER bit) or releases the event. Called from 0xf4d8 at 0xf670.
+ */
 /* ROM address: 0x0000fb8c; body bytes: 324; decompiled */
 
-void FUN_0000fb8c(undefined4 param_1,ushort param_2)
+void injection_event_cut_update(undefined4 param_1,ushort param_2)
 
 {
   bool bVar1;
@@ -16,7 +19,7 @@ void FUN_0000fb8c(undefined4 param_1,ushort param_2)
     if ((char *)0xffffa563 < pcVar4) {
       return;
     }
-    uVar7 = param_2 & *(ushort *)((int)&PTR_DAT_0004e27c + (uint)(byte)pcVar4[0xc] * 2);
+    uVar7 = param_2 & *(ushort *)((int)&tbl_injector_channel_bitmask_0004e27c + (uint)(byte)pcVar4[0xc] * 2);
     if ((((pcVar4[1] == '\x01') && (uVar7 == 0)) || ((pcVar4[1] == '\0' && (uVar7 != 0)))) &&
        (iVar2 = FUN_0000fa3a(param_1,*(undefined4 *)(pcVar4 + 8)), 0x167ffff < iVar2)) {
       if (uVar7 == 0) {

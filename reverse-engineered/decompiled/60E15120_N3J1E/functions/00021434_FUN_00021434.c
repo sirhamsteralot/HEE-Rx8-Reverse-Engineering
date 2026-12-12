@@ -11,7 +11,7 @@ void FUN_00021434(void)
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_00030468();
   FUN_000189f8();
-  FUN_00018aea();
+  decel_cut_request_b_calc();
   FUN_00018db8();
   ref_setSR(uVar1);
   return;
