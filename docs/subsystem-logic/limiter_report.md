@@ -404,7 +404,7 @@ demand_ffffa9bc = min(min(max(a9b4, cruise bcf8), c028), a914 ? 13.5 : 100.0);
 
 ### 4.2 Labeling applied
 
-New accepted aliases (this pass): 18 functions, 15 RAM cells, 3 lookup tables,
+New accepted aliases: 18 functions, 15 RAM cells, 3 lookup tables,
 appended to
 [`accepted_function_aliases.tsv`](../investigations/60E15120_N3J1E/labeling/source_review/accepted_function_aliases.tsv),
 [`accepted_ram_aliases.tsv`](../investigations/60E15120_N3J1E/labeling/source_review/accepted_ram_aliases.tsv)
@@ -441,20 +441,24 @@ the `ref_` name `calculateRevLimiterFuelCut` at `0xeefe`.
 
 ### 4.4 Files
 
-- Report: this file. Evidence:
-  [`reviews/limiter/`](../investigations/60E15120_N3J1E/reviews/limiter/) —
-  `rev_limit_request_side.md`, `consumers_limp.md`, `ram_map_request_side.md`,
-  `tables_limiter.md`, `cross_rom_and_docs.md`, `disasm_rev_limit.txt`,
-  `disasm_e910_decision.txt`, `disasm_consumers.txt`, `refs_scan.txt`,
-  `dyn_e2d4.txt`, `dyn_limiter.txt`, `rawbin_reverify_log.txt`,
-  `validation.json`, `README.md`, `REVIEW_NOTES.md`.
-- Label record: [`limiter_labels.json`](../../data/labels/60E15120_N3J1E/limiter_labels.json);
-  generator
-  [`review_limiter_labels.py`](../../utilities/scripts/rx8-pcm-pipeline/review_limiter_labels.py);
-  raw-bin verifier
-  [`verify_limiter_chain.py`](../../utilities/scripts/rx8-pcm-pipeline/verify_limiter_chain.py);
-  tests [`tests/test_limiter.py`](../../tests/test_limiter.py) and
-  [`tests/test_limiter_dynamic.py`](../../tests/test_limiter_dynamic.py).
+| Artifact | Path |
+|---|---|
+| Review evidence (folder) | [`docs/investigations/60E15120_N3J1E/reviews/limiter/`](../investigations/60E15120_N3J1E/reviews/limiter/README.md) |
+| Request-side trace | [`rev_limit_request_side.md`](../investigations/60E15120_N3J1E/reviews/limiter/rev_limit_request_side.md) |
+| Consumer + limp trace | [`consumers_limp.md`](../investigations/60E15120_N3J1E/reviews/limiter/consumers_limp.md) |
+| Request-side RAM map | [`ram_map_request_side.md`](../investigations/60E15120_N3J1E/reviews/limiter/ram_map_request_side.md) |
+| Table dumps | [`tables_limiter.md`](../investigations/60E15120_N3J1E/reviews/limiter/tables_limiter.md) |
+| Cross-ROM + docs survey | [`cross_rom_and_docs.md`](../investigations/60E15120_N3J1E/reviews/limiter/cross_rom_and_docs.md) |
+| Disassembly traces | [`disasm_rev_limit.txt`](../investigations/60E15120_N3J1E/reviews/limiter/disasm_rev_limit.txt), [`disasm_e910_decision.txt`](../investigations/60E15120_N3J1E/reviews/limiter/disasm_e910_decision.txt), [`disasm_consumers.txt`](../investigations/60E15120_N3J1E/reviews/limiter/disasm_consumers.txt) |
+| Pool-reference scan | [`refs_scan.txt`](../investigations/60E15120_N3J1E/reviews/limiter/refs_scan.txt) |
+| Emulator logs | [`dyn_e2d4.txt`](../investigations/60E15120_N3J1E/reviews/limiter/dyn_e2d4.txt), [`dyn_limiter.txt`](../investigations/60E15120_N3J1E/reviews/limiter/dyn_limiter.txt) |
+| Raw-bin re-verify log | [`rawbin_reverify_log.txt`](../investigations/60E15120_N3J1E/reviews/limiter/rawbin_reverify_log.txt) |
+| Review validation + notes | [`validation.json`](../investigations/60E15120_N3J1E/reviews/limiter/validation.json), [`REVIEW_NOTES.md`](../investigations/60E15120_N3J1E/reviews/limiter/REVIEW_NOTES.md) |
+| Label record (JSON) | [`data/labels/60E15120_N3J1E/limiter_labels.json`](../../data/labels/60E15120_N3J1E/limiter_labels.json) |
+| Label generator (idempotent, in `rebuild.sh`) | [`review_limiter_labels.py`](../../utilities/scripts/rx8-pcm-pipeline/review_limiter_labels.py) |
+| Raw-bin verifier | [`verify_limiter_chain.py`](../../utilities/scripts/rx8-pcm-pipeline/verify_limiter_chain.py) |
+| Static tests | [`tests/test_limiter.py`](../../tests/test_limiter.py) |
+| Dynamic emulator tests | [`tests/test_limiter_dynamic.py`](../../tests/test_limiter_dynamic.py) |
 
 ### 4.5 Validation
 

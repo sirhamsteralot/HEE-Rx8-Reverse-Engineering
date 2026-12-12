@@ -35,7 +35,7 @@ committed disassembly and the emulator, per AGENTS.md rule 7. Report:
    11 corpus ROMs; 8/10 stock ROMs share the reference body (relocated),
    the `60E32000` pair does not; the patcher README's "8/10" claim is confirmed.
 
-## Corrections made during this pass
+## Corrections made during review
 
 - `calculateRevLimiterFuelCut` (`ref_`) is keyed at `0xeefe`, the second
   prologue instruction of entry `0xeefa`; the accepted alias

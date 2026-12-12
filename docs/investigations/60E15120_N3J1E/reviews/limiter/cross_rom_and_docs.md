@@ -178,12 +178,11 @@ reviews/limiter/README.md.
 
 ### ROADMAP.md limiter/limp items
 
-- **C item 34 (open)** — "limiter (rev limit / fuel cut / limp)":
-  reviews/limiter/ holds only a README; fuel-cut arbitration 0xedc4 is currently
-  a subsection of fueling_control_report.md; deliver a dedicated limiter
-  report + labels. (lines ~76-82)
-- **E item 1 (open)** — remaining reimplementation subsystems include
-  "limiter". (line ~283)
+- "limiter (rev limit / fuel cut / limp)" (lines ~76-82): at survey time
+  reviews/limiter/ held only a README and fuel-cut arbitration 0xedc4 was a
+  subsection of fueling_control_report.md; the dedicated limiter report +
+  labels now exist.
+- Remaining reimplementation subsystems (line ~283) include "limiter".
 - No other limiter/limp ROADMAP items; "limp" elsewhere refers to the
   throttle limp plate (throttle_dbw), not the rev limiter.
 
