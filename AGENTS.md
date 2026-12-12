@@ -48,7 +48,8 @@ only decisions, summaries, and links in the main context.
   subsystem, reference `submodules/` by path + pinned commit instead of
   reading, and load `docs/agent/` detail docs on demand.
 - **Roles and spawn templates:** the standard child roles (scout, explorer,
-  reviewer, scribe) with paste-ready `instructions` blocks live in
+  reviewer, scribe) are spawnable profiles in [`.vibe/agents/`](.vibe/agents/)
+  (per-role model + thinking), with paste-ready `instructions` fallbacks in
   [`skills/agent-delegation/`](skills/agent-delegation/SKILL.md); the full
   process in [`docs/agent/delegation.md`](docs/agent/delegation.md).
 

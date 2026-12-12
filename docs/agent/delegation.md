@@ -27,10 +27,16 @@ Never delegate: rule interpretation, approvals, commits, PRs, merges.
 
 ## Child lifecycle
 
-1. `tools.agents.spawn({ name, message, instructions })` — returns
-   immediately. `instructions` is a role template from the skill (a child
-   does not inherit the main agent's instructions); `message` is the scoped
-   task.
+1. `tools.agents.spawn({ name, message, config_name })` — returns
+   immediately. `config_name` is a named subagent profile from
+   [`.vibe/agents/`](../../.vibe/agents/) (`scout`, `explorer`, `reviewer`,
+   `scribe`): the profile carries the role's `instructions` plus its model
+   and thinking level, so spawn with it whenever the profiles are available
+   (the subagent list is fixed at session start — restart the session after
+   adding or changing a profile). Fallback when they are not: spawn with
+   `instructions` instead, pasting a role template from the skill (a child
+   does not inherit the main agent's instructions). Either way `message` is
+   the scoped task.
 2. `wait` — the child's result arrives as a message.
 3. Follow-ups on the same subject go to the same child via
    `tools.agents.send_message` (it keeps its context). Spawn a new child
@@ -41,6 +47,17 @@ Never delegate: rule interpretation, approvals, commits, PRs, merges.
 
 Naming: `<role>-<kebab-slug>`, unique per session (`scout-fuel-pump`,
 `review-knock-clamp`).
+
+## Subagent profiles and model assignment
+
+Each role also has a spawnable profile in [`.vibe/agents/`](../../.vibe/agents/)
+(`agent_type = "subagent"`) that pins its model and thinking level — chosen
+from 2026-12 benchmark and list-price data so cheap, high-volume roles (scout,
+scribe) run on the cheapest adequate model at low thinking while deep or
+adversarial roles (explorer, reviewer) run on the agentic leader at high/max
+thinking. The assignment table and rationale live in the skill's "Model and
+thinking assignments" section; the role `instructions` are mirrored between
+the skill templates and the profiles — keep them in sync.
 
 ## Scoping every child
 
@@ -81,7 +98,7 @@ await tools.agents.spawn({
   name: "scout-fuel-pump",
   message: "Which function drives the fuel-pump relay output? Scope: label "
     + "TSVs for 60E15120_N3J1E. Return paths + 0x addresses only.",
-  instructions: "<COMMON + scout template from skills/agent-delegation>",
+  config_name: "scout", // profile from .vibe/agents/; fallback: instructions: "<COMMON + scout template from skills/agent-delegation>"
 });
 await wait({ timeout_ms: 600000 });
 ```
