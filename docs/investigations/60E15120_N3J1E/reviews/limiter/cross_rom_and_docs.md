@@ -119,12 +119,13 @@ addresses, by file (path — what/where):
   fuel-cut arbitration: 0xedc4 `fuel_cut_arbitration` (a444/a445 ← a464/a465),
   0x18cfe `fuel_cut_rpm_condition`, 0xee82 `rev_limit_conditionals`, 0xee64
   `rev_limit_fuel_cut_init`; memory map rows for 0xffffa444/a445/a464/a465/
-  a4a2/a4a3 etc.; open items: requesters of a464/a465 (0xf960, tables
-  0x4e27c/0x4e2c8).
+  a4a2/a4a3 etc.; the former open item "requesters of a464/a465" is resolved
+  in §10.2/§10.11: the sole writer of both requests is the rev-limit decision
+  0xe910; 0xf960 is the per-channel consumer (tables 0x4e27c/0x4e2c8).
 - `docs/investigations/60E15120_N3J1E/reviews/fueling/README.md` — scope
   includes "fuel cut / rev limit"; §4 "Fuel-cut requesters of a464/a465 and
-  the 0x4e27c/0x4e2c8 tables"; lists 0xee82 `rev_limit_conditionals`,
-  0xee64 `rev_limit_fuel_cut_init`.
+  the 0x4e27c/0x4e2c8 tables" (resolved in its §9: sole writer 0xe910);
+  lists 0xee82 `rev_limit_conditionals`, 0xee64 `rev_limit_fuel_cut_init`.
 - `docs/architecture/design/README.md` — lines ~365/~377: call-graph rows
   `fuel_cut_rpm_condition 0x18cfe`, `rev_limit_conditionals 0xee82`, and
   "fuel cut / rev limit: fuel_cut_arbitration 0xedc4 (a444/a445 <- a464/a465)".
