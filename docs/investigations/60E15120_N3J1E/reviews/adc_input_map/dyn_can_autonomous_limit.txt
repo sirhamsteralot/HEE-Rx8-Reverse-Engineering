@@ -1,0 +1,5 @@
+AN25=0x8000 -> 0xffff9f16=0x8000 -> 0xffffc6ac=2.5 V
+UDS RX buf 0xffffddc8: 03 22 17 82
+diag22 state: d1ea=0x5aa5 d1e8=0xa5 d1ec=0xa5
+reassembled responses: []
+ring 0xffffd962 first 8: 5a a5 a5 5a 5a a5 a5 5a

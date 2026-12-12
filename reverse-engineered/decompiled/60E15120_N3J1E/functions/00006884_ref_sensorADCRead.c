@@ -1,5 +1,6 @@
 /* [ADDITIONAL SOURCE REVIEW]
  * adc_scan_sweep_all_channels [high]: was ref_sensorADCRead. Starts ADCSR0/1/2 scans, ADST via ADCR 0x20, busy-waits ADCSR bit7 (ADF), then copies ADDR0H..ADDR31H into 0xffff9ee4..0xffff9f22 (maf ADDR3H -> 0xffff9eea, apv ADDR6H -> 0xffff9ef0, knock ADDR10H -> 0xffff9ef8). Emulator: harness.call(0x6884) landed scripted channels in those RAM cells.
+ * RAM 0xffff9ee4 adc_result_array_base (uint16): Base of the 32-channel result array (ANn -> 0xffff9ee4 + 2n, cells 0xffff9ee4..0xffff9f22), latched by the sweep 0x6884 (dest base pool 0x6a1c) and the harvests 0x6b94/0x6c4c/0x6cdc; also used as base+offset by consumers (pools 0x6a1c, 0x6c48, 0x6d74, 0x9604, 0xb4b8, 0x1b11c, 0x35968).
  */
 /* ROM address: 0x00006884; body bytes: 350; decompiled */
 
@@ -45,7 +46,7 @@ void adc_scan_sweep_all_channels(void)
   do {
     bVar1 = ADCSR2_B;
   } while ((bVar1 & 0x80) == 0);
-  DAT_ffff9ee4 = ADDR0H_B;
+  adc_result_array_base_ffff9ee4 = ADDR0H_B;
   DAT_ffff9ee6 = ADDR1H_B;
   DAT_ffff9ee8 = ADDR2H_B;
   maf_adc_raw_ffff9eea = ADDR3H_B;
@@ -53,11 +54,11 @@ void adc_scan_sweep_all_channels(void)
   adc_an5_pedal_raw_ffff9eee = ADDR5H_B;
   adc6_raw_apv_position_ffff9ef0 = ADDR6H_B;
   DAT_ffff9ef2 = ADDR7H_B;
-  DAT_ffff9ef4 = ADDR8H_B;
+  adc_an8_raw_ffff9ef4 = ADDR8H_B;
   adc_an9_raw_ffff9ef6 = ADDR9H_B;
   knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
   DAT_ffff9efa = ADDR11H_B;
-  DAT_ffff9efc = ADDR12H_B;
+  adc_an12_raw_ffff9efc = ADDR12H_B;
   DAT_ffff9efe = ADDR13H_B;
   adc_an14_battery_raw_ffff9f00 = ADDR14H_B;
   DAT_ffff9f02 = ADDR15H_B;
@@ -70,9 +71,9 @@ void adc_scan_sweep_all_channels(void)
   DAT_ffff9f10 = ADDR22H_B;
   DAT_ffff9f12 = ADDR23H_B;
   DAT_ffff9f14 = ADDR24H_B;
-  DAT_ffff9f16 = ADDR25H_B;
-  DAT_ffff9f18 = ADDR26H_B;
-  DAT_ffff9f1a = ADDR27H_B;
+  adc_an25_raw_ffff9f16 = ADDR25H_B;
+  adc_an26_raw_ffff9f18 = ADDR26H_B;
+  adc_an27_raw_ffff9f1a = ADDR27H_B;
   adc_an28_ect_raw_ffff9f1c = ADDR28H_B;
   adc_an29_iat_raw_ffff9f1e = ADDR29H_B;
   DAT_ffff9f20 = ADDR30H_B;

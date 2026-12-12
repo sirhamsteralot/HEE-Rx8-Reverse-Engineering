@@ -15,12 +15,12 @@ uint adc_bank1_eoc_pair_service(void)
   if (adc_external_trigger_armed_ffff9f27 == '\0') {
     uVar1 = (uint)adc_bank1_isr_mode_ffff9f25;
     if (uVar1 == 1) {
-      uVar1 = FUN_0000b0a6();
+      uVar1 = candidate_an11_an23_pair_read_alt();
       return uVar1;
     }
   }
   else {
-    uVar1 = FUN_0000b1da();
+    uVar1 = candidate_an11_an23_pair_read();
     adc_external_trigger_armed_ffff9f27 = '\0';
   }
   return uVar1;

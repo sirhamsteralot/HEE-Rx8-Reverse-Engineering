@@ -24,7 +24,7 @@ uint adc_bank0_result_harvest(void)
     DAT_ffff9efa = ADDR11H_B;
     knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
     adc_an9_raw_ffff9ef6 = ADDR9H_B;
-    DAT_ffff9ef4 = ADDR8H_B;
+    adc_an8_raw_ffff9ef4 = ADDR8H_B;
 LAB_00006be0:
     DAT_ffff9ef2 = ADDR7H_B;
     adc6_raw_apv_position_ffff9ef0 = ADDR6H_B;
@@ -48,7 +48,7 @@ LAB_00006be0:
   DAT_ffff9ee6 = ADDR1H_B;
   uVar2 = (uint)DAT_ffff9ee6;
 LAB_00006c0a:
-  DAT_ffff9ee4 = ADDR0H_B;
+  adc_result_array_base_ffff9ee4 = ADDR0H_B;
   adc_group0_stuck_flag_ffff9f2a = 0;
   DAT_ffff9f29 = 0;
   return uVar2;

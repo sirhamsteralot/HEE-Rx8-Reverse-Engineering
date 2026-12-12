@@ -1,0 +1,4 @@
+booted, pc=0x00003dac
+AN25=0x8000 -> cell 0xffff9f16=0x8000 -> 0xffffc6ac=2.5 V
+UDS RX buf 0xffffddc8: 03 22 17 82 00 00 00 00
+after task run, tx_log:

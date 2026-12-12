@@ -233,6 +233,11 @@
         "call_claims": 0,
         "pool_claims": 0
       },
+      "reviews/adc_input_map/README.md": {
+        "reg_pairs": 0,
+        "call_claims": 0,
+        "pool_claims": 0
+      },
       "reviews/alternator_control/README.md": {
         "reg_pairs": 0,
         "call_claims": 0,
@@ -383,15 +388,15 @@
         "word_assigns": 1
       },
       "accepted_function_aliases.tsv": {
-        "reg_pairs": 61,
+        "reg_pairs": 65,
         "call_claims": 7,
         "pool_claims": 16,
-        "word_assigns": 500,
+        "word_assigns": 506,
         "desc_claims": 1
       }
     },
-    "tsv_rows": 852,
-    "labels_json_checked": 34
+    "tsv_rows": 860,
+    "labels_json_checked": 35
   },
   "notes": [],
   "failures": [],

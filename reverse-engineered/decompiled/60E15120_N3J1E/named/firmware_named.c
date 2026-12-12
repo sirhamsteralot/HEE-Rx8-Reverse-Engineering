@@ -9270,7 +9270,7 @@ void ref_getSensorStuff__(void)
   FUN_00007290();
   pedal_adc_raw_to_volts();
   FUN_00007398();
-  FUN_0000d13c();
+  candidate_an26_baro_kpa_calc();
   FUN_0000b398();
   ref_getRearO2Voltage();
   ref_fuelingInit__();
@@ -9855,6 +9855,7 @@ void FUN_00006846(void)
 
 /* [ADDITIONAL SOURCE REVIEW]
  * adc_scan_sweep_all_channels [high]: was ref_sensorADCRead. Starts ADCSR0/1/2 scans, ADST via ADCR 0x20, busy-waits ADCSR bit7 (ADF), then copies ADDR0H..ADDR31H into 0xffff9ee4..0xffff9f22 (maf ADDR3H -> 0xffff9eea, apv ADDR6H -> 0xffff9ef0, knock ADDR10H -> 0xffff9ef8). Emulator: harness.call(0x6884) landed scripted channels in those RAM cells.
+ * RAM 0xffff9ee4 adc_result_array_base (uint16): Base of the 32-channel result array (ANn -> 0xffff9ee4 + 2n, cells 0xffff9ee4..0xffff9f22), latched by the sweep 0x6884 (dest base pool 0x6a1c) and the harvests 0x6b94/0x6c4c/0x6cdc; also used as base+offset by consumers (pools 0x6a1c, 0x6c48, 0x6d74, 0x9604, 0xb4b8, 0x1b11c, 0x35968).
  */
 /* ROM address: 0x00006884; body bytes: 350; decompiled */
 
@@ -9900,7 +9901,7 @@ void adc_scan_sweep_all_channels(void)
   do {
     bVar1 = ADCSR2_B;
   } while ((bVar1 & 0x80) == 0);
-  DAT_ffff9ee4 = ADDR0H_B;
+  adc_result_array_base_ffff9ee4 = ADDR0H_B;
   DAT_ffff9ee6 = ADDR1H_B;
   DAT_ffff9ee8 = ADDR2H_B;
   maf_adc_raw_ffff9eea = ADDR3H_B;
@@ -9908,11 +9909,11 @@ void adc_scan_sweep_all_channels(void)
   adc_an5_pedal_raw_ffff9eee = ADDR5H_B;
   adc6_raw_apv_position_ffff9ef0 = ADDR6H_B;
   DAT_ffff9ef2 = ADDR7H_B;
-  DAT_ffff9ef4 = ADDR8H_B;
+  adc_an8_raw_ffff9ef4 = ADDR8H_B;
   adc_an9_raw_ffff9ef6 = ADDR9H_B;
   knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
   DAT_ffff9efa = ADDR11H_B;
-  DAT_ffff9efc = ADDR12H_B;
+  adc_an12_raw_ffff9efc = ADDR12H_B;
   DAT_ffff9efe = ADDR13H_B;
   adc_an14_battery_raw_ffff9f00 = ADDR14H_B;
   DAT_ffff9f02 = ADDR15H_B;
@@ -9925,9 +9926,9 @@ void adc_scan_sweep_all_channels(void)
   DAT_ffff9f10 = ADDR22H_B;
   DAT_ffff9f12 = ADDR23H_B;
   DAT_ffff9f14 = ADDR24H_B;
-  DAT_ffff9f16 = ADDR25H_B;
-  DAT_ffff9f18 = ADDR26H_B;
-  DAT_ffff9f1a = ADDR27H_B;
+  adc_an25_raw_ffff9f16 = ADDR25H_B;
+  adc_an26_raw_ffff9f18 = ADDR26H_B;
+  adc_an27_raw_ffff9f1a = ADDR27H_B;
   adc_an28_ect_raw_ffff9f1c = ADDR28H_B;
   adc_an29_iat_raw_ffff9f1e = ADDR29H_B;
   DAT_ffff9f20 = ADDR30H_B;
@@ -10065,12 +10066,12 @@ uint adc_bank1_eoc_pair_service(void)
   if (adc_external_trigger_armed_ffff9f27 == '\0') {
     uVar1 = (uint)adc_bank1_isr_mode_ffff9f25;
     if (uVar1 == 1) {
-      uVar1 = FUN_0000b0a6();
+      uVar1 = candidate_an11_an23_pair_read_alt();
       return uVar1;
     }
   }
   else {
-    uVar1 = FUN_0000b1da();
+    uVar1 = candidate_an11_an23_pair_read();
     adc_external_trigger_armed_ffff9f27 = '\0';
   }
   return uVar1;
@@ -10103,7 +10104,7 @@ uint adc_bank0_result_harvest(void)
     DAT_ffff9efa = ADDR11H_B;
     knock_sensor_adc_raw_ffff9ef8 = ADDR10H_B;
     adc_an9_raw_ffff9ef6 = ADDR9H_B;
-    DAT_ffff9ef4 = ADDR8H_B;
+    adc_an8_raw_ffff9ef4 = ADDR8H_B;
 LAB_00006be0:
     DAT_ffff9ef2 = ADDR7H_B;
     adc6_raw_apv_position_ffff9ef0 = ADDR6H_B;
@@ -10127,7 +10128,7 @@ LAB_00006be0:
   DAT_ffff9ee6 = ADDR1H_B;
   uVar2 = (uint)DAT_ffff9ee6;
 LAB_00006c0a:
-  DAT_ffff9ee4 = ADDR0H_B;
+  adc_result_array_base_ffff9ee4 = ADDR0H_B;
   adc_group0_stuck_flag_ffff9f2a = 0;
   DAT_ffff9f29 = 0;
   return uVar2;
@@ -10177,10 +10178,10 @@ LAB_00006ca0:
   adc_an14_battery_raw_ffff9f00 = ADDR14H_B;
   DAT_ffff9efe = ADDR13H_B;
 LAB_00006cd2:
-  DAT_ffff9efc = ADDR12H_B;
+  adc_an12_raw_ffff9efc = ADDR12H_B;
   adc_group1_stuck_flag_ffff9f2d = 0;
   DAT_ffff9f2c = 0;
-  return (int)DAT_ffff9efc;
+  return (int)adc_an12_raw_ffff9efc;
 }
 
 
@@ -10241,10 +10242,10 @@ char adc_read_ect_iat_group(void)
     }
     goto LAB_00006d42;
   }
-  DAT_ffff9f1a = ADDR27H_B;
-  DAT_ffff9f18 = ADDR26H_B;
+  adc_an27_raw_ffff9f1a = ADDR27H_B;
+  adc_an26_raw_ffff9f18 = ADDR26H_B;
   cVar1 = '2';
-  DAT_ffff9f16 = ADDR25H_B;
+  adc_an25_raw_ffff9f16 = ADDR25H_B;
 LAB_00006d42:
   DAT_ffff9f14 = ADDR24H_B;
   adc_group2_stuck_flag_ffff9f30 = 0;
@@ -14985,7 +14986,7 @@ void ref_misfireDetectInit_(void)
   DAT_ffffa203 = 0;
   DAT_ffffa204 = 0;
   DAT_ffffa1f8 = 0x8f5c;
-  DAT_ffffa1e0 = 0;
+  an12_lambda_raw_clamped_ffffa1e0 = 0;
   DAT_ffffa1f4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8030);
   DAT_ffffa208 = 0;
   DAT_ffffa206 = 0;
@@ -15061,7 +15062,7 @@ void FUN_0000acfc(void)
   if (DAT_ffffa207 != -1) {
     DAT_ffffa207 = DAT_ffffa207 + '\x01';
   }
-  FUN_0000ad40();
+  candidate_an12_lambda_raw_process();
   ref_setSR(uVar1);
   return;
 }
@@ -15135,13 +15136,18 @@ uint jump_to_adc_pair_correlation_fault_compute(void)
 /* [CROSS-ECU / RX8DEFS REVIEW]
  * Descriptor 0x000697ec: Lambda Sensor Scaling (RX8Defs data pointer, axes and dimensions match).
  */
+/* [ADDITIONAL SOURCE REVIEW]
+ * an12_lambda_raw_process [medium]: Reads AN12 cell 0xffff9efc (pool 0xae88), clamps vs 0xffffa1f8 +/- 0x41 -> 0xffffa1e0 (pool 0xae7c) = raw x (-0.625) x 5/65536 + 1.75, filters (k=0.3439) -> 0xffffa1d0, scales via tbl_ 0x697ec -> 0xffffa1cc (pool 0xae80 = 0xffffa207 region); called from 0xacfc via pool 0x6520 at 0x6406; gated by the AN11/AN23 correlation ratio >= 15233.0. PID 0x1153 / 0x0034. Resolves the unconsumed-AN12 gap; front wideband O2, terminals 2B/2C (candidate, D2).
+ * RAM 0xffff9efc adc_an12_raw (uint16): AN12 result cell (ADDR12H_B 0xfffff820); consumed by 0xad40 an12_lambda_raw_process. Previously listed as unconsumed - corrected.
+ * RAM 0xffffa1e0 an12_lambda_raw_clamped (float): Clamped/scaled AN12 raw -> 0xffffa1e0 (pool 0xae7c) in 0xad40; intermediate 0xffffa1d0 (filtered), final 0xffffa1cc (tbl_ 0x697ec).
+ */
 /* ROM address: 0x0000ad40; body bytes: 316; decompiled_with_warnings */
 
 /* WARNING: Removing unreachable block (ram,0x0000ae28) */
 /* Unique exact-byte match to related 60E0FC00 function at 0000ad40 (316 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0000ad40(void)
+void candidate_an12_lambda_raw_process(void)
 
 {
   float fVar1;
@@ -15150,24 +15156,24 @@ void FUN_0000ad40(void)
   
   arg3 = 0.0;
   if (3 < DAT_ffffa207) {
-    local_20 = DAT_ffff9efc;
-    if (DAT_ffffa1f8 + 0x41 < (uint)DAT_ffff9efc) {
+    local_20 = adc_an12_raw_ffff9efc;
+    if (DAT_ffffa1f8 + 0x41 < (uint)adc_an12_raw_ffff9efc) {
       local_20 = DAT_ffffa1f8 + 0x41;
     }
     if ((int)(uint)local_20 < (int)(DAT_ffffa1f8 - 0x41)) {
       local_20 = DAT_ffffa1f8 - 0x41;
     }
     DAT_ffffa1f8 = local_20;
-    DAT_ffffa1e0 = (float)local_20 * -0.625 * 7.6293945e-05 + 1.75;
+    an12_lambda_raw_clamped_ffffa1e0 = (float)local_20 * -0.625 * 7.6293945e-05 + 1.75;
     if (((DAT_ffffa208 < 0x14) && (DAT_ffffa203 == '\x01')) && (15233.0 <= adc_pair_ratio_raw_ffffa1d8)) {
       DAT_ffffa208 = DAT_ffffa208 + 1;
-      DAT_ffffa1f4 = DAT_ffffa1f4 + DAT_ffffa1e0;
+      DAT_ffffa1f4 = DAT_ffffa1f4 + an12_lambda_raw_clamped_ffffa1e0;
       fVar1 = rx8_clamp_float(DAT_ffffa1f4 / ((float)DAT_ffffa208 + 1.0),0.0,0.0);
       ref_updateMemoryAtAddress_float_VAL_ADDR(fVar1,&DAT_ffff8030);
     }
   }
   fVar1 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(arg3,&DAT_ffff8030);
-  DAT_ffffa1d0 = rx8_first_order_filter(DAT_ffffa1e0 - fVar1,DAT_ffffa1d0,0.3439,arg3);
+  DAT_ffffa1d0 = rx8_first_order_filter(an12_lambda_raw_clamped_ffffa1e0 - fVar1,DAT_ffffa1d0,0.3439,arg3);
   DAT_ffffa1cc = lookup_2d_descriptor_scaled(DAT_ffffa1d0,&tbl_lambda_sensor_scaling_000697ec);
   return;
 }
@@ -15244,6 +15250,7 @@ uint adc_pair_correlation_fault_compute(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
+ * an11_an23_pair_read_alt [medium]: Reads ADDR23H_B 0xfffff836 (pool 0xb13c) -> 0xffffa1fa (existing adc_an23_sample_a) and ADDR11H_B 0xfffff816 -> 0xffffa1fe (existing adc_an11_sample_a); the O2-correlation pair service alternate path (0xb1da is the primary). Ratio chain 0xaee8 -> 0xffffa1d4/a1d8, flags 0xffffa1dc/dd, DTC P0131/P0132/P0133.
  * RAM 0xffffa1fa adc_an23_sample_a (uint16): Word @0xfffff836 (ADDR23H, ADC AN23) sampled in the ADC EOC bank1 chain (0x6b60 -> 0xb0a6).
  * RAM 0xffffa1fe adc_an11_sample_a (uint16): Word @0xfffff816 (ADDR11H, ADC AN11; pool word 0xfffff836 + add -0x20, ROM-verified at 0xb0d2).
  */
@@ -15252,7 +15259,7 @@ uint adc_pair_correlation_fault_compute(void)
 /* Unique exact-byte match to related 60E0FC00 function at 0000b0a6 (110 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0000b0a6(void)
+void candidate_an11_an23_pair_read_alt(void)
 
 {
   DAT_ffffa206 = DAT_ffffa206 + 1;
@@ -15316,6 +15323,7 @@ void FUN_0000b114(char param_1)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
+ * an11_an23_pair_read [medium]: Reads ADDR11H_B 0xfffff816 (pool 0xb212 region) -> 0xffffa200 (adc_an11_sample_b) and ADDR23H_B 0xfffff836 -> 0xffffa1fc (adc_an23_sample_b); primary O2-correlation pair service gating the AN12 lambda chain.
  * RAM 0xffffa1fc adc_an23_sample_b (uint16): Second AN23 sample (0xb1da, same pool word 0xfffff836).
  * RAM 0xffffa200 adc_an11_sample_b (uint16): Second AN11 sample.
  */
@@ -15324,7 +15332,7 @@ void FUN_0000b114(char param_1)
 /* Unique exact-byte match to related 60E0FC00 function at 0000b1da (40 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0000b1da(void)
+void candidate_an11_an23_pair_read(void)
 
 {
   if (DAT_ffffa205 == '\0') {
@@ -17372,18 +17380,23 @@ undefined4 * crank_edge_period_update(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * an26_baro_kpa_calc [medium]: Reads AN26 cell 0xffff9f18 (pool 0xd1b0), converts to kPa 0xffffa3dc = V x 25.325 + 0.0182 (pools 0xd1b4 = 0xffffa3e2, 0xd1bc = 0x2510, data 0x6c170) and fault flag 0xffffa3e0, window check -> 0xffffad14 (0xd144). Matches the baro chain of load_fueling_report. PID 0x16b3 / 0x0033. Terminals 5S/4K (candidate, D2).
+ * RAM 0xffff9f18 adc_an26_raw (uint16): AN26 result cell (ADDR26H_B 0xfffff844); consumed by 0xd13c an26_baro_kpa_calc and 0x1ad3c an26_volts_to_ad10. Previously listed as unconsumed - corrected.
+ * RAM 0xffffa3dc baro_pressure_kpa (float): Baro pressure kPa = V x 25.325 + 0.0182 from AN26, written by 0xd13c; fault flag 0xffffa3e0, window cell 0xffffad14.
+ */
 /* ROM address: 0x0000d13c; body bytes: 8; decompiled */
 
-undefined4 FUN_0000d13c(void)
+undefined4 candidate_an26_baro_kpa_calc(void)
 
 {
   undefined4 uVar1;
   float fVar2;
   
-  DAT_ffffa3e2 = DAT_ffff9f18;
-  DAT_ffffa3e2 = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f18,DAT_ffff9f18,0x100);
+  DAT_ffffa3e2 = adc_an26_raw_ffff9f18;
+  DAT_ffffa3e2 = rx8_blend_s32_u16_weight_over_256(adc_an26_raw_ffff9f18,adc_an26_raw_ffff9f18,0x100);
   fVar2 = (float)rx8_decode_u16_affine(0x38a00000,0,(int)(short)DAT_ffffa3e2);
-  DAT_ffffa3dc = fVar2 * 25.325 + 0.0182;
+  baro_pressure_kpa_ffffa3dc = fVar2 * 25.325 + 0.0182;
   if (DAT_ffffa3e2 < 0xf5c3) {
     if (0xa3c < DAT_ffffa3e2) {
       DAT_ffffa3e0 = 0;
@@ -17410,9 +17423,9 @@ undefined4 ref_getBaroSensorVal(void)
   undefined4 uVar1;
   float fVar2;
   
-  DAT_ffffa3e2 = rx8_blend_s32_u16_weight_over_256(DAT_ffff9f18,DAT_ffffa3e2,0x100);
+  DAT_ffffa3e2 = rx8_blend_s32_u16_weight_over_256(adc_an26_raw_ffff9f18,DAT_ffffa3e2,0x100);
   fVar2 = (float)rx8_decode_u16_affine(0x38a00000,0,(int)(short)DAT_ffffa3e2);
-  DAT_ffffa3dc = fVar2 * 25.325 + 0.0182;
+  baro_pressure_kpa_ffffa3dc = fVar2 * 25.325 + 0.0182;
   if (DAT_ffffa3e2 < 0xf5c3) {
     if (0xa3c < DAT_ffffa3e2) {
       DAT_ffffa3e0 = 0;
@@ -28297,7 +28310,7 @@ void FUN_00019640(void)
   key_input_pf15_sample();
   FUN_0000e0e4();
   FUN_00025600();
-  FUN_000268dc();
+  candidate_an8_volts_scaling();
   FUN_000268f8();
   FUN_00026908();
   FUN_00032094();
@@ -28306,7 +28319,7 @@ void FUN_00019640(void)
   FUN_0000e1b0();
   FUN_00018f44();
   FUN_00019ef8();
-  FUN_0001ad3c();
+  an26_volts_to_ad10();
   FUN_0001ad54();
   FUN_0001ad8c();
   FUN_0001a1b8();
@@ -28324,14 +28337,14 @@ void FUN_00019640(void)
   FUN_0002bb74();
   FUN_00024fcc();
   FUN_00043a7c();
-  ref_calculateCruiseControlSwitchVolt();
+  cruise_switch_volts_read();
   FUN_000320bc();
   FUN_0002ced8();
   get_ac_switch_status();
   FUN_000312f8();
   FUN_00031318();
   knock_condition_snapshots_init();
-  ref_pcmBoardTempADCtoVolts();
+  pcm_board_temp_adc_to_volts();
   FUN_0003ebe4();
   FUN_00049490();
   FUN_0004ae24();
@@ -28435,7 +28448,7 @@ void FUN_00019950(void)
   FUN_00025614();
   FUN_0002561e();
   ref_filterBatteryVoltage();
-  FUN_000268dc();
+  candidate_an8_volts_scaling();
   FUN_000268f8();
   FUN_00026908();
   FUN_0001a686();
@@ -28506,7 +28519,7 @@ void FUN_00019aa0(void)
   FUN_0001a614();
   apv_position_voltage_scale();
   ref_getApvVoltageRange();
-  ref_calculateCruiseControlSwitchVolt();
+  cruise_switch_volts_read();
   FUN_0002be40();
   ref_setGearBools();
   FUN_0002c15a();
@@ -28593,9 +28606,9 @@ void FUN_00019d24(void)
   FUN_0001be6e();
   FUN_0001be98();
   FUN_0001bf94();
-  FUN_0001ad3c();
+  an26_volts_to_ad10();
   FUN_0001ad54();
-  ref_pcmBoardTempADCtoVolts();
+  pcm_board_temp_adc_to_volts();
   ref_setSR(uVar1);
   return;
 }
@@ -29497,15 +29510,18 @@ char FUN_0001ac00(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * an26_volts_to_ad10 [high]: Reads AN26 cell 0xffff9f18 (pool 0x1ad78), scales raw x 5/65536 (via 0x24c0, f32 0x38a00000) and stores f32 volts to 0xffffad10 (pool 0x1ad70) -- the sole writer of 0xffffad10, the input of the 0.2/4.8 V sanity check (P0107/P0108) whose writer the sensor report could not locate. Readers 0x3c2bc/0x3c3d4/0x556da/0x56fb0; PID 0x16b3 (handler 0x56faa). Called at 0x1968a (FUN_00019640) and 0x19d70 (FUN_00019d24).
+ */
 /* ROM address: 0x0001ad3c; body bytes: 24; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0001b7ec (24 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_0001ad3c(void)
+void an26_volts_to_ad10(void)
 
 {
-  inferred_ram_ad10_ffffad10_ffffad10 = rx8_decode_u16_affine(0x38a00000,0,(int)DAT_ffff9f18);
+  inferred_ram_ad10_ffffad10_ffffad10 = rx8_decode_u16_affine(0x38a00000,0,(int)adc_an26_raw_ffff9f18);
   return;
 }
 
@@ -29518,7 +29534,7 @@ void FUN_0001ad3c(void)
 char FUN_0001ad54(void)
 
 {
-  inferred_barometric_pressure_ffffad14 = DAT_ffffa3dc;
+  inferred_barometric_pressure_ffffad14 = baro_pressure_kpa_ffffa3dc;
   if (DAT_ffffc5d7 == '\x01') {
     inferred_barometric_pressure_ffffad14 = 0x42ca999a;
   }
@@ -38375,16 +38391,21 @@ void alternator_pid_task(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * an8_volts_scaling [medium]: Reads AN8 cell 0xffff9ef4 (pool 0x26924), scales raw x 20/65536 (f32 pool 0x26928 = 0x39a00000 via rx8_decode_u16_affine 0x24c0) and stores f32 to 0xffffb650 (pool 0x26918) and 0xffffb654 (pool 0x2691a); also touches 0xffffb58c (pool 0x2691c) and calls 0x74d34 (pool 0x26930). Consumers: charging/overvoltage DTC timers 0x257b4/0x2590a/0x25a3c/0x2635c; PID 0x16e9 reads 0xffffb654 (handler 0x56fe6). Emulator sweep verified. Resolves the sensor report's unconsumed-AN8 gap; vehicle-side 'generator output #2' meaning is terminal 2T (candidate, D2).
+ * RAM 0xffff9ef4 adc_an8_raw (uint16): AN8 result cell (ADDR8H_B 0xfffff810); consumed by 0x268dc an8_volts_scaling -> 0xffffb650/b654. Previously listed as unconsumed in the sensor report - corrected.
+ * RAM 0xffffb650 an8_volts_a (float): f32 volts from AN8 written by 0x268dc (pool 0x26918); second copy at 0xffffb654 (existing inferred_ram_b654).
+ */
 /* ROM address: 0x000268dc; body bytes: 28; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 00027200 (28 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void FUN_000268dc(void)
+void candidate_an8_volts_scaling(void)
 
 {
-  DAT_ffffb650 = rx8_decode_u16_affine(0x39a00000,0,(int)DAT_ffff9ef4);
-  inferred_ram_b654_ffffb654_ffffb654 = DAT_ffffb650;
+  an8_volts_a_ffffb650 = rx8_decode_u16_affine(0x39a00000,0,(int)adc_an8_raw_ffff9ef4);
+  inferred_ram_b654_ffffb654_ffffb654 = an8_volts_a_ffffb650;
   return;
 }
 
@@ -43881,15 +43902,19 @@ char FUN_0002bdae(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * cruise_switch_volts_read [high]: Inherited ref_ label ref_calculateCruiseControlSwitchVolt. Reads AN27 cell 0xffff9f1a (pool 0x2beec), scales raw x 5/65536 (via 0x24c0, pool 0x2bef4) -> f32 0xffffbc30 (pool 0x2bedc); fault path 0x8664 (pool 0x2bede), switch-code chain 0x3dc70 (pool 0x2bef8); read by 0x2be28/0x2be50 and 0x2e2cc; PID 0xa216 (handler 0x5705c). Terminal 5V cruise control switch (D2).
+ * RAM 0xffff9f1a adc_an27_raw (uint16): AN27 result cell (ADDR27H_B 0xfffff846); consumed by 0x2be18 cruise_switch_volts_read -> 0xffffbc30. Previously listed as unconsumed - corrected.
+ */
 /* ROM address: 0x0002be18; body bytes: 24; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0002c5d0 (24 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void ref_calculateCruiseControlSwitchVolt(void)
+void cruise_switch_volts_read(void)
 
 {
-  inferred_ram_bc30_ffffbc30_ffffbc30 = rx8_decode_u16_affine(0x38a00000,0,(int)DAT_ffff9f1a);
+  inferred_ram_bc30_ffffbc30_ffffbc30 = rx8_decode_u16_affine(0x38a00000,0,(int)adc_an27_raw_ffff9f1a);
   return;
 }
 
@@ -60615,15 +60640,19 @@ void jump_to_FUN_0003e300(void)
 }
 
 
+/* [ADDITIONAL SOURCE REVIEW]
+ * pcm_board_temp_adc_to_volts [high]: Inherited ref_ label ref_pcmBoardTempADCtoVolts. 24-byte body (ROM-verified): pool 0x3ebd8 = f32 0x38a00000 (5/65536) -> fr4; pool 0x3ebdc = 0xffff9f16 (AN25 cell); jsr rx8_decode_u16_affine 0x24c0 (pool 0x3ebe0) with mov.w @r4,r4 in the delay slot -> fr0 = raw x 5/65536; pool 0x3ebd4 = w16 0xc6ac sign-extends to 0xffffc6ac; fmov.s fr0,@r2 in the rts delay slot. Sole writer of 0xffffc6ac. Emulator bit-exact: 0x0000->0.0, 0x8000->2.5, 0xffff->4.99992371. Callers 0x19720 (FUN_00019640, pool 0x198c8) and 0x19d7c (FUN_00019d24, pool 0x19e94, under dtc_fault_service_batch 0x118d0 <- task[13] 0x65b2).
+ * RAM 0xffff9f16 adc_an25_raw (uint16): AN25 result cell (ADDR25H_B 0xfffff842); consumed by 0x3ebbc pcm_board_temp_adc_to_volts -> f32 0xffffc6ac; UDS PID 0x1782 round-trips this raw code.
+ */
 /* ROM address: 0x0003ebbc; body bytes: 24; decompiled */
 
 /* Unique exact-byte match to related 60E0FC00 function at 0003f158 (24 bytes). Names prefixed ref_
    are inherited hypotheses. */
 
-void ref_pcmBoardTempADCtoVolts(void)
+void pcm_board_temp_adc_to_volts(void)
 
 {
-  inferred_ram_c6ac_ffffc6ac_ffffc6ac = rx8_decode_u16_affine(0x38a00000,0,(int)DAT_ffff9f16);
+  inferred_ram_c6ac_ffffc6ac_ffffc6ac = rx8_decode_u16_affine(0x38a00000,0,(int)adc_an25_raw_ffff9f16);
   return;
 }
 
@@ -73675,6 +73704,7 @@ bool FUN_0004e7da(void)
 /* [ADDITIONAL SOURCE REVIEW]
  * ftp_adc_to_volts [high]: Fuel tank pressure ADC scale: 0xffffcfa4 = 0xffff9ef6 >> 6 (10-bit, AN9 raw from the 0x6884 sweep ADDR9H -> 0xffff9ee4+18), 0xffffcfa0 = cfa4 * 0.0048828125 (f32 0x3ba00000 @pool 0x4e894 = 5/1024 per count; the >>6 is three shlr2 at 0x4e810-0x4e814); called from 0x38e12.
  * RAM 0xffff9ef6 adc_an9_raw (u16): AN9 raw ADC result: 0x6884 sweep copies ADDR9H -> 0xffff9ee4+18 = 0xffff9ef6; consumed by 0x4e802 as the fuel-tank-pressure input (>>6, *0.0048828125 = 5/1024). Wiring of AN9 is not documented in pcm_connections.tsv - inferred from dataflow.
+ * RAM 0xffffcfa0 ftp_tank_pressure_volts (float): Tank-pressure (FTP) volts from AN9 (cell 0xffff9ef6), written by 0x4e802 ftp_adc_to_volts (pool 0x4e890); counts at 0xffffcfa4; read by 0x4f444.
  */
 /* ROM address: 0x0004e802; body bytes: 38; decompiled */
 
@@ -73682,7 +73712,7 @@ void ftp_adc_to_volts(void)
 
 {
   DAT_ffffcfa4 = adc_an9_raw_ffff9ef6 >> 6;
-  DAT_ffffcfa0 = rx8_decode_u16_affine(0x3ba00000,0,DAT_ffffcfa4);
+  ftp_tank_pressure_volts_ffffcfa0 = rx8_decode_u16_affine(0x3ba00000,0,DAT_ffffcfa4);
   return;
 }
 
@@ -74440,7 +74470,7 @@ undefined1 * candidate_ftp_battery_comp_integrator(void)
   float fVar2;
   
   DAT_ffffcffc = (float)lookup_2d_descriptor_scaled(inferred_battery_voltage_ffffb590,&tbl_table_2d_235_0006b3f0);
-  fVar2 = ((DAT_ffffcfa0 * DAT_ffffcffc) / 33.0) / 4.0;
+  fVar2 = ((ftp_tank_pressure_volts_ffffcfa0 * DAT_ffffcffc) / 33.0) / 4.0;
   puVar1 = (undefined1 *)(uint)DAT_ffffcfbe;
   if ((((puVar1 == (undefined1 *)((int)&vector_Poweron_Reset + 1)) && (DAT_ffffcffa == '\0')) &&
       (DAT_ffffcfa6 <= DAT_ffffcfaa)) || (DAT_ffffcff9 == '\n')) {

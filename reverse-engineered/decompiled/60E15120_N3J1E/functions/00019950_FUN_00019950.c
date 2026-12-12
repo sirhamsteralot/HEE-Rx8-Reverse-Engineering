@@ -17,7 +17,7 @@ void FUN_00019950(void)
   FUN_00025614();
   FUN_0002561e();
   ref_filterBatteryVoltage();
-  FUN_000268dc();
+  candidate_an8_volts_scaling();
   FUN_000268f8();
   FUN_00026908();
   FUN_0001a686();

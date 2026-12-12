@@ -41,10 +41,10 @@ LAB_00006ca0:
   adc_an14_battery_raw_ffff9f00 = ADDR14H_B;
   DAT_ffff9efe = ADDR13H_B;
 LAB_00006cd2:
-  DAT_ffff9efc = ADDR12H_B;
+  adc_an12_raw_ffff9efc = ADDR12H_B;
   adc_group1_stuck_flag_ffff9f2d = 0;
   DAT_ffff9f2c = 0;
-  return (int)DAT_ffff9efc;
+  return (int)adc_an12_raw_ffff9efc;
 }
 
 

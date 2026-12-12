@@ -1,0 +1,58 @@
+== boot ==
+pc after boot = 0x00003dac (idle 0x3dac expected)
+== 1) sweep census: script all 32 ADDRn channels, call 0x6884, read 0xffff9ee4+2n ==
+  AN0  ADDRn 0xfffff800  cell 0xffff9ee4 = 0x0400 (expect 0x0400) OK
+  AN1  ADDRn 0xfffff802  cell 0xffff9ee6 = 0x0411 (expect 0x0411) OK
+  AN2  ADDRn 0xfffff804  cell 0xffff9ee8 = 0x0422 (expect 0x0422) OK
+  AN3  ADDRn 0xfffff806  cell 0xffff9eea = 0x0433 (expect 0x0433) OK
+  AN4  ADDRn 0xfffff808  cell 0xffff9eec = 0x0444 (expect 0x0444) OK
+  AN5  ADDRn 0xfffff80a  cell 0xffff9eee = 0x0455 (expect 0x0455) OK
+  AN6  ADDRn 0xfffff80c  cell 0xffff9ef0 = 0x0466 (expect 0x0466) OK
+  AN7  ADDRn 0xfffff80e  cell 0xffff9ef2 = 0x0477 (expect 0x0477) OK
+  AN8  ADDRn 0xfffff810  cell 0xffff9ef4 = 0x0488 (expect 0x0488) OK
+  AN9  ADDRn 0xfffff812  cell 0xffff9ef6 = 0x0499 (expect 0x0499) OK
+  AN10 ADDRn 0xfffff814  cell 0xffff9ef8 = 0x04aa (expect 0x04aa) OK
+  AN11 ADDRn 0xfffff816  cell 0xffff9efa = 0x04bb (expect 0x04bb) OK
+  AN12 ADDRn 0xfffff820  cell 0xffff9efc = 0x04cc (expect 0x04cc) OK
+  AN13 ADDRn 0xfffff822  cell 0xffff9efe = 0x04dd (expect 0x04dd) OK
+  AN14 ADDRn 0xfffff824  cell 0xffff9f00 = 0x04ee (expect 0x04ee) OK
+  AN15 ADDRn 0xfffff826  cell 0xffff9f02 = 0x04ff (expect 0x04ff) OK
+  AN16 ADDRn 0xfffff828  cell 0xffff9f04 = 0x0510 (expect 0x0510) OK
+  AN17 ADDRn 0xfffff82a  cell 0xffff9f06 = 0x0521 (expect 0x0521) OK
+  AN18 ADDRn 0xfffff82c  cell 0xffff9f08 = 0x0532 (expect 0x0532) OK
+  AN19 ADDRn 0xfffff82e  cell 0xffff9f0a = 0x0543 (expect 0x0543) OK
+  AN20 ADDRn 0xfffff830  cell 0xffff9f0c = 0x0554 (expect 0x0554) OK
+  AN21 ADDRn 0xfffff832  cell 0xffff9f0e = 0x0565 (expect 0x0565) OK
+  AN22 ADDRn 0xfffff834  cell 0xffff9f10 = 0x0576 (expect 0x0576) OK
+  AN23 ADDRn 0xfffff836  cell 0xffff9f12 = 0x0587 (expect 0x0587) OK
+  AN24 ADDRn 0xfffff840  cell 0xffff9f14 = 0x0598 (expect 0x0598) OK
+  AN25 ADDRn 0xfffff842  cell 0xffff9f16 = 0x05a9 (expect 0x05a9) OK
+  AN26 ADDRn 0xfffff844  cell 0xffff9f18 = 0x05ba (expect 0x05ba) OK
+  AN27 ADDRn 0xfffff846  cell 0xffff9f1a = 0x05cb (expect 0x05cb) OK
+  AN28 ADDRn 0xfffff848  cell 0xffff9f1c = 0x05dc (expect 0x05dc) OK
+  AN29 ADDRn 0xfffff84a  cell 0xffff9f1e = 0x05ed (expect 0x05ed) OK
+  AN30 ADDRn 0xfffff84c  cell 0xffff9f20 = 0x05fe (expect 0x05fe) OK
+  AN31 ADDRn 0xfffff84e  cell 0xffff9f22 = 0x060f (expect 0x060f) OK
+sweep census all-OK: True
+== 2) AN25 -> 0x3ebbc -> 0xffffc6ac (direct RAM cell writes) ==
+  AN25=0x0000 -> 0xffffc6ac f32 = 0 (expect 0) bits 0x00000000 match=True
+  AN25=0x1234 -> 0xffffc6ac f32 = 0.355529785 (expect 0.355529785) bits 0x3eb60800 match=True
+  AN25=0x8000 -> 0xffffc6ac f32 = 2.5 (expect 2.5) bits 0x40200000 match=True
+  AN25=0xffff -> 0xffffc6ac f32 = 4.99992371 (expect 4.99992371) bits 0x409fff60 match=True
+== 2b) AN25 via real ADDR25 register + sweep ==
+  ADDR25 reg 0xfffff842 readback = 0x0000
+  adc AN25=0x0000 -> ADDR25=0x0000 -> sweep cell 0xffff9f16=0x0000 -> 0x3ebbc -> 0xffffc6ac=0 (expect 0)
+  ADDR25 reg 0xfffff842 readback = 0x8000
+  adc AN25=0x8000 -> ADDR25=0x8000 -> sweep cell 0xffff9f16=0x8000 -> 0x3ebbc -> 0xffffc6ac=2.5 (expect 2.5)
+  ADDR25 reg 0xfffff842 readback = 0xffff
+  adc AN25=0xffff -> ADDR25=0xffff -> sweep cell 0xffff9f16=0xffff -> 0x3ebbc -> 0xffffc6ac=4.99992371 (expect 4.99992371)
+== 3) other newly-found consumers ==
+  AN8=0x8000 -> 0xffffb650=10 0xffffb654=10 (expect 10)
+  AN26=0x8000 -> 0xffffad10=2.5 (expect 2.5)
+  AN27=0x4000 -> 0xffffbc30=1.25 (expect 1.25)
+  AN26=0x8000 -> FUN_0000d13c r0=2621 0xffffa3dc=63.3307037 (expect 63.3306999) fault 0xffffa3e0=0
+== 4) PID 0x1782 via ROM dispatcher 0x5774c ==
+  AN25=0x0000 c6ac=0 V -> PID 0x1782: r0=5 resp=62 17 82 00 00
+  AN25=0x8000 c6ac=2.5 V -> PID 0x1782: r0=5 resp=62 17 82 80 00
+  AN25=0xffff c6ac=4.99992371 V -> PID 0x1782: r0=5 resp=62 17 82 ff ff
+  PID 0x1782 with permission mask 0: r0=3 resp=7f 22 31 (NRC 0x31 expected)

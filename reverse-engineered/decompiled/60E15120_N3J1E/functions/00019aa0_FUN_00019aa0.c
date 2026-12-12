@@ -9,7 +9,7 @@ void FUN_00019aa0(void)
   FUN_0001a614();
   apv_position_voltage_scale();
   ref_getApvVoltageRange();
-  ref_calculateCruiseControlSwitchVolt();
+  cruise_switch_volts_read();
   FUN_0002be40();
   ref_setGearBools();
   FUN_0002c15a();

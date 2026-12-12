@@ -1,0 +1,30 @@
+rawbin reverify — A/D input map + board-temp chain — 60E15120_N3J1E.bin
+sha256 a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1  size 524288
+checks 24
+
+OK  0x006a1c w32 got 4294942436 want 4294942436 — 0x6884 sweep dest base pool 0x6a1c = 0xffff9ee4 (AN0 cell)
+OK  0x006d60 w16 got 63520 want 63520 — 0x6cdc harvest source base pool 0x6d60 = 0xfffff820 (bank2 ADDRs)
+OK  0x006d74 w32 got 4294942436 want 4294942436 — 0x6cdc harvest dest base pool 0x6d74 = 0xffff9ee4
+OK  0x03ebbc bytes got 0x4f22f58dc705f408d405d306430b644192024f26000bf20a want 0x4f22f58dc705f408d405d306430b644192024f26000bf20a — 0x3ebbc 24-byte body (sts pr / fldi0 / mova+fmov fr4 / mov.l pools / jsr / rts+fmov)
+OK  0x03ebd8 f32 got 7.62939453125e-05 want 7.62939453125e-05 — 0x3ebbc scale pool 0x3ebd8 = f32 0x38a00000 = 5/65536
+OK  0x03ebdc w32 got 4294942486 want 4294942486 — 0x3ebbc AN25 cell pool 0x3ebdc = 0xffff9f16
+OK  0x03ebe0 w32 got 9408 want 9408 — 0x3ebbc affine-decode helper pool 0x3ebe0 = 0x24c0 (rx8_decode_u16_affine)
+OK  0x03ebd4 w16 got 50860 want 50860 — 0x3ebbc store pool 0x3ebd4 = 0xc6ac -> 0xffffc6ac
+OK  0x05f3f4 bytes got 0x17820200fffc000000057098 want 0x17820200fffc000000057098 — Mode-22 dispatch record at 0x5f3f4: pid 0x1782, len 2, mask 0xfffc, handler 0x57098
+OK  0x057174 w16 got 50860 want 50860 — 0x57098 reads f32 0xffffc6ac, pool 0x57174 = 0xc6ac
+OK  0x057184 f32 got 7.62939453125e-05 want 7.62939453125e-05 — 0x57098 re-encode step pool 0x57184 = f32 0x38a00000
+OK  0x057188 w32 got 9360 want 9360 — 0x57098 encode helper pool 0x57188 = 0x2490 (rx8_encode_u16_affine_saturate)
+OK  0x026924 w32 got 4294942452 want 4294942452 — 0x268dc AN8 cell pool 0x26924 = 0xffff9ef4
+OK  0x026928 f32 got 0.00030517578125 want 0.00030517578125 — 0x268dc scale pool 0x26928 = f32 0x39a00000 = 20/65536
+OK  0x026918 w16 got 46672 want 46672 — 0x268dc output pool 0x26918 = 0xffffb650
+OK  0x02691a w16 got 46676 want 46676 — 0x268dc output pool 0x2691a = 0xffffb654
+OK  0x00ae88 w32 got 4294942460 want 4294942460 — 0xad40 AN12 cell pool 0xae88 = 0xffff9efc
+OK  0x00ae7c w32 got 4294943200 want 4294943200 — 0xad40 clamped output pool 0xae7c = 0xffffa1e0
+OK  0x00d1b0 w32 got 4294942488 want 4294942488 — 0xd13c AN26 cell pool 0xd1b0 = 0xffff9f18
+OK  0x01ad78 w32 got 4294942488 want 4294942488 — 0x1ad3c AN26 cell pool 0x1ad78 = 0xffff9f18
+OK  0x01ad70 w16 got 44304 want 44304 — 0x1ad3c volts output pool 0x1ad70 = 0xffffad10 (sole writer)
+OK  0x02beec w32 got 4294942490 want 4294942490 — 0x2be18 AN27 cell pool 0x2beec = 0xffff9f1a
+OK  0x02bedc w16 got 48176 want 48176 — 0x2be18 volts output pool 0x2bedc = 0xffffbc30
+OK  0x04e890 w32 got 4294942454 want 4294942454 — 0x4e802 AN9 cell pool 0x4e890 = 0xffff9ef6
+
+result: 24/24 checks pass

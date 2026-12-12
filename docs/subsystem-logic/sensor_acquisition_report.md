@@ -3,6 +3,7 @@
 | Date | What changed | Version |
 |------|--------------|---------|
 | 2026-12-06 | Initial report | 1 |
+| 2026-12-12 | A/D input census (§2.10), PCM board-temperature channel + UDS PID 0x1782 (§2.11), corrected unconsumed-channel list (§4.6) | 2 |
 
 **Applicable ROMs** — the behavior described here is **assumed identical across
 all ROM bins until proven otherwise**; a row documents any per-ROM difference
@@ -143,15 +144,19 @@ they refresh.
 | AN21 | 0xfffff832 | 0xffff9f0e | `adc_an21_knock_reference_raw_ffff9f0e` | knock-sensor reference level |
 | AN23 / AN11 | 0xfffff836 / 0xfffff816 | 0xffff9f12 / 0xffff9efa | — | correlation pair (§2.9) |
 | AN28 / AN29 | 0xfffff848 / 0xfffff84a | 0xffff9f1c / 0xffff9f1e | `adc_an28_ect_raw_ffff9f1c` / `adc_an29_iat_raw_ffff9f1e` | coolant / intake-air temperature |
-| AN0–AN2, AN8, AN12, AN13, AN15–AN17, AN20, AN22, AN24, AN26, AN27, AN30, AN31 | per addressing rule | 0xffff9ee4 … 0xffff9f22 | — | no consumer traced (§4.6) |
+| AN8 | 0xfffff810 | 0xffff9ef4 | `adc_an8_raw` | generator-output voltage sense #2 (§2.10) |
+| AN12 | 0xfffff820 | 0xffff9efc | `adc_an12_raw` | front wideband O2 / lambda raw (§2.10) |
+| AN26 | 0xfffff844 | 0xffff9f18 | `adc_an26_raw` | barometric pressure (§2.10) |
+| AN27 | 0xfffff846 | 0xffff9f1a | `adc_an27_raw` | cruise-control switch voltage (§2.10) |
+| AN0–AN2, AN13, AN15–AN17, AN20, AN22, AN30, AN31 | per addressing rule | 0xffff9ee4 … 0xffff9f22 | — | no consumer traced (§2.10, §4.6) |
 
 The staged scan writes only the channels of the group it just refreshed; a
 group code `N` means "the `N` lowest channels of the bank" (`0xC` = 12,
 `8` = 8, `4` = 4, `1` = 1), so cells of unrefreshed channels keep their previous
 value. The full sweep refreshes all 32. Two further channels are latched into
 this array but consumed by other subsystems — AN7 `0xffff9ef2` (rear O2) and
-AN25 `0xffff9f16` (PCM board temperature) — so they are listed in §4.6, not
-here.
+AN25 `0xffff9f16` (PCM board temperature, §2.11) — so they are listed in §4.6,
+not here. The full per-channel census, incl. the terminal evidence, is §2.10.
 
 ### 2.4 Acquisition path A — the blocking full sweep
 
@@ -277,6 +282,11 @@ or multiplied by the input's divider/amplifier factor:
 | Intake-valve position | AN6 `0xffff9ef0` | `raw × 5/65536` | `0xffffcab0` volts | 0x43a86 (`apv_position_voltage_scale`) |
 | Tank pressure | AN9 `0xffff9ef6` | `raw >> 6 × 5/1024` (same value as `× 5/65536` on the 10-bit code) | `0xffffcfa0` volts, `0xffffcfa4` counts | 0x4e802, 0x4e894 = `0x3ba00000` |
 | Knock reference | AN24, read by 0x6fb0 (§2.7) | raw word, no scaling | `0xffffa326` reference | 0x6fb0 |
+| Generator-output voltage #2 | AN8 `0xffff9ef4` | `raw × 20/65536` (0x268dc) | `0xffffb650` / `0xffffb654` volts | scale 0x26928 = `0x39a00000` (20/65536); PID 0x16e9 on `0xffffb654` |
+| Front wideband O2 / lambda | AN12 `0xffff9efc` | clamp ±0x41 vs `0xffffa1f8`, `raw × (−0.625) × 5/65536 + 1.75`, filter 0.3439, lookup | `0xffffa1e0` clamped, `0xffffa1d0` filtered, `0xffffa1cc` scaled | 0xad40 (called from 0xacfc); table `tbl_lambda_sensor_scaling_000697ec` 0x697ec; PID 0x1153 / 0x0034 |
+| Barometric pressure | AN26 `0xffff9f18` | `raw × 5/65536` → volts (0x1ad3c → `0xffffad10`), kPa = V × 25.325 + 0.0182 (0xd13c) | `0xffffa3dc` kPa, fault `0xffffa3e0`, window cell `0xffffad14` | 0xd13c; data 0x6c170; PID 0x16b3 (raw `0xffffad10`) / 0x0033 |
+| Cruise-control switch | AN27 `0xffff9f1a` | `raw × 5/65536` | `0xffffbc30` volts | 0x2be18 (`cruise_switch_volts_read`); switch-code chain 0x4c828; PID 0xa216 |
+| PCM board temperature | AN25 `0xffff9f16` | `raw × 5/65536` | `0xffffc6ac` volts (no °C conversion; §2.11) | 0x3ebbc; scale 0x3ebd8 = `0x38a00000`; PID 0x1782 |
 | AN23/AN11 pair | `0xffffa1fa`/`0xffffa1fc`, `0xffffa1fe`/`0xffffa200` | difference/200.0, then a ratio against the AN23 sample | `0xffffa1d4` filtered ratio, `0xffffa1d8` raw ratio | 0x6c10c = 200.0, 0x6c138 = 16.25, filter 0x6c108 = 0.25 |
 
 The conversion factors are the calibration side of the subsystem; the curves
@@ -326,6 +336,95 @@ Two behaviours are worth naming because they are easy to misread as faults:
   `0xffff9f2d`, `0xffff9f30`) are written 0 by every routine that touches them;
   `adc_group_stuck_check` (0x6a28) therefore always returns 0, so the internal
   record `0xDC` it feeds in 0xa3ac is unreachable in this build.
+
+### 2.10 Converter input census — all 32 channels
+
+Consumer search = every pc-relative pool in the disassembly resolved against the
+raw ROM (32-bit `mov.l` pools hold the full `0xffff9exx`; 16-bit `mov.w` pools
+hold the sign-extended low half, e.g. pool `0xc6ac` → `0xffffc6ac`; array-base
+users address `0xffff9ee4 + offset`). Cell rule: `ANn` → RAM word
+`0xffff9ee4 + 2n`, latched from `ADDRnH_B` (`0xfffff800 + 2n` for AN0–AN11,
+`0xfffff820 + 2(n−12)` for AN12–AN23, `0xfffff840 + 2(n−24)` for AN24–AN31) by
+the sweep `0x6884` and the harvests `0x6b94`/`0x6c4c`/`0x6cdc` (§2.3–§2.5).
+Evidence: [`reviews/adc_input_map/channel_census.md`](../investigations/60E15120_N3J1E/reviews/adc_input_map/channel_census.md).
+
+"Terminal" cites only the connector terminal in
+[`mazda-rx-8-pcm-pinout-series-1.md`](../architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md);
+the package-pin ↔ connector-terminal hop is board routing and unresolved
+(discrepancy D2). Emulator wiring (profiles under
+[`utilities/scripts/emu/profiles/`](../../utilities/scripts/emu/profiles/)) is
+emulator wiring only, never board routing.
+
+| Ch | RAM cell | ADDRn | Consumer (firmware dataflow) | Meaning → output | UDS/CAN | Terminal evidence |
+|---|---|---|---|---|---|---|
+| AN0 | 0xffff9ee4 | 0xfffff800 | none (cell is the array base) | **no traced consumer** | — | none |
+| AN1 | 0xffff9ee6 | 0xfffff802 | none | **no traced consumer** | — | none |
+| AN2 | 0xffff9ee8 | 0xfffff804 | none | **no traced consumer** | — | none |
+| AN3 | 0xffff9eea | 0xfffff806 | `maf_sensor_scaling` 0x7438, 0x19f4e | MAF volts → tbl 0x69788 → `0xffff9f78`, fault `0xffff9f7c` | PID 0x0010, 0x1177 | 5N MAF — D2 |
+| AN4 / AN5 | 0xffff9eec / 0xffff9eee | 0xfffff808 / 0xfffff80a | `pedal_adc_raw_to_volts` 0x94f0, 0x18f60, 0x18fa4 | APP1/APP2 volts → `0xffffa108` / `0xffffa10c` + flags/counters | PID 0x0047/0x0049/0x004a/0x114a | 5F / 5C — D2 |
+| AN6 | 0xffff9ef0 | 0xfffff80c | `apv_position_voltage_scale` 0x43a86 | APV position volts → `0xffffcab0` | PID 0x1634 | 3B — D2 (only candidate note "AN6 = pkg pin 92" exists) |
+| AN7 | 0xffff9ef2 | 0xfffff80e | `ref_getRearO2Voltage` 0xd1e0 | rear HO2S volts → `0xffffa3e4` | 0x0015 family | 2Q — D2 |
+| AN8 | 0xffff9ef4 | 0xfffff810 | `an8_volts_scaling` 0x268dc | `raw × 20/65536` → `0xffffb650` / `0xffffb654` V; charging/overvoltage DTC timers 0x257b4/0x2590a/0x25a3c/0x2635c | PID 0x16e9 | 2T generator output — candidate, D2 |
+| AN9 | 0xffff9ef6 | 0xfffff812 | `ftp_adc_to_volts` 0x4e802 | tank pressure `raw>>6 × 5/1024` → `0xffffcfa0` / `0xffffcfa4` | none found | unresolved |
+| AN10 | 0xffff9ef8 | 0xfffff814 | `knock_voltage_sample` 0xc3ce | knock signal → knock algorithm | — | 1T/1F — D2 |
+| AN11 | 0xffff9efa | 0xfffff816 | cell unread; ADDR11H_B read by `an11_an23_pair_read` 0xb1da → `0xffffa200`, by 0xb0a6 → `0xffffa1fe` | O2 correlation pair with AN23 → ratio 0xaee8 → `0xffffa1d4`/`0xffffa1d8`, DTC P0131/32/33 | — | no sensor identified — open |
+| AN12 | 0xffff9efc | 0xfffff820 | `an12_lambda_raw_process` 0xad40 (caller 0xacfc) | front wideband O2/lambda: clamp → `0xffffa1e0`, filter → `0xffffa1d0`, tbl 0x697ec → `0xffffa1cc`; gated by AN11/AN23 ratio | PID 0x1153, 0x0034 | 2B/2C — candidate, D2 |
+| AN13 | 0xffff9efe | 0xfffff822 | none | **no traced consumer** | — | none |
+| AN14 | 0xffff9f00 | 0xfffff824 | `ref_readECMVoltage__` 0x7330/0x7338; immo seed via base+0x1c | battery `raw/65536 × 20.0` → `0xffff9f68` V | PID 0x0042 | 2T / 5J / 5AC/5AF — D2 |
+| AN15–AN17 | 0xffff9f02–06 | 0xfffff826–0a | none | **no traced consumer** | — | none |
+| AN18 / AN19 | 0xffff9f08 / 0xffff9f0a | 0xfffff82c / 0xfffff82e | `plate_tp_range_check_and_scaling` 0xb398 (0xb3aa), 0x1b08e, 0x1b14c, 0x1b026 | TP1/TP2 volts → `0xffffa218` / `0xffffa21c` + faults/counters | PID 0x0011, 0x093c, 0x1154 | 1J / 1M — D2 |
+| AN20 | 0xffff9f0c | 0xfffff830 | none | **no traced consumer** | — | none |
+| AN21 | 0xffff9f0e | 0xfffff832 | `ref_knockSensorADCFault` 0xc290 | knock-reference window (0x6c17c = `0x3ef9` / 0x6c17e = `0xc831`) → DTC | — | none |
+| AN22 | 0xffff9f10 | 0xfffff834 | none | **no traced consumer** | — | none |
+| AN23 | 0xffff9f12 | 0xfffff836 | cell unread; ADDR23H_B read by 0xb0a6 → `0xffffa1fa`, by 0xb1da → `0xffffa1fc` | O2 correlation pair with AN11 | — | no sensor identified — open |
+| AN24 | 0xffff9f14 | 0xfffff840 | cell unread; ADDR24 read by `adc_read_result_bank2` 0x6fb0 ← `knock_reference_adc_read` 0xc276 → `0xffffa326` | knock-sensor voltage reference (single-shot) | — | none |
+| AN25 | 0xffff9f16 | 0xfffff842 | `pcm_board_temp_adc_to_volts` 0x3ebbc | **PCM board-temperature channel** → f32 volts `0xffffc6ac` (§2.11) | **PID 0x1782** | internal — no connector terminal |
+| AN26 | 0xffff9f18 | 0xfffff844 | `an26_baro_kpa_calc` 0xd13c; `an26_volts_to_ad10` 0x1ad3c | BARO: kPa `0xffffa3dc` = V×25.325+0.0182, fault `0xffffa3e0`; volts `0xffffad10` (sole writer of the 0.2/4.8 V sanity-check input, P0107/P0108) | PID 0x16b3, 0x0033 | 5S / 4K / 4U — D2 |
+| AN27 | 0xffff9f1a | 0xfffff846 | `cruise_switch_volts_read` 0x2be18 | cruise-switch volts `raw × 5/65536` → `0xffffbc30`; switch-code chain 0x4c828, fault 0x2e2cc | PID 0xa216 | 5V — D2 |
+| AN28 | 0xffff9f1c | 0xfffff848 | `clt_sensor_scaling_fault` 0x7398/0x73a0; `ref_adcCoolantTemp2Volts` 0x18e62 | ECT volts → blend → tbl 0x6977c → `0xffff9f70` °C, fault `0xffff9f74`; volts `0xffffa984` | PID 0x0005, 0x114d | 2K — D2 |
+| AN29 | 0xffff9f1e | 0xfffff84a | `iat_sensor_scaling_fault` 0x7290/0x7298; `ref_adcIAT2Volts` 0x1be32; immo via base+0x3a | IAT volts → blend → tbl 0x69824 → `0xffff9f60` °C, fault `0xffff9f64`; volts `0xffffadd4` | PID 0x000f | 5K — D2 |
+| AN30 | 0xffff9f20 | 0xfffff84c | none | **no traced consumer** | — | none |
+| AN31 | 0xffff9f22 | 0xfffff84e | none | **no traced consumer** | — | none |
+
+Genuinely unconsumed cells: **AN0, AN1, AN2, AN13, AN15, AN16, AN17, AN20,
+AN22, AN30, AN31** (11 channels). AN11/AN23/AN24 are consumed via their ADDR
+registers only, so their cells have no consumer but the channels do.
+
+### 2.11 PCM board-temperature channel (AN25) and its diagnostic exposure
+
+ADDR25H_B `0xfffff842` → sweep `0x6884` / bank-2 harvest `0x6cdc` → cell
+`0xffff9f16` → `pcm_board_temp_adc_to_volts` `0x3ebbc` (inherited `ref_` name
+`ref_pcmBoardTempADCtoVolts`): 24-byte body, pool `0x3ebd8` = f32 `0x38a00000`
+(5/65536) → `fr4`, pool `0x3ebdc` = `0xffff9f16`, `jsr rx8_decode_u16_affine`
+`0x24c0` (pool `0x3ebe0`) → `fr0 = raw × 5/65536`, pool `0x3ebd4` = `0xc6ac`
+sign-extends to `0xffffc6ac`, `fmov.s fr0,@r2` in the `rts` delay slot. The sole
+writer of `0xffffc6ac`. Callers: `0x19720` in `FUN_00019640` (pool `0x198c8`,
+periodic sensor batch ← `FUN_0001102a` ← `ref_mainInit__` `0x61a8`) and `0x19d7c`
+in `FUN_00019d24` (pool `0x19e94`, under `dtc_fault_service_batch` `0x118d0` ←
+task[13] `0x65b2`).
+
+There is **no fault window and no °C conversion** on this channel; the readers
+consume the volts directly with volt thresholds: idle-target `0x1506c`
+(0x15084), alternator target `0x25c6c` (0x25c92, cold ≤ 0.0 V), A/C latch
+`0x2f0c6` (≤ 1.94 / > 2.085 V hysteresis, ROM `0x77508`/`0x7750c`), fan
+`0x2f65c` (0x2f664, 1.84 / 1.94 V), `0x5e7e4` (< 1.374 V, copies to
+`0xffffd3a4`). The "board temperature" interpretation is inherited naming; the
+firmware-proven fact is a 0–5 V channel with 1.374–2.085 V decision thresholds
+(consistent with an NTC divider on the board).
+
+**UDS exposure — PID 0x1782.** The Mode-22 dispatch table at `0x5f10c` holds a
+12-byte record per PID; the record at **`0x5f3f4`** = `17 82 02 00 ff fc 00 00
+00 05 70 98` → PID `0x1782`, response length 2, availability mask `0xfffc`,
+handler **`0x57098`** (`diag22_pid1782_ram_c6ac_raw`). The handler reads f32
+`0xffffc6ac` (pool `0x57174` = `0xc6ac`), re-encodes with step 5/65536
+(pool `0x57184` = f32 `0x38a00000`) via `rx8_encode_u16_affine_saturate` `0x2490`
+(pool `0x57188`), and appends big-endian (`0x57a0c`): the response is
+`62 17 82 <u16 BE>` — the AN25 raw code round-tripped through the volts cell.
+Emulator: AN25 `0x0000` → `62 17 82 00 00`, `0x8000` (2.5 V) → `62 17 82 80 00`,
+`0xffff` → `62 17 82 ff ff`; with permission mask 0 the dispatcher answers
+`7f 22 31` (NRC 0x31). Cross-ROM: the 24-byte `0x3ebbc` body plus the
+`0xffff9f16` pool literal are byte-identical in all 10 stock ROMs
+([`reviews/adc_input_map/rawbin_reverify_log.txt`](../investigations/60E15120_N3J1E/reviews/adc_input_map/rawbin_reverify_log.txt) §4).
 
 ## 3. Technical pseudocode
 
@@ -514,12 +613,31 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
 | 0x00004e802 | `ftp_adc_to_volts` | AN9 → 0xffffcfa0/0xffffcfa4 (`>>6`, × 5/1024) |
 | 0x00003c55e | `ref_adcVoltageOutOfRangeCheck_` | 0.2 V / 4.8 V window on `fr4` → 0xffffc5d2/0xffffc5d3 |
 | 0x000066a00 | `ref_getFaultStatus__` | fault-slot query used by the window callers (slots 0xc, 0xd) |
+| 0x000268dc | `candidate_an8_volts_scaling` | AN8 `0xffff9ef4` → `0xffffb650`/`0xffffb654` (raw × 20/65536); §2.10 |
+| 0x0000ad40 | `candidate_an12_lambda_raw_process` | AN12 `0xffff9efc` → clamp `0xffffa1e0` → filter `0xffffa1d0` → tbl 0x697ec `0xffffa1cc`; §2.10 |
+| 0x0000d13c | `candidate_an26_baro_kpa_calc` | AN26 `0xffff9f18` → kPa `0xffffa3dc`, fault `0xffffa3e0`; §2.10 |
+| 0x0001ad3c | `an26_volts_to_ad10` | AN26 `0xffff9f18` → volts `0xffffad10` (sole writer of the 0.2/4.8 V check input) |
+| 0x0002be18 | `cruise_switch_volts_read` | AN27 `0xffff9f1a` → `0xffffbc30` volts; §2.10 |
+| 0x0003ebbc | `pcm_board_temp_adc_to_volts` | AN25 `0xffff9f16` → f32 `0xffffc6ac` (× 5/65536); §2.11 |
+| 0x0000b0a6 | `candidate_an11_an23_pair_read_alt` | ADDR23H_B/ADDR11H_B → `0xffffa1fa`/`0xffffa1fe` (pair service alternate) |
+| 0x0000b1da | `candidate_an11_an23_pair_read` | ADDR11H_B/ADDR23H_B → `0xffffa200`/`0xffffa1fc` (pair service primary) |
+| 0x00057098 | `diag22_pid1782_ram_c6ac_raw` | PID 0x1782 handler (record `0x5f3f4`): `62 17 82 <u16 BE>` from `0xffffc6ac`; §2.11 |
 
 **RAM cells**
 
 | Address | Name | Meaning |
 |---|---|---|
-| 0xffff9ee4 … 0xffff9f22 | — | 32 result words, `ANn` at `0xffff9ee4 + 2n` |
+| 0xffff9ee4 … 0xffff9f22 | `adc_result_array_base` … | 32 result words, `ANn` at `0xffff9ee4 + 2n` (§2.10 census) |
+| 0xffff9ee4 | `adc_result_array_base` | array base of the 32 result words (sweep dest pool 0x6a1c) |
+| 0xffff9ef4 | `adc_an8_raw` | AN8 cell → `0xffffb650`/`0xffffb654` |
+| 0xffff9efc | `adc_an12_raw` | AN12 cell → lambda chain |
+| 0xffff9f16 | `adc_an25_raw` | AN25 cell → `0xffffc6ac` (§2.11) |
+| 0xffff9f18 | `adc_an26_raw` | AN26 cell → baro kPa / `0xffffad10` volts |
+| 0xffff9f1a | `adc_an27_raw` | AN27 cell → `0xffffbc30` |
+| 0xffffb650 | `an8_volts_a` | f32 volts from AN8 (second copy `0xffffb654`) |
+| 0xffffa1e0 | `an12_lambda_raw_clamped` | clamped AN12 raw (chain → `0xffffa1d0`, `0xffffa1cc`) |
+| 0xffffa3dc | `baro_pressure_kpa` | baro kPa from AN26 (fault `0xffffa3e0`) |
+| 0xffffcfa0 | `ftp_tank_pressure_volts` | tank-pressure volts from AN9 |
 | 0xffff9ee0 / e1 / e2 | — | write-only pass counters bumped per bump level; no reader in the ROM |
 | 0xffff9f24 | `adc_scan_pass_counter` | free-running pass counter (low 4 bits select the pass pattern) |
 | 0xffff9f25 | `adc_bank1_isr_mode` | bank-1 conversion-end interrupt enable flag for the next pass |
@@ -635,6 +753,20 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   `annotate_source_review.py` → `integrate_reviewed_names.py` →
   `refine_comment_merge.py`; `tests/test_reviewed_name_foldback.py` re-runs that
   chain and requires the committed export back unchanged.
+- Input-map extension (§2.10/§2.11): 8 further function aliases and 10 RAM
+  aliases appended by the idempotent
+  [`review_adc_input_map_labels.py`](../../utilities/scripts/rx8-pcm-pipeline/review_adc_input_map_labels.py)
+  (wired into `rebuild.sh` after the limiter step), recorded in
+  [`data/labels/60E15120_N3J1E/adc_input_map_labels.json`](../../data/labels/60E15120_N3J1E/adc_input_map_labels.json),
+  and folded back through the same chain. New names: `an8_volts_scaling`
+  (0x268dc), `an12_lambda_raw_process` (0xad40), `an26_baro_kpa_calc` (0xd13c),
+  `an26_volts_to_ad10` (0x1ad3c), `cruise_switch_volts_read` (0x2be18, replacing
+  the inherited `ref_calculateCruiseControlSwitchVolt` hypothesis),
+  `pcm_board_temp_adc_to_volts` (0x3ebbc, replacing the inherited
+  `ref_pcmBoardTempADCtoVolts` hypothesis), `an11_an23_pair_read(_alt)`
+  (0xb1da/0xb0a6); cells `adc_an8/12/25/26/27_raw`, `adc_result_array_base`,
+  `an8_volts_a`, `an12_lambda_raw_clamped`, `baro_pressure_kpa`,
+  `ftp_tank_pressure_volts`.
 
 ### 4.3 Corrections
 
@@ -670,7 +802,19 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
    and the last store of every harvest takes its source from ADDR0H, ADDR12H,
    ADDR24H (pool words 0x6c28 = `0xf800`, 0x6d60 = `0xf820`, 0x6d6c = `0xf840`).
    Every group therefore starts at the bank's channel 0 (§2.3, §3).
-6. **Pedal cell widths.** The three kinds of pedal cell differ in width: flag byte
+6. **Unconsumed-channel list.** AN8, AN12, AN26 and AN27 do have traced
+   consumers (§2.10: 0x268dc, 0xad40, 0xd13c/0x1ad3c, 0x2be18); the genuinely
+   unconsumed cells are AN0–AN2, AN13, AN15–AN17, AN20, AN22, AN30, AN31
+   (11 channels), and AN11/AN23/AN24 are consumed via their ADDR registers only.
+7. **Writer of `0xffffad10`.** The 0.2 V/4.8 V sanity-check input is produced by
+   `an26_volts_to_ad10` 0x1ad3c (AN26 raw × 5/65536), called at 0x1968a
+   (`FUN_00019640`) and 0x19d70 (`FUN_00019d24`) — the previously unlocated
+   writer is found.
+8. **Board-temperature channel.** `0xffffc6ac` is consumed as volts (thresholds
+   1.374–2.085 V across idle/alternator/A-C/fan logic) with no °C conversion,
+   and UDS PID 0x1782 (record `0x5f3f4` → handler `0x57098`) returns the AN25 raw
+   code round-tripped through the volts cell (§2.11).
+9. **Pedal cell widths.** The three kinds of pedal cell differ in width: flag byte
    `0xffffa110 + ch`, raw word `0xffffa112 + 2*ch`, counter byte `0xffffa116 + ch`.
    `0x94f0` copies both raws into the word cells at entry (0x94f6/0x94fa, pool
    0x9604 = `0xffff9ee4`), so the counter-gated store at 0x957c re-writes the
@@ -688,6 +832,12 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
 | Label generator (idempotent, in `rebuild.sh`) | [`review_sensor_acquisition_labels.py`](../../utilities/scripts/rx8-pcm-pipeline/review_sensor_acquisition_labels.py) |
 | Static tests | `tests/test_sensor_acquisition.py` |
 | Dynamic emulator tests | `tests/test_sensor_acquisition_dynamic.py` |
+| A/D input-map review evidence (census, board-temp + PID 0x1782 traces) | [`docs/investigations/60E15120_N3J1E/reviews/adc_input_map/`](../investigations/60E15120_N3J1E/reviews/adc_input_map/README.md) |
+| Input-map raw-bin re-verify log | [`reviews/adc_input_map/rawbin_reverify_log.txt`](../investigations/60E15120_N3J1E/reviews/adc_input_map/rawbin_reverify_log.txt), generator [`verify_adc_input_map_chain.py`](../../utilities/scripts/rx8-pcm-pipeline/verify_adc_input_map_chain.py) |
+| Input-map label record (JSON) | [`data/labels/60E15120_N3J1E/adc_input_map_labels.json`](../../data/labels/60E15120_N3J1E/adc_input_map_labels.json) |
+| Input-map label generator (idempotent, in `rebuild.sh`) | [`review_adc_input_map_labels.py`](../../utilities/scripts/rx8-pcm-pipeline/review_adc_input_map_labels.py) |
+| Input-map static tests | `tests/test_adc_input_map.py` |
+| Input-map dynamic emulator tests | `tests/test_adc_input_map_dynamic.py` |
 | Editor-def tables used here | [`data/definitions/`](../../data/definitions/) (MAF, CLT and IAT scaling curves) |
 | Hardware reference | [`docs/references/Sh7055h.pdf`](../references/Sh7055h.pdf) (A/D converter chapter, vector table) |
 
@@ -721,6 +871,22 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   consecutive out-of-band samples in `0xffffa116 + ch` (saturating at `0xff`,
   cleared in band) and recomputes the flag byte per sample; and the
   0.2 V / 4.8 V helper sets the two flag bytes.
+- [`verify_adc_input_map_chain.py`](../../utilities/scripts/rx8-pcm-pipeline/verify_adc_input_map_chain.py)
+  — 24/24 raw-ROM checks pass for the input-map sections (§2.10/§2.11): sweep/
+  harvest dest pools, the `0x3ebbc` body and its pools, the PID 0x1782 dispatch
+  record `0x5f3f4` and handler pools, and the AN8/AN12/AN26/AN27/AN9 consumer
+  pools —
+  [`reviews/adc_input_map/rawbin_reverify_log.txt`](../investigations/60E15120_N3J1E/reviews/adc_input_map/rawbin_reverify_log.txt).
+  Emulator (profile `60E15120_N3J1E`): all 32 scripted ADDRn channels land in
+  their cells after one `0x6884` call; `0x3ebbc` is bit-exact (AN25 `0x0000` →
+  0.0, `0x1234` → 0.355529785, `0x8000` → 2.5, `0xffff` → 4.99992371 V at
+  `0xffffc6ac`); the PID 0x1782 handler returns `62 17 82 80 00` at AN25
+  `0x8000` (`62 17 82 00 00` at `0x0000`, `62 17 82 ff ff` at `0xffff`), NRC
+  `7f 22 31` with mask 0 —
+  [`reviews/adc_input_map/dyn_sweep_and_scaling.txt`](../investigations/60E15120_N3J1E/reviews/adc_input_map/dyn_sweep_and_scaling.txt),
+  [`disasm_boardtemp_pid1782.txt`](../investigations/60E15120_N3J1E/reviews/adc_input_map/disasm_boardtemp_pid1782.txt).
+  `tests/test_adc_input_map.py` (static) and `tests/test_adc_input_map_dynamic.py`
+  (emulator) pass.
 - `validate_reports.py` (this report's memory map is machine-checked),
   `verify_claims.py`, `verify_readability.py`, `verify_math_units.py` and
   `tests/test_reviewed_name_foldback.py` pass on this tree, and
@@ -740,11 +906,12 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   [`ROADMAP.md`](../../ROADMAP.md) discrepancy register); the two correlation
   inputs AN11/AN23 have no identified sensor at all, and the throttle/DBW report
   keeps that open.
-- **Unconsumed channels.** 16 of the 32 channels have a sweep destination but no
-  traced consumer: AN0–AN2, AN8, AN12, AN13, AN15–AN17, AN20, AN22, AN24, AN26,
-  AN27, AN30, AN31. Whether they are unused pins, mirrored inputs of the external
-  expander or untraced monitors is not established; they are therefore not
-  labelled.
+- **Unconsumed channels.** 11 of the 32 channel cells have a sweep destination
+  but no traced consumer: AN0–AN2, AN13, AN15–AN17, AN20, AN22, AN30, AN31
+  (§2.10). AN11/AN23/AN24 are consumed via their ADDR registers only. Whether the
+  11 unconsumed cells are unused pins, mirrored inputs of the external SCI0
+  expander (covered by its own subsystem report) or untraced monitors is not
+  established; they are therefore not labelled.
 - **Channels and entry points of neighbouring subsystems.** Mapped while tracing
   the converter, consumed elsewhere, and not analysed here, with the result
   register each channel is latched from: AN7 `0xffff9ef2` (ADDR7 `0xfffff80e`,
@@ -776,11 +943,9 @@ ref_adcVoltageOutOfRangeCheck_(volts):           # 0x3c55e
   lambda/rear-O2 conversion and the tank-pressure leak model belong to their own
   reports; the pedal-to-demand, plate-limp and learned-zero handling belongs to
   [`throttle_dbw_control_report.md`](throttle_dbw_control_report.md). The PCM
-  board-temperature channel has no subsystem report — tracked in
-  [`ROADMAP.md`](../../ROADMAP.md) together with the converter-input census.
-  `0xffffad10` (the voltage the 0.2 V/4.8 V helper checks) has readers in 0x1ad4c,
-  0x3c2bc, 0x3c3d4, 0x556da and 0x56fb0 but no located writer, so its production
-  path is unresolved.
+  board-temperature channel and the converter-input census are covered by this
+  report (§2.10/§2.11). `0xffffad10` (the voltage the 0.2 V/4.8 V helper checks)
+  is written by `an26_volts_to_ad10` 0x1ad3c from AN26 (§4.3 item 8).
 - **Emulator model.** The emulated converter returns scripted per-channel results
   and raises ADF one tick after ADST, so the dynamic checks §4.5 lists prove the
   firmware's stores, polling and group selection, not conversion timing or bank

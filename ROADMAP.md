@@ -17,7 +17,7 @@ fidelity), C = P2 residual (static labeling & gap closure), D = P2/P5
 
 **Status.** Groups A and B are complete. Group D is complete apart from register
 item **D18** (fitted MCU variant). Group C is reopened — open items
-36–37, 39, 42–61, 64, 91–94 (the former per-subsystem fold-back
+36–37, 39, 42–61, 64, 91 (the former per-subsystem fold-back
 items 62–63 and 65–90 were folded into their source items — fold map in this
 file's git history). Groups E and F remain open as listed below. Pick up
 **C item 91** next.
@@ -89,21 +89,6 @@ or orphaned entry fails as stale).
   (status word `0xffffbab0`); harness terminal 2E. Deliver a dedicated
   subsystem report for the expander and its input consumers, with labels
   and a review evidence folder.
-
-- **C item 94 (open)** — **A/D input map and the PCM board-temperature channel.**
-  Two gaps are left by the sensor-acquisition report
-  ([`sensor_acquisition_report.md`](docs/subsystem-logic/sensor_acquisition_report.md)
-  §4.6): (a) which physical sensor drives which converter input is firmware
-  dataflow only, and 16 of the 32 channels (AN0–AN2, AN8, AN12, AN13, AN15–AN17,
-  AN20, AN22, AN24, AN26, AN27, AN30, AN31) have a sweep destination and no traced
-  consumer; (b) the PCM board-temperature path is not covered by any report —
-  `ref_pcmBoardTempADCtoVolts` `0x3ebbc` scales AN25 (`0xffff9f16`) with 5/65536
-  into `0xffffc6ac`, which UDS PID `0x1782` exposes. Deliver
-  one report covering the converter-input census — per channel: consuming
-  function, RAM/calibration meaning, and the pinout evidence for the
-  terminal ↔ package-pin hop (D2) — plus the board-temperature channel's scaling
-  and its diagnostic exposure. Labels and a review evidence folder per the
-  definition of done.
 
 #### C.2 Existing reports — fold back + migrate into `docs/subsystem-logic/`
 

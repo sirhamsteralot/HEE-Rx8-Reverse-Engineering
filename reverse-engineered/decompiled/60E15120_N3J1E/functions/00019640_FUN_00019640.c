@@ -6,7 +6,7 @@ void FUN_00019640(void)
   key_input_pf15_sample();
   FUN_0000e0e4();
   FUN_00025600();
-  FUN_000268dc();
+  candidate_an8_volts_scaling();
   FUN_000268f8();
   FUN_00026908();
   FUN_00032094();
@@ -15,7 +15,7 @@ void FUN_00019640(void)
   FUN_0000e1b0();
   FUN_00018f44();
   FUN_00019ef8();
-  FUN_0001ad3c();
+  an26_volts_to_ad10();
   FUN_0001ad54();
   FUN_0001ad8c();
   FUN_0001a1b8();
@@ -33,14 +33,14 @@ void FUN_00019640(void)
   FUN_0002bb74();
   FUN_00024fcc();
   FUN_00043a7c();
-  ref_calculateCruiseControlSwitchVolt();
+  cruise_switch_volts_read();
   FUN_000320bc();
   FUN_0002ced8();
   get_ac_switch_status();
   FUN_000312f8();
   FUN_00031318();
   knock_condition_snapshots_init();
-  ref_pcmBoardTempADCtoVolts();
+  pcm_board_temp_adc_to_volts();
   FUN_0003ebe4();
   FUN_00049490();
   FUN_0004ae24();

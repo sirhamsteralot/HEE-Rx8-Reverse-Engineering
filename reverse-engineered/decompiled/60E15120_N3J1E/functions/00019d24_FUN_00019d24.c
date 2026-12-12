@@ -17,9 +17,9 @@ void FUN_00019d24(void)
   FUN_0001be6e();
   FUN_0001be98();
   FUN_0001bf94();
-  FUN_0001ad3c();
+  an26_volts_to_ad10();
   FUN_0001ad54();
-  ref_pcmBoardTempADCtoVolts();
+  pcm_board_temp_adc_to_volts();
   ref_setSR(uVar1);
   return;
 }
