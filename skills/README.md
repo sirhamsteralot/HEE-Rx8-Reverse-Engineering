@@ -18,6 +18,7 @@ and load in any Agent Skills client (Claude Code, Codex, Mistral Vibe, …).
 | Skill | Use when |
 |---|---|
 | [`hee-repo-tooling/`](hee-repo-tooling/SKILL.md) | Starting any work in this repo: typical task workflow, driving `hee.py`/emulator/debug UI, and the standard verification commands. |
+| [`agent-delegation/`](agent-delegation/SKILL.md) | Delegating work to child agents: `.vibe/agents/` profiles + role templates (scout, explorer, reviewer, scribe) for `agents.spawn`, naming/lifecycle, output contracts. |
 | [`sh2e-firmware-re/`](sh2e-firmware-re/SKILL.md) | Analyzing SH-2E/SH7055F ROM code: triage, labeling, disassembly/decompilation review, emulator validation, writing subsystem reports. |
 | [`rx8-uds-obd-diagnostics/`](rx8-uds-obd-diagnostics/SKILL.md) | Working on the virtual OBD-II/UDS diagnostic port, CAN traffic, datalog replay, or UDS service behavior. |
 | [`calibration-map-extraction/`](calibration-map-extraction/SKILL.md) | Extracting calibration tables/scalars, cross-ROM diffing, or maintaining the RomRaider/ECUFlash XML definitions. |
