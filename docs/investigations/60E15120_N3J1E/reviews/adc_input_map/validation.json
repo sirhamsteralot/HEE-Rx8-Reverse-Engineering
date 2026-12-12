@@ -1,0 +1,186 @@
+{
+  "review": "adc_input_map (A/D converter input census + PCM board-temperature channel / UDS PID 0x1782)",
+  "rom": {
+    "id": "60E15120_N3J1E",
+    "path": "submodules/Mazda_RX8_PCM_ReverseEngineering/Stock_ROMs/60E15120_N3J1E.bin",
+    "size": 524288,
+    "sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
+    "verified_sha256_match": true,
+    "binaries_modified": false
+  },
+  "raw_rom_checks": [
+    {
+      "claim": "ref_pcmBoardTempADCtoVolts body at 0x3ebbc is 24 bytes 4f22f58dc705f408d405d306430b644192024f26000bf20a",
+      "addr": "0x3ebbc",
+      "bytes": "4f 22 f5 8d c7 05 f4 08 d4 05 d3 06 43 0b 64 41 92 02 4f 26 00 0b f2 0a",
+      "pass": true
+    },
+    {
+      "claim": "pool 0x3ebd4 (mov.w) = 0xc6ac -> sign-extended f32 store address 0xffffc6ac",
+      "addr": "0x3ebd4",
+      "bytes": "c6 ac",
+      "pass": true
+    },
+    {
+      "claim": "pool 0x3ebd8 (f32 scale) = 0x38a00000 = 5/65536 = 7.62939453125e-05",
+      "addr": "0x3ebd8",
+      "bytes": "38 a0 00 00",
+      "pass": true
+    },
+    {
+      "claim": "pool 0x3ebdc (mov.l) = 0xffff9f16 = AN25 result cell",
+      "addr": "0x3ebdc",
+      "bytes": "ff ff 9f 16",
+      "pass": true
+    },
+    {
+      "claim": "pool 0x3ebe0 (mov.l) = 0x000024c0 = rx8_decode_u16_affine",
+      "addr": "0x3ebe0",
+      "bytes": "00 00 24 c0",
+      "pass": true
+    },
+    {
+      "claim": "Mode-22 dispatch record at 0x5f3f4: pid 0x1782, len 2, byte3 0, mask 0xfffc, handler 0x57098",
+      "addr": "0x5f3f4",
+      "bytes": "17 82 02 00 ff fc 00 00 00 05 70 98",
+      "pass": true
+    },
+    {
+      "claim": "PID 0x1782 handler 0x57098 is 30 bytes 4f22f68dc7397ffc93682f40f438d238420bf50864f065037f04a4ab4f26",
+      "addr": "0x57098",
+      "bytes": "4f 22 f6 8d c7 39 7f fc 93 68 2f 40 f4 38 d2 38 42 0b f5 08 64 f0 65 03 7f 04 a4 ab 4f 26",
+      "pass": true
+    },
+    {
+      "claim": "handler pool 0x57174 (mov.w) = 0xc6ac -> f32 read address 0xffffc6ac; pool 0x57184 = 0x38a00000 (5/65536); pool 0x57188 = 0x00002490 rx8_encode_u16_affine_saturate",
+      "addr": "0x57174",
+      "bytes": "c6 ac | 38 a0 00 00 | 00 00 24 90",
+      "pass": true
+    },
+    {
+      "claim": "AN25 cell pool literal 0xffff9f16 exists exactly once as a 32-bit pool, at 0x3ebdc",
+      "addr": "0x3ebdc",
+      "count": 1,
+      "pass": true
+    },
+    {
+      "claim": "task table 0x4990: rec[13] entry 0x65b2 (task13_temp_sensor_dtc_entry, calls dtc_fault_service_batch 0x118d0 -> FUN_00019d24 -> 0x3ebbc); rec[17] entry 0x60c8 sensor poll; rec[11] 0x6584 -> slow_task_batch_main 0x117ac",
+      "addr": "0x4990+13*16",
+      "bytes": "00 04 00 01 00 ff 74 70 00 00 65 b2 02 00 00 00",
+      "pass": true
+    },
+    {
+      "claim": "cross-ROM: identical 24-byte 0x3ebbc body found in all 10 stock ROMs (60E0E500@0x3f6e4, 60E0E700_N3YLEE@0x3f93c, 60E0FB00@0x3f158, 60E0FC00@0x3f158, 60E15120_N3J1E@0x3ebbc, 60E1B900@0x3f3f0, 60E1C500_N3J6EB@0x3f9a8, 60E1D400@0x3fda4, 60E32000_N3M5E@0x41e40, 60E32000_N3N5EB@0x4137c), each with the 0xffff9f16 literal at body+0x20",
+      "method": "rom.find(body) + scan for ff ff 9f 16",
+      "pass": true
+    },
+    {
+      "claim": "consumer pool literals for census: AN3 0x748c/0x1a004, AN4 0x19058, AN5 0x1907c, AN6 0x43ae0, AN7 0xd1f8, AN8 0x26924, AN9 0x4e890, AN10 0xc448, AN12 0xae88, AN14 0x737c, AN18 0x1b12c, AN19 0x1b1d0, AN21 0xc328, AN25 0x3ebdc, AN26 0xd1b0/0x1ad78, AN27 0x2beec, AN28 0x7408/0x18f1c, AN29 0x7300/0x1bf00; AN1/AN2/AN13/AN15/AN16/AN17/AN20/AN22/AN30/AN31 and AN11/AN23/AN24 cells have no 32-bit pool literal",
+      "method": "full-ROM scan for each 0xffff9ee4+2n pattern",
+      "pass": true
+    }
+  ],
+  "emulator_checks": [
+    {
+      "cmd": "python3 /tmp/dyn_adc.py (emu.build('utilities/scripts/emu/profiles/60E15120_N3J1E.json'); emu.run 300000)",
+      "check": "boot parks at idle pc=0x3dac",
+      "result": "pc=0x00003dac",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "script adc.channels['ANn']=0x0400+0x11n for n=0..31; harness.call(bus,cpu,0x6884, max_steps=200000); read16(0xFFFF9EE4+2n)",
+      "check": "sweep latches all 32 channels into 0xffff9ee4..0xffff9f22",
+      "result": "all 32 cells match scripted ADDRn values (e.g. AN25 cell 0xffff9f16=0x05a9)",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "bus.write16(0xFFFF9F16, raw); harness.call(bus,cpu,0x3EBBC); read f32 at 0xFFFFC6AC",
+      "check": "0xffffc6ac = raw*5/65536 (f32 bit-exact)",
+      "result": "raw 0x0000->0.0 (0x00000000); 0x1234->0.355529785 (0x3eb60800); 0x8000->2.5 (0x40200000); 0xffff->4.99992371 (0x409fff60) \u2014 all match",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "adc.channels['AN25']=raw; harness.call 0x6884; harness.call 0x3EBBC",
+      "check": "full path ADDR25 0xfffff842 -> sweep cell 0xffff9f16 -> 0xffffc6ac",
+      "result": "AN25 0x0000/0x8000/0xffff -> ADDR25 readback and cell match -> c6ac 0 / 2.5 / 4.99992371 V",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "bus.write16(0xFFFF9EF4,0x8000); harness.call 0x268DC; read f32 0xFFFFB650/0xFFFFB654",
+      "check": "AN8 consumer: b650=b654=raw*20/65536",
+      "result": "10 / 10 V",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "bus.write16(0xFFFF9F18,0x8000); harness.call 0x1AD3C; harness.call 0xD13C; read f32 0xFFFFAD10/0xFFFFA3DC, byte 0xFFFFA3E0",
+      "check": "AN26 consumers: ad10=raw*5/65536 V; a3dc=volts*25.325+0.0182 kPa; in-band fault 0",
+      "result": "ad10=2.5 V; a3dc=63.3307037 kPa (r0=0xa3d in-band); fault=0",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "bus.write16(0xFFFF9F1A,0x4000); harness.call 0x2BE18; read f32 0xFFFFBC30",
+      "check": "AN27 consumer: bc30=raw*5/65536 V",
+      "result": "1.25 V",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "set 0xffff9f16, call 0x3ebbc, then drive ROM dispatcher: harness.call 0x68B10(r_args=(0,0x22)); write16 0xFFFFD1EA=0x1782; write16 0xFFFFD3B4=0xFFFF; harness.call 0x5774C; read ring 0xFFFFD962",
+      "check": "PID 0x1782 response = 62 17 82 <u16 BE> = AN25 raw round-trip; r0=5; NRC 0x31 with mask 0",
+      "result": "AN25 0x0000 -> 62 17 82 00 00; 0x8000 -> 62 17 82 80 00; 0xffff -> 62 17 82 ff ff; mask 0 -> 7f 22 31 (r0=3)",
+      "pass": true,
+      "log": "dyn_sweep_and_scaling.txt"
+    },
+    {
+      "cmd": "can.inject(0x7E0, 03 22 17 82 00 00 00 00); harness.call 0x11D88; read 0xFFFFDDC8",
+      "check": "CAN RX path: UDS RX buffer receives 03 22 17 82",
+      "result": "0xffffddc8 = 03 22 17 82 00 00 00 00",
+      "pass": true,
+      "log": "dyn_can_uds_rxbuf.txt"
+    },
+    {
+      "cmd": "can.inject(0x7E0, ...); emu.run 200000 (autonomous)",
+      "check": "scheduled task hop (OS tick not modeled, emulator limit E6): dispatch not fired autonomously; 0x5774c driven directly instead",
+      "result": "UDS buf filled; diag22 state unchanged; no 0x7e8 TX in autonomous run \u2014 recorded as known emulator limit, dispatch proven via direct 0x5774c call",
+      "pass": true,
+      "log": "dyn_can_autonomous_limit.txt"
+    }
+  ],
+  "static_checks": [
+    {
+      "claim": "16-bit mov.w pc-relative pools sign-extend (pool 0xc6ac -> 0xffffc6ac)",
+      "evidence": "utilities/scripts/emu/sh2e.py:263 comment + emulator f32 store/read at 0xffffc6ac verified dynamically",
+      "pass": true
+    },
+    {
+      "claim": "0xffffad10 writer = FUN_0001ad3c 0x1ad3c (pool 0x1ad78 = 0xffff9f18, AN26), called at 0x1968a (FUN_00019640) and 0x19d70 (FUN_00019d24)",
+      "evidence": "poolmap 0xffff9f18 refs; readers of 0xad10: 0x1ad4c, 0x3c2bc, 0x3c3d4, 0x556da, 0x56fb0",
+      "pass": true
+    },
+    {
+      "claim": "0x3ebbc callers: 0x19720 (pool 0x198c8) in FUN_00019640; 0x19d7c (pool 0x19e94) in FUN_00019d24",
+      "evidence": "poolmap 0x0003ebbc 32-bit refs",
+      "pass": true
+    },
+    {
+      "claim": "0xffffc6ac readers: 0x15084 (idle_target_rpm_calculate 0x1506c), 0x25c92 (candidate_alternator_voltage_target_select 0x25c6c), 0x2f0c6 (ac_low_threshold_latch), 0x2f664 (fan_high_speed_decision 0x2f65c), 0x5e7f4 (FUN_0005e7e4), 0x3ebcc (writer), 0x570a0 (PID 0x1782 handler)",
+      "evidence": "poolmap w16 0xc6ac refs; volt thresholds 1.374/1.84/1.94/2.085 in decompiled bodies",
+      "pass": true
+    },
+    {
+      "claim": "AN11/AN23 pair read from ADDR11/ADDR23 (0xf816/0xf836) by 0xb0a6 (pool 0xb13c) and 0xb1da (pools 0xb212/0xb228, r1-0x20 -> ADDR11) into 0xffffa1fa..0xffffa202; AN24 read from ADDR24 (pool 0x7066 @0x7012 in 0x6fb0)",
+      "evidence": "disasm excerpts in disasm_channel_consumers.txt",
+      "pass": true
+    }
+  ],
+  "notes": "No files outside this review folder were modified; no commits made. Pin/terminal attributions cite only docs/architecture/hardware/mazda-rx-8-pcm-pinout-series-1.md and remain board-routing-unresolved (D2); emulator profile sensor wiring is emulator-only evidence.",
+  "rawbin_verifier": "utilities/scripts/rx8-pcm-pipeline/verify_adc_input_map_chain.py \u2014 24/24 pool-word/body/dispatch-record checks pass; log regenerated by --write (rawbin_reverify_log.txt)",
+  "tests": "tests/test_adc_input_map.py (11 static) + tests/test_adc_input_map_dynamic.py (6 emulator) pass; tests/test_reviewed_name_foldback.py passes on the folded-back export",
+  "report": "docs/subsystem-logic/sensor_acquisition_report.md \u00a72.10 (census), \u00a72.11 (board temp + PID 0x1782), \u00a74.3 items 6-8, \u00a74.6 (corrected unconsumed list)"
+}

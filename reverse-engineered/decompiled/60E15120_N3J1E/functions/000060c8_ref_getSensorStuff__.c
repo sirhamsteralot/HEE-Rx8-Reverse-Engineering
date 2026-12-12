@@ -44,7 +44,7 @@ void ref_getSensorStuff__(void)
   FUN_00007290();
   pedal_adc_raw_to_volts();
   FUN_00007398();
-  FUN_0000d13c();
+  candidate_an26_baro_kpa_calc();
   FUN_0000b398();
   ref_getRearO2Voltage();
   ref_fuelingInit__();

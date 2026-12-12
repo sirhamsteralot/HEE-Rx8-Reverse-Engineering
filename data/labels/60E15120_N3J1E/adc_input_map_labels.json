@@ -1,0 +1,120 @@
+{
+  "date": "",
+  "pass": "adc_input_map_labeling",
+  "basis": "source_review_adc_input_map",
+  "source": "Static analysis of reverse-engineered/decompiled/60E15120_N3J1E + reverse-engineered/disassembly/60E15120_N3J1E/firmware_disassembly.asm + raw ROM bytes (submodules/Mazda_RX8_PCM_ReverseEngineering/Stock_ROMs/60E15120_N3J1E.bin, SHA-256 a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1) + emulator harness calls (reviews/adc_input_map/dyn_*.txt). Report: docs/subsystem-logic/sensor_acquisition_report.md (input-map census + board-temperature sections). Evidence: docs/investigations/60E15120_N3J1E/reviews/adc_input_map/.",
+  "function_aliases": {
+    "000268dc": {
+      "alias": "an8_volts_scaling",
+      "confidence": "medium",
+      "evidence": "Reads AN8 cell 0xffff9ef4 (pool 0x26924), scales raw x 20/65536 (f32 pool 0x26928 = 0x39a00000 via rx8_decode_u16_affine 0x24c0) and stores f32 to 0xffffb650 (pool 0x26918) and 0xffffb654 (pool 0x2691a); also touches 0xffffb58c (pool 0x2691c) and calls 0x74d34 (pool 0x26930). Consumers: charging/overvoltage DTC timers 0x257b4/0x2590a/0x25a3c/0x2635c; PID 0x16e9 reads 0xffffb654 (handler 0x56fe6). Emulator sweep verified. Resolves the sensor report's unconsumed-AN8 gap; vehicle-side 'generator output #2' meaning is terminal 2T (candidate, D2)."
+    },
+    "0000ad40": {
+      "alias": "an12_lambda_raw_process",
+      "confidence": "medium",
+      "evidence": "Reads AN12 cell 0xffff9efc (pool 0xae88), clamps vs 0xffffa1f8 +/- 0x41 -> 0xffffa1e0 (pool 0xae7c) = raw x (-0.625) x 5/65536 + 1.75, filters (k=0.3439) -> 0xffffa1d0, scales via tbl_ 0x697ec -> 0xffffa1cc (pool 0xae80 = 0xffffa207 region); called from 0xacfc via pool 0x6520 at 0x6406; gated by the AN11/AN23 correlation ratio >= 15233.0. PID 0x1153 / 0x0034. Resolves the unconsumed-AN12 gap; front wideband O2, terminals 2B/2C (candidate, D2)."
+    },
+    "0000d13c": {
+      "alias": "an26_baro_kpa_calc",
+      "confidence": "medium",
+      "evidence": "Reads AN26 cell 0xffff9f18 (pool 0xd1b0), converts to kPa 0xffffa3dc = V x 25.325 + 0.0182 (pools 0xd1b4 = 0xffffa3e2, 0xd1bc = 0x2510, data 0x6c170) and fault flag 0xffffa3e0, window check -> 0xffffad14 (0xd144). Matches the baro chain of load_fueling_report. PID 0x16b3 / 0x0033. Terminals 5S/4K (candidate, D2)."
+    },
+    "0001ad3c": {
+      "alias": "an26_volts_to_ad10",
+      "confidence": "high",
+      "evidence": "Reads AN26 cell 0xffff9f18 (pool 0x1ad78), scales raw x 5/65536 (via 0x24c0, f32 0x38a00000) and stores f32 volts to 0xffffad10 (pool 0x1ad70) \u2014 the sole writer of 0xffffad10, the input of the 0.2/4.8 V sanity check (P0107/P0108) whose writer the sensor report could not locate. Readers 0x3c2bc/0x3c3d4/0x556da/0x56fb0; PID 0x16b3 (handler 0x56faa). Called at 0x1968a (FUN_00019640) and 0x19d70 (FUN_00019d24)."
+    },
+    "0002be18": {
+      "alias": "cruise_switch_volts_read",
+      "confidence": "high",
+      "evidence": "Inherited ref_ label ref_calculateCruiseControlSwitchVolt. Reads AN27 cell 0xffff9f1a (pool 0x2beec), scales raw x 5/65536 (via 0x24c0, pool 0x2bef4) -> f32 0xffffbc30 (pool 0x2bedc); fault path 0x8664 (pool 0x2bede), switch-code chain 0x3dc70 (pool 0x2bef8); read by 0x2be28/0x2be50 and 0x2e2cc; PID 0xa216 (handler 0x5705c). Terminal 5V cruise control switch (D2)."
+    },
+    "0003ebbc": {
+      "alias": "pcm_board_temp_adc_to_volts",
+      "confidence": "high",
+      "evidence": "Inherited ref_ label ref_pcmBoardTempADCtoVolts. 24-byte body (ROM-verified): pool 0x3ebd8 = f32 0x38a00000 (5/65536) -> fr4; pool 0x3ebdc = 0xffff9f16 (AN25 cell); jsr rx8_decode_u16_affine 0x24c0 (pool 0x3ebe0) with mov.w @r4,r4 in the delay slot -> fr0 = raw x 5/65536; pool 0x3ebd4 = w16 0xc6ac sign-extends to 0xffffc6ac; fmov.s fr0,@r2 in the rts delay slot. Sole writer of 0xffffc6ac. Emulator bit-exact: 0x0000->0.0, 0x8000->2.5, 0xffff->4.99992371. Callers 0x19720 (FUN_00019640, pool 0x198c8) and 0x19d7c (FUN_00019d24, pool 0x19e94, under dtc_fault_service_batch 0x118d0 <- task[13] 0x65b2)."
+    },
+    "0000b0a6": {
+      "alias": "an11_an23_pair_read_alt",
+      "confidence": "medium",
+      "evidence": "Reads ADDR23H_B 0xfffff836 (pool 0xb13c) -> 0xffffa1fa (existing adc_an23_sample_a) and ADDR11H_B 0xfffff816 -> 0xffffa1fe (existing adc_an11_sample_a); the O2-correlation pair service alternate path (0xb1da is the primary). Ratio chain 0xaee8 -> 0xffffa1d4/a1d8, flags 0xffffa1dc/dd, DTC P0131/P0132/P0133."
+    },
+    "0000b1da": {
+      "alias": "an11_an23_pair_read",
+      "confidence": "medium",
+      "evidence": "Reads ADDR11H_B 0xfffff816 (pool 0xb212 region) -> 0xffffa200 (adc_an11_sample_b) and ADDR23H_B 0xfffff836 -> 0xffffa1fc (adc_an23_sample_b); primary O2-correlation pair service gating the AN12 lambda chain."
+    }
+  },
+  "ram_aliases": {
+    "ffff9ee4": {
+      "alias": "adc_result_array_base",
+      "type": "uint16",
+      "reader": "00006884",
+      "evidence": "Base of the 32-channel result array (ANn -> 0xffff9ee4 + 2n, cells 0xffff9ee4..0xffff9f22), latched by the sweep 0x6884 (dest base pool 0x6a1c) and the harvests 0x6b94/0x6c4c/0x6cdc; also used as base+offset by consumers (pools 0x6a1c, 0x6c48, 0x6d74, 0x9604, 0xb4b8, 0x1b11c, 0x35968)."
+    },
+    "ffff9ef4": {
+      "alias": "adc_an8_raw",
+      "type": "uint16",
+      "reader": "000268dc",
+      "evidence": "AN8 result cell (ADDR8H_B 0xfffff810); consumed by 0x268dc an8_volts_scaling -> 0xffffb650/b654. Previously listed as unconsumed in the sensor report - corrected."
+    },
+    "ffff9efc": {
+      "alias": "adc_an12_raw",
+      "type": "uint16",
+      "reader": "0000ad40",
+      "evidence": "AN12 result cell (ADDR12H_B 0xfffff820); consumed by 0xad40 an12_lambda_raw_process. Previously listed as unconsumed - corrected."
+    },
+    "ffff9f16": {
+      "alias": "adc_an25_raw",
+      "type": "uint16",
+      "reader": "0003ebbc",
+      "evidence": "AN25 result cell (ADDR25H_B 0xfffff842); consumed by 0x3ebbc pcm_board_temp_adc_to_volts -> f32 0xffffc6ac; UDS PID 0x1782 round-trips this raw code."
+    },
+    "ffff9f18": {
+      "alias": "adc_an26_raw",
+      "type": "uint16",
+      "reader": "0000d13c",
+      "evidence": "AN26 result cell (ADDR26H_B 0xfffff844); consumed by 0xd13c an26_baro_kpa_calc and 0x1ad3c an26_volts_to_ad10. Previously listed as unconsumed - corrected."
+    },
+    "ffff9f1a": {
+      "alias": "adc_an27_raw",
+      "type": "uint16",
+      "reader": "0002be18",
+      "evidence": "AN27 result cell (ADDR27H_B 0xfffff846); consumed by 0x2be18 cruise_switch_volts_read -> 0xffffbc30. Previously listed as unconsumed - corrected."
+    },
+    "ffffb650": {
+      "alias": "an8_volts_a",
+      "type": "float",
+      "reader": "000268dc",
+      "evidence": "f32 volts from AN8 written by 0x268dc (pool 0x26918); second copy at 0xffffb654 (existing inferred_ram_b654)."
+    },
+    "ffffa1e0": {
+      "alias": "an12_lambda_raw_clamped",
+      "type": "float",
+      "reader": "0000ad40",
+      "evidence": "Clamped/scaled AN12 raw -> 0xffffa1e0 (pool 0xae7c) in 0xad40; intermediate 0xffffa1d0 (filtered), final 0xffffa1cc (tbl_ 0x697ec)."
+    },
+    "ffffa3dc": {
+      "alias": "baro_pressure_kpa",
+      "type": "float",
+      "reader": "0000d13c",
+      "evidence": "Baro pressure kPa = V x 25.325 + 0.0182 from AN26, written by 0xd13c; fault flag 0xffffa3e0, window cell 0xffffad14."
+    },
+    "ffffcfa0": {
+      "alias": "ftp_tank_pressure_volts",
+      "type": "float",
+      "reader": "0004e802",
+      "evidence": "Tank-pressure (FTP) volts from AN9 (cell 0xffff9ef6), written by 0x4e802 ftp_adc_to_volts (pool 0x4e890); counts at 0xffffcfa4; read by 0x4f444."
+    }
+  },
+  "lookup_aliases": {},
+  "code_entry_points": {
+    "0x00005f3f4": {
+      "alias": "diag22_pid1782_dispatch_record",
+      "evidence": "12-byte Mode-22 dispatch record at ROM 0x5f3f4 = 17 82 02 00 ff fc 00 00 00 05 70 98 (byte-verified): pid 0x1782, response_len 2, availability_mask 0xfffc, handler 0x57098 (diag22_pid1782_ram_c6ac_raw)."
+    }
+  },
+  "rom_unchanged": true,
+  "ghidra_database_updated": false,
+  "notes": "A/D input map: newly traced consumers AN8 0x268dc (volts -> b650/b654), AN12 0xad40 (lambda raw -> a1e0/a1d0/a1cc, tbl 0x697ec), AN26 0xd13c (baro kPa -> a3dc) + 0x1ad3c (volts -> ad10, the previously writerless 0.2/4.8 V check input), AN27 0x2be18 (cruise volts -> bc30), AN11/AN23 pair services 0xb0a6/0xb1da (ADDR reads); board-temp channel AN25 0x3ebbc -> f32 0xffffc6ac (5/65536, emulator bit-exact), consumed as volts (1.374-2.085 V thresholds, no degC conversion), UDS PID 0x1782 dispatch record 0x5f3f4 -> handler 0x57098 returns the AN25 raw round-trip. Corrections: the sensor report unconsumed list loses AN8/AN12/AN26/AN27 (true unconsumed cells: AN0-2, AN13, AN15-17, AN20, AN22, AN30, AN31); AN11/AN23/AN24 are consumed via ADDR registers only. Cross-ROM: the 24-byte 0x3ebbc body + 0xffff9f16 pool literal are byte-identical in all 10 stock ROMs."
+}

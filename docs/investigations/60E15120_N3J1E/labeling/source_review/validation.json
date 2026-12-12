@@ -1,7 +1,7 @@
 {
   "date": "2026-11-13",
-  "function_annotations": 852,
-  "ram_aliases": 806,
+  "function_annotations": 860,
+  "ram_aliases": 816,
   "ghidra_database_updated": false,
   "label_sweep_passes": [
     {
@@ -51,6 +51,7 @@
     "source_review_ac_compressor_clutch",
     "source_review_power_management",
     "source_review_sensor_acquisition",
-    "source_review_limiter"
+    "source_review_limiter",
+    "source_review_adc_input_map"
   ]
 }

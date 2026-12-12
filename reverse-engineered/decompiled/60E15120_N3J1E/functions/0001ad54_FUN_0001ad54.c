@@ -6,7 +6,7 @@
 char FUN_0001ad54(void)
 
 {
-  inferred_barometric_pressure_ffffad14 = DAT_ffffa3dc;
+  inferred_barometric_pressure_ffffad14 = baro_pressure_kpa_ffffa3dc;
   if (DAT_ffffc5d7 == '\x01') {
     inferred_barometric_pressure_ffffad14 = 0x42ca999a;
   }

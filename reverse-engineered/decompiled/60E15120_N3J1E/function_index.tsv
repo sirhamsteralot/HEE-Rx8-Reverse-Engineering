@@ -548,11 +548,11 @@ address	name	body_bytes	status	file
 0000ac02	FUN_0000ac02	126	decompiled	functions/0000ac02_FUN_0000ac02.c
 0000acfc	FUN_0000acfc	46	decompiled	functions/0000acfc_FUN_0000acfc.c
 0000ad2a	jump_to_adc_pair_correlation_fault_compute	4	decompiled	functions/0000ad2a_thunk_FUN_0000aee8.c
-0000ad40	FUN_0000ad40	316	decompiled_with_warnings	functions/0000ad40_FUN_0000ad40.c
+0000ad40	candidate_an12_lambda_raw_process	316	decompiled_with_warnings	functions/0000ad40_FUN_0000ad40.c
 0000aee8	adc_pair_correlation_fault_compute	356	decompiled	functions/0000aee8_FUN_0000aee8.c
-0000b0a6	FUN_0000b0a6	110	decompiled	functions/0000b0a6_FUN_0000b0a6.c
+0000b0a6	candidate_an11_an23_pair_read_alt	110	decompiled	functions/0000b0a6_FUN_0000b0a6.c
 0000b114	FUN_0000b114	130	decompiled	functions/0000b114_FUN_0000b114.c
-0000b1da	FUN_0000b1da	40	decompiled	functions/0000b1da_FUN_0000b1da.c
+0000b1da	candidate_an11_an23_pair_read	40	decompiled	functions/0000b1da_FUN_0000b1da.c
 0000b23c	ch7d_pwm_off_init	84	decompiled_with_warnings	functions/0000b23c_FUN_0000b23c.c
 0000b290	FUN_0000b290	48	decompiled	functions/0000b290_FUN_0000b290.c
 0000b2c0	ch7d_pwm_duty_write	72	decompiled	functions/0000b2c0_FUN_0000b2c0.c
@@ -615,7 +615,7 @@ address	name	body_bytes	status	file
 0000cf56	FUN_0000cf56	30	decompiled	functions/0000cf56_FUN_0000cf56.c
 0000cf74	FUN_0000cf74	34	decompiled	functions/0000cf74_FUN_0000cf74.c
 0000cf96	crank_edge_period_update	342	decompiled	functions/0000cf96_FUN_0000cf96.c
-0000d13c	FUN_0000d13c	8	decompiled	functions/0000d13c_FUN_0000d13c.c
+0000d13c	candidate_an26_baro_kpa_calc	8	decompiled	functions/0000d13c_FUN_0000d13c.c
 0000d144	ref_getBaroSensorVal	106	decompiled	functions/0000d144_ref_getBaroSensorVal.c
 0000d1e0	ref_getRearO2Voltage	22	decompiled	functions/0000d1e0_ref_getRearO2Voltage.c
 0000d20c	manual_reset_finalize	18	decompiled_with_warnings	functions/0000d20c_ref_handleManualReset_.c
@@ -987,7 +987,7 @@ address	name	body_bytes	status	file
 0001a7b4	FUN_0001a7b4	606	decompiled_with_warnings	functions/0001a7b4_FUN_0001a7b4.c
 0001aa98	FUN_0001aa98	288	decompiled	functions/0001aa98_FUN_0001aa98.c
 0001ac00	FUN_0001ac00	238	decompiled	functions/0001ac00_FUN_0001ac00.c
-0001ad3c	FUN_0001ad3c	24	decompiled	functions/0001ad3c_FUN_0001ad3c.c
+0001ad3c	an26_volts_to_ad10	24	decompiled	functions/0001ad3c_FUN_0001ad3c.c
 0001ad54	FUN_0001ad54	28	decompiled	functions/0001ad54_FUN_0001ad54.c
 0001ad8c	FUN_0001ad8c	44	decompiled	functions/0001ad8c_FUN_0001ad8c.c
 0001adb8	FUN_0001adb8	114	decompiled	functions/0001adb8_FUN_0001adb8.c
@@ -1217,7 +1217,7 @@ address	name	body_bytes	status	file
 0002680e	alternator_monitor_batch	66	decompiled	functions/0002680e_ref_alternatorControl.c
 00026850	FUN_00026850	24	decompiled	functions/00026850_FUN_00026850.c
 00026868	alternator_pid_task	24	decompiled	functions/00026868_ref_alternatorControlMain.c
-000268dc	FUN_000268dc	28	decompiled	functions/000268dc_FUN_000268dc.c
+000268dc	candidate_an8_volts_scaling	28	decompiled	functions/000268dc_FUN_000268dc.c
 000268f8	FUN_000268f8	16	decompiled	functions/000268f8_FUN_000268f8.c
 00026908	FUN_00026908	16	decompiled	functions/00026908_FUN_00026908.c
 00026934	candidate_misfire_aux_pool_update	12	decompiled	functions/00026934_FUN_00026934.c
@@ -1432,7 +1432,7 @@ address	name	body_bytes	status	file
 0002bcc0	FUN_0002bcc0	70	decompiled	functions/0002bcc0_FUN_0002bcc0.c
 0002bd4c	FUN_0002bd4c	98	decompiled	functions/0002bd4c_FUN_0002bd4c.c
 0002bdae	FUN_0002bdae	64	decompiled	functions/0002bdae_FUN_0002bdae.c
-0002be18	ref_calculateCruiseControlSwitchVolt	24	decompiled	functions/0002be18_ref_calculateCruiseControlSwitchVolt.c
+0002be18	cruise_switch_volts_read	24	decompiled	functions/0002be18_ref_calculateCruiseControlSwitchVolt.c
 0002be30	FUN_0002be30	8	decompiled	functions/0002be30_FUN_0002be30.c
 0002be38	FUN_0002be38	8	decompiled	functions/0002be38_FUN_0002be38.c
 0002be40	FUN_0002be40	576	decompiled	functions/0002be40_FUN_0002be40.c
@@ -1929,7 +1929,7 @@ address	name	body_bytes	status	file
 0003eb3a	ref_catTempRelated	36	decompiled	functions/0003eb3a_ref_catTempRelated.c
 0003eb5e	FUN_0003eb5e	14	decompiled	functions/0003eb5e_FUN_0003eb5e.c
 0003eb6c	jump_to_FUN_0003e300	6	decompiled	functions/0003eb6c_thunk_FUN_0003e300.c
-0003ebbc	ref_pcmBoardTempADCtoVolts	24	decompiled	functions/0003ebbc_ref_pcmBoardTempADCtoVolts.c
+0003ebbc	pcm_board_temp_adc_to_volts	24	decompiled	functions/0003ebbc_ref_pcmBoardTempADCtoVolts.c
 0003ebe4	FUN_0003ebe4	80	decompiled	functions/0003ebe4_FUN_0003ebe4.c
 0003ec3c	FUN_0003ec3c	8	decompiled	functions/0003ec3c_FUN_0003ec3c.c
 0003ec48	FUN_0003ec48	64	decompiled	functions/0003ec48_FUN_0003ec48.c

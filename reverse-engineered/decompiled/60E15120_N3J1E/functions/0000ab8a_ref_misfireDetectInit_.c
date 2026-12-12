@@ -17,7 +17,7 @@ void ref_misfireDetectInit_(void)
   DAT_ffffa203 = 0;
   DAT_ffffa204 = 0;
   DAT_ffffa1f8 = 0x8f5c;
-  DAT_ffffa1e0 = 0;
+  an12_lambda_raw_clamped_ffffa1e0 = 0;
   DAT_ffffa1f4 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&DAT_ffff8030);
   DAT_ffffa208 = 0;
   DAT_ffffa206 = 0;

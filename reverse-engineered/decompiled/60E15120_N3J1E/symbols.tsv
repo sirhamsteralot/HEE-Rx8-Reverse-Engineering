@@ -3637,7 +3637,7 @@ address	name	type	source
 0000ad34	PTR_FUN_0000ad34	Label	DEFAULT
 0000ad38	PTR_DAT_0000ad38	Label	DEFAULT
 0000ad3c	PTR_ref_setSR_0000ad3c	Label	DEFAULT
-0000ad40	FUN_0000ad40	Function	DEFAULT
+0000ad40	candidate_an12_lambda_raw_process	Function	DEFAULT
 0000ad94	LAB_0000ad94	Label	DEFAULT
 0000adb2	LAB_0000adb2	Label	DEFAULT
 0000ae2a	LAB_0000ae2a	Label	DEFAULT
@@ -3707,7 +3707,7 @@ address	name	type	source
 0000b08c	LAB_0000b08c	Label	DEFAULT
 0000b090	LAB_0000b090	Label	DEFAULT
 0000b096	LAB_0000b096	Label	DEFAULT
-0000b0a6	FUN_0000b0a6	Function	DEFAULT
+0000b0a6	candidate_an11_an23_pair_read_alt	Function	DEFAULT
 0000b0c0	LAB_0000b0c0	Label	DEFAULT
 0000b0ee	LAB_0000b0ee	Label	DEFAULT
 0000b0fe	LAB_0000b0fe	Label	DEFAULT
@@ -3732,7 +3732,7 @@ address	name	type	source
 0000b17c	PTR_DAT_0000b17c	Label	DEFAULT
 0000b180	LAB_0000b180	Label	DEFAULT
 0000b18a	LAB_0000b18a	Label	DEFAULT
-0000b1da	FUN_0000b1da	Function	DEFAULT
+0000b1da	candidate_an11_an23_pair_read	Function	DEFAULT
 0000b1fa	LAB_0000b1fa	Label	DEFAULT
 0000b202	DAT_0000b202	Label	DEFAULT
 0000b204	DAT_0000b204	Label	DEFAULT
@@ -4374,7 +4374,7 @@ address	name	type	source
 0000d130	PTR_DAT_0000d130	Label	DEFAULT
 0000d134	DAT_0000d134	Label	DEFAULT
 0000d138	PTR_DAT_0000d138	Label	DEFAULT
-0000d13c	FUN_0000d13c	Function	DEFAULT
+0000d13c	candidate_an26_baro_kpa_calc	Function	DEFAULT
 0000d144	ref_getBaroSensorVal	Function	USER_DEFINED
 0000d190	LAB_0000d190	Label	DEFAULT
 0000d19e	LAB_0000d19e	Label	DEFAULT
@@ -9783,7 +9783,7 @@ address	name	type	source
 0001ad30	PTR_DAT_0001ad30	Label	DEFAULT
 0001ad34	PTR_DAT_0001ad34	Label	DEFAULT
 0001ad38	PTR_DAT_0001ad38	Label	DEFAULT
-0001ad3c	FUN_0001ad3c	Function	DEFAULT
+0001ad3c	an26_volts_to_ad10	Function	DEFAULT
 0001ad54	FUN_0001ad54	Function	DEFAULT
 0001ad68	LAB_0001ad68	Label	DEFAULT
 0001ad6c	LAB_0001ad6c	Label	DEFAULT
@@ -14511,7 +14511,7 @@ address	name	type	source
 000268d0	PTR_FUN_000268d0	Label	DEFAULT
 000268d4	PTR_FUN_000268d4	Label	DEFAULT
 000268d8	PTR_FUN_000268d8	Label	DEFAULT
-000268dc	FUN_000268dc	Function	DEFAULT
+000268dc	candidate_an8_volts_scaling	Function	DEFAULT
 000268f8	FUN_000268f8	Function	DEFAULT
 00026908	FUN_00026908	Function	DEFAULT
 00026918	DAT_00026918	Label	DEFAULT
@@ -16632,7 +16632,7 @@ address	name	type	source
 0002be0c	PTR_DAT_0002be0c	Label	DEFAULT
 0002be10	PTR_DAT_0002be10	Label	DEFAULT
 0002be14	PTR_DAT_0002be14	Label	DEFAULT
-0002be18	ref_calculateCruiseControlSwitchVolt	Function	USER_DEFINED
+0002be18	cruise_switch_volts_read	Function	USER_DEFINED
 0002be30	FUN_0002be30	Function	DEFAULT
 0002be38	FUN_0002be38	Function	DEFAULT
 0002be40	FUN_0002be40	Function	DEFAULT
@@ -23958,7 +23958,7 @@ address	name	type	source
 0003ebb0	PTR_FUN_0003ebb0	Label	DEFAULT
 0003ebb4	PTR_FUN_0003ebb4	Label	DEFAULT
 0003ebb8	PTR_FUN_0003ebb8	Label	DEFAULT
-0003ebbc	ref_pcmBoardTempADCtoVolts	Function	USER_DEFINED
+0003ebbc	pcm_board_temp_adc_to_volts	Function	USER_DEFINED
 0003ebd4	DAT_0003ebd4	Label	DEFAULT
 0003ebd8	DAT_0003ebd8	Label	DEFAULT
 0003ebdc	PTR_DAT_0003ebdc	Label	DEFAULT
@@ -43373,7 +43373,7 @@ ffff9ede	DAT_ffff9ede	Label	DEFAULT
 ffff9ee0	DAT_ffff9ee0	Label	DEFAULT
 ffff9ee1	DAT_ffff9ee1	Label	DEFAULT
 ffff9ee2	DAT_ffff9ee2	Label	DEFAULT
-ffff9ee4	DAT_ffff9ee4	Label	DEFAULT
+ffff9ee4	adc_result_array_base_ffff9ee4	Label	DEFAULT
 ffff9ee6	DAT_ffff9ee6	Label	DEFAULT
 ffff9ee8	DAT_ffff9ee8	Label	DEFAULT
 ffff9eea	maf_adc_raw_ffff9eea	Label	DEFAULT
@@ -43381,11 +43381,11 @@ ffff9eec	adc_an4_pedal_raw_ffff9eec	Label	DEFAULT
 ffff9eee	adc_an5_pedal_raw_ffff9eee	Label	DEFAULT
 ffff9ef0	adc6_raw_apv_position_ffff9ef0	Label	DEFAULT
 ffff9ef2	DAT_ffff9ef2	Label	DEFAULT
-ffff9ef4	DAT_ffff9ef4	Label	DEFAULT
+ffff9ef4	adc_an8_raw_ffff9ef4	Label	DEFAULT
 ffff9ef6	adc_an9_raw_ffff9ef6	Label	DEFAULT
 ffff9ef8	knock_sensor_adc_raw_ffff9ef8	Label	DEFAULT
 ffff9efa	DAT_ffff9efa	Label	DEFAULT
-ffff9efc	DAT_ffff9efc	Label	DEFAULT
+ffff9efc	adc_an12_raw_ffff9efc	Label	DEFAULT
 ffff9efe	DAT_ffff9efe	Label	DEFAULT
 ffff9f00	adc_an14_battery_raw_ffff9f00	Label	DEFAULT
 ffff9f02	DAT_ffff9f02	Label	DEFAULT
@@ -43398,9 +43398,9 @@ ffff9f0e	adc_an21_knock_reference_raw_ffff9f0e	Label	DEFAULT
 ffff9f10	DAT_ffff9f10	Label	DEFAULT
 ffff9f12	DAT_ffff9f12	Label	DEFAULT
 ffff9f14	DAT_ffff9f14	Label	DEFAULT
-ffff9f16	DAT_ffff9f16	Label	DEFAULT
-ffff9f18	DAT_ffff9f18	Label	DEFAULT
-ffff9f1a	DAT_ffff9f1a	Label	DEFAULT
+ffff9f16	adc_an25_raw_ffff9f16	Label	DEFAULT
+ffff9f18	adc_an26_raw_ffff9f18	Label	DEFAULT
+ffff9f1a	adc_an27_raw_ffff9f1a	Label	DEFAULT
 ffff9f1c	adc_an28_ect_raw_ffff9f1c	Label	DEFAULT
 ffff9f1e	adc_an29_iat_raw_ffff9f1e	Label	DEFAULT
 ffff9f20	DAT_ffff9f20	Label	DEFAULT
@@ -43580,7 +43580,7 @@ ffffa1d4	adc_pair_ratio_filtered_ffffa1d4	Label	DEFAULT
 ffffa1d8	adc_pair_ratio_raw_ffffa1d8	Label	DEFAULT
 ffffa1dc	adc_pair_range_fault_ffffa1dc	Label	DEFAULT
 ffffa1dd	adc_pair_correlation_fault_ffffa1dd	Label	DEFAULT
-ffffa1e0	DAT_ffffa1e0	Label	DEFAULT
+ffffa1e0	an12_lambda_raw_clamped_ffffa1e0	Label	DEFAULT
 ffffa1e4	DAT_ffffa1e4	Label	DEFAULT
 ffffa1e8	DAT_ffffa1e8	Label	DEFAULT
 ffffa1ec	DAT_ffffa1ec	Label	DEFAULT
@@ -43677,7 +43677,7 @@ ffffa3d1	DAT_ffffa3d1	Label	DEFAULT
 ffffa3d6	DAT_ffffa3d6	Label	DEFAULT
 ffffa3d7	DAT_ffffa3d7	Label	DEFAULT
 ffffa3d8	DAT_ffffa3d8	Label	DEFAULT
-ffffa3dc	DAT_ffffa3dc	Label	DEFAULT
+ffffa3dc	baro_pressure_kpa_ffffa3dc	Label	DEFAULT
 ffffa3e0	DAT_ffffa3e0	Label	DEFAULT
 ffffa3e2	DAT_ffffa3e2	Label	DEFAULT
 ffffa3e4	DAT_ffffa3e4	Label	DEFAULT
@@ -45100,7 +45100,7 @@ ffffb64a	DAT_ffffb64a	Label	DEFAULT
 ffffb64b	DAT_ffffb64b	Label	DEFAULT
 ffffb64c	DAT_ffffb64c	Label	DEFAULT
 ffffb64d	DAT_ffffb64d	Label	DEFAULT
-ffffb650	DAT_ffffb650	Label	DEFAULT
+ffffb650	an8_volts_a_ffffb650	Label	DEFAULT
 ffffb654	inferred_ram_b654_ffffb654_ffffb654	Label	DEFAULT
 ffffb658	system_voltage_alt_ffffb658	Label	DEFAULT
 ffffb65c	battery_voltage_filtered_ffffb65c	Label	DEFAULT
@@ -47399,7 +47399,7 @@ ffffcf95	fuel_level_ge85_flag_ffffcf95	Label	DEFAULT
 ffffcf96	fuel_level_known_latch_ffffcf96	Label	DEFAULT
 ffffcf98	DAT_ffffcf98	Label	DEFAULT
 ffffcf9c	DAT_ffffcf9c	Label	DEFAULT
-ffffcfa0	DAT_ffffcfa0	Label	DEFAULT
+ffffcfa0	ftp_tank_pressure_volts_ffffcfa0	Label	DEFAULT
 ffffcfa4	DAT_ffffcfa4	Label	DEFAULT
 ffffcfa6	DAT_ffffcfa6	Label	DEFAULT
 ffffcfa8	DAT_ffffcfa8	Label	DEFAULT

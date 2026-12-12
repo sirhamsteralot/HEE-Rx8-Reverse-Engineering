@@ -1,0 +1,115 @@
+# Disassembly excerpts — board-temperature chain + PID 0x1782 (60E15120_N3J1E)
+# Source: reverse-engineered/disassembly/60E15120_N3J1E/firmware_disassembly.asm (pool values resolved from raw ROM)
+
+## ref_pcmBoardTempADCtoVolts 0x3ebbc (24 bytes) — AN25 cell 0xffff9f16 -> f32 0xffffc6ac
+0003ebbc  4f22  sts.l pr,@-r15
+0003ebbe  f58d  fldi0 fr5
+0003ebc0  c705  mova @(0x3ebd8,pc),r0
+0003ebc2  f408  fmov.s @r0,fr4
+0003ebc4  d405  mov.l @(0x3ebdc,pc),r4  ; pool 0x3ebdc = 0xffff9f16
+0003ebc6  d306  mov.l @(0x3ebe0,pc),r3  ; pool 0x3ebe0 = 0x000024c0
+0003ebc8  430b  jsr @r3
+0003ebca  6441  _mov.w @r4,r4
+0003ebcc  9202  mov.w @(0x3ebd4,pc),r2  ; pool 0x3ebd4 = 0xc6ac
+0003ebce  4f26  lds.l @r15+,pr
+0003ebd0  000b  rts
+0003ebd2  f20a  _fmov.s fr0,@r2
+
+# raw ROM 0x3ebc0..0x3ebe4:
+#   0x3ebc0: c7 05 f4 08 d4 05 d3 06 43 0b 64 41 92 02 4f 26
+#   0x3ebd0: 00 0b f2 0a c6 ac ff ff 38 a0 00 00 ff ff 9f 16
+#   0x3ebe0: 00 00 24 c0 2f e6 ee 01 d3 13 4f 22 43 0b e4 00
+
+## call site 1: FUN_00019640 @0x19720 (sensor-poll batch; pool 0x198c8 = 0x0003ebbc)
+0001971c  430b  jsr @r3
+0001971e  0009  _nop
+00019720  d269  mov.l @(0x198c8,pc),r2  ; pool 0x198c8 = 0x0003ebbc
+00019722  420b  jsr @r2
+00019724  0009  _nop
+00019726  d369  mov.l @(0x198cc,pc),r3  ; pool 0x198cc = 0x0003ebe4
+
+## call site 2: FUN_00019d24 @0x19d7c (pool 0x19e94 = 0x0003ebbc)
+00019d78  430b  jsr @r3
+00019d7a  0009  _nop
+00019d7c  d245  mov.l @(0x19e94,pc),r2  ; pool 0x19e94 = 0x0003ebbc
+00019d7e  420b  jsr @r2
+00019d80  0009  _nop
+00019d82  64f6  mov.l @r15+,r4
+
+## diag22 PID 0x1782 handler 0x57098 (30 bytes) — reads f32 0xffffc6ac, encodes u16, appends BE
+00057098  4f22  sts.l pr,@-r15
+0005709a  f68d  fldi0 fr6
+0005709c  c739  mova @(0x57184,pc),r0
+0005709e  7ffc  add -0x4,r15
+000570a0  9368  mov.w @(0x57174,pc),r3  ; pool 0x57174 = 0xc6ac
+000570a2  2f40  mov.b r4,@r15
+000570a4  f438  fmov.s @r3,fr4
+000570a6  d238  mov.l @(0x57188,pc),r2  ; pool 0x57188 = 0x00002490
+000570a8  420b  jsr @r2
+000570aa  f508  _fmov.s @r0,fr5
+000570ac  64f0  mov.b @r15,r4
+000570ae  6503  mov r0,r5
+000570b0  7f04  add 0x4,r15
+000570b2  a4ab  bra 0x00057a0c
+000570b4  4f26  _lds.l @r15+,pr
+000570b6  fffb  fmov.s fr15,@-r15
+000570b8  935d  mov.w @(0x57176,pc),r3  ; pool 0x57176 = 0xd1ac
+000570ba  ff8d  fldi0 fr15
+000570bc  c735  mova @(0x57194,pc),r0
+000570be  f5fc  fmov fr15,fr5
+
+# raw ROM 0x57098..0x570b6 + pool 0x57170..0x57190:
+#   0x57098: 4f 22 f6 8d c7 39 7f fc 93 68 2f 40 f4 38 d2 38
+#   0x570a8: 42 0b f5 08 64 f0 65 03 7f 04 a4 ab 4f 26 ff fb
+#   0x57170: bc 30 a7 34 c6 ac d1 ac c4 c8 a8 f4 ca b0 b5 b4
+#   0x57180: bc 35 ff ff 38 a0 00 00 00 00 24 90 3e b4 00 00
+
+## dispatch record 0x5f3f4 (12 bytes): {u16 pid=0x1782, u8 len=2, u8 byte3=0, u16 mask=0xfffc, u16 unk, u32 handler=0x57098}
+#   0x5f3f4: 17 82 02 00 ff fc 00 00 00 05 70 98
+
+## consumers of f32 0xffffc6ac (mov.w pool low half 0xc6ac, sign-extended to 0xffffc6ac):
+--- around 0x0x15084:
+0001507c  ffeb  fmov.s fr14,@-r15
+0001507e  ffdb  fmov.s fr13,@-r15
+00015080  ffcb  fmov.s fr12,@-r15
+00015082  4f22  sts.l pr,@-r15
+00015084  9250  mov.w @(0x15128,pc),r2  ; pool 0x15128 = 0xc6ac
+00015086  7fe4  add -0x1c,r15
+00015088  934f  mov.w @(0x1512a,pc),r3  ; pool 0x1512a = 0xa990
+0001508a  ff28  fmov.s @r2,fr15
+--- around 0x0x25c92:
+00025c8a  914c  mov.w @(0x25d26,pc),r1  ; pool 0x25d26 = 0xbbb4
+00025c8c  924c  mov.w @(0x25d28,pc),r2  ; pool 0x25d28 = 0xb658
+00025c8e  ff18  fmov.s @r1,fr15
+00025c90  fe28  fmov.s @r2,fr14
+00025c92  934a  mov.w @(0x25d2a,pc),r3  ; pool 0x25d2a = 0xc6ac
+00025c94  914a  mov.w @(0x25d2c,pc),r1  ; pool 0x25d2c = 0xaa68
+00025c96  f638  fmov.s @r3,fr6
+00025c98  6010  mov.b @r1,r0
+--- around 0x0x2f0c6:
+0002f0be  342c  add r2,r4
+0002f0c0  2641  mov.w r4,@r6
+0002f0c2  000b  rts
+0002f0c4  7f04  _add 0x4,r15
+0002f0c6  9314  mov.w @(0x2f0f2,pc),r3  ; pool 0x2f0f2 = 0xc6ac
+0002f0c8  d212  mov.l @(0x2f114,pc),r2  ; pool 0x2f114 = 0x00077508
+0002f0ca  f438  fmov.s @r3,fr4
+0002f0cc  f528  fmov.s @r2,fr5
+--- around 0x0x2f664:
+0002f65c  2fe6  mov.l r14,@-r15
+0002f65e  4f22  sts.l pr,@-r15
+0002f660  9347  mov.w @(0x2f6f2,pc),r3  ; pool 0x2f6f2 = 0xa98c
+0002f662  f438  fmov.s @r3,fr4
+0002f664  9246  mov.w @(0x2f6f4,pc),r2  ; pool 0x2f6f4 = 0xc6ac
+0002f666  f628  fmov.s @r2,fr6
+0002f668  9145  mov.w @(0x2f6f6,pc),r1  ; pool 0x2f6f6 = 0xbbb4
+0002f66a  f518  fmov.s @r1,fr5
+--- around 0x0x5e7f4:
+0005e7ec  9346  mov.w @(0x5e87c,pc),r3  ; pool 0x5e87c = 0xaa68
+0005e7ee  6530  mov.b @r3,r5
+0005e7f0  d628  mov.l @(0x5e894,pc),r6  ; pool 0x5e894 = 0xffffd3a4
+0005e7f2  605c  extu.b r5,r0
+0005e7f4  9243  mov.w @(0x5e87e,pc),r2  ; pool 0x5e87e = 0xc6ac
+0005e7f6  8801  cmp/eq 0x1,r0
+0005e7f8  dc24  mov.l @(0x5e88c,pc),r12  ; pool 0x5e88c = 0xffffd3af
+0005e7fa  f328  fmov.s @r2,fr3

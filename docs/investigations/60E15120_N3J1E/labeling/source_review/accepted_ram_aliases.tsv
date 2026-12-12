@@ -805,3 +805,13 @@ ffffa68a	spark_cut_latch	uint8	000128ac	Computed by 0x12938 from the a444/a445 r
 ffffa689	spark_cut_active	uint8	000129c0	Computed by 0x128ac = (ad18 != 0 && a684 != 0 && a68a == 1); gates the a67c/a680 zeroing in 0x129c0.
 ffffc028	throttle_demand_limiter	float	000193c4	Written only by limp_demand_cap_calc 0x33138 (stores at 0x3317c/0x3324c): c028 = clamp(c034+c038, 25.0, 100.0) - the limp-home demand floor is 25%. Read by 0x193c4 at 0x1949c as the outer cap of throttle demand a9bc and by 0x33040 at 0x330e4.
 ffffa461	current_gear_byte	uint8	0000e910	Written by 0xe560: AT -> current_gear 0xffffbc3d, MT -> 1 (bc41 set) or 2; decodes the y axis (gear 1..6) of the 3D margin tables 0x68fe0/0x68ffc/0x68fa8.
+ffff9ee4	adc_result_array_base	uint16	00006884	Base of the 32-channel result array (ANn -> 0xffff9ee4 + 2n, cells 0xffff9ee4..0xffff9f22), latched by the sweep 0x6884 (dest base pool 0x6a1c) and the harvests 0x6b94/0x6c4c/0x6cdc; also used as base+offset by consumers (pools 0x6a1c, 0x6c48, 0x6d74, 0x9604, 0xb4b8, 0x1b11c, 0x35968).
+ffff9ef4	adc_an8_raw	uint16	000268dc	AN8 result cell (ADDR8H_B 0xfffff810); consumed by 0x268dc an8_volts_scaling -> 0xffffb650/b654. Previously listed as unconsumed in the sensor report - corrected.
+ffff9efc	adc_an12_raw	uint16	0000ad40	AN12 result cell (ADDR12H_B 0xfffff820); consumed by 0xad40 an12_lambda_raw_process. Previously listed as unconsumed - corrected.
+ffff9f16	adc_an25_raw	uint16	0003ebbc	AN25 result cell (ADDR25H_B 0xfffff842); consumed by 0x3ebbc pcm_board_temp_adc_to_volts -> f32 0xffffc6ac; UDS PID 0x1782 round-trips this raw code.
+ffff9f18	adc_an26_raw	uint16	0000d13c	AN26 result cell (ADDR26H_B 0xfffff844); consumed by 0xd13c an26_baro_kpa_calc and 0x1ad3c an26_volts_to_ad10. Previously listed as unconsumed - corrected.
+ffff9f1a	adc_an27_raw	uint16	0002be18	AN27 result cell (ADDR27H_B 0xfffff846); consumed by 0x2be18 cruise_switch_volts_read -> 0xffffbc30. Previously listed as unconsumed - corrected.
+ffffb650	an8_volts_a	float	000268dc	f32 volts from AN8 written by 0x268dc (pool 0x26918); second copy at 0xffffb654 (existing inferred_ram_b654).
+ffffa1e0	an12_lambda_raw_clamped	float	0000ad40	Clamped/scaled AN12 raw -> 0xffffa1e0 (pool 0xae7c) in 0xad40; intermediate 0xffffa1d0 (filtered), final 0xffffa1cc (tbl_ 0x697ec).
+ffffa3dc	baro_pressure_kpa	float	0000d13c	Baro pressure kPa = V x 25.325 + 0.0182 from AN26, written by 0xd13c; fault flag 0xffffa3e0, window cell 0xffffad14.
+ffffcfa0	ftp_tank_pressure_volts	float	0004e802	Tank-pressure (FTP) volts from AN9 (cell 0xffff9ef6), written by 0x4e802 ftp_adc_to_volts (pool 0x4e890); counts at 0xffffcfa4; read by 0x4f444.

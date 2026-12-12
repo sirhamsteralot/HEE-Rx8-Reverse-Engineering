@@ -310,7 +310,7 @@ caller	callee	callee_name
 000060c8	0000bda0	FUN_0000bda0
 000060c8	00007290	FUN_00007290
 000060c8	00007398	FUN_00007398
-000060c8	0000d13c	FUN_0000d13c
+000060c8	0000d13c	candidate_an26_baro_kpa_calc
 000060c8	00007518	ref_fuelingInit__
 000060c8	00007070	FUN_00007070
 000060c8	00005f18	FUN_00005f18
@@ -440,8 +440,8 @@ caller	callee	callee_name
 00006a4c	00006de2	adc_bank1_scan_start
 00006a4c	00006ec4	adc_bank2_scan_start
 00006a4c	00006cdc	adc_read_ect_iat_group
-00006b60	0000b0a6	FUN_0000b0a6
-00006b60	0000b1da	FUN_0000b1da
+00006b60	0000b0a6	candidate_an11_an23_pair_read_alt
+00006b60	0000b1da	candidate_an11_an23_pair_read
 00006fb0	00003934	ref_setSR
 00006fb0	00003920	sh_raise_interrupt_mask_return_previous
 00007070	00004bbc	ref_setRegister_REG_BIT_VAL
@@ -737,7 +737,7 @@ caller	callee	callee_name
 0000ac02	00002054	ref_setSR_PARAM
 0000acfc	00003934	ref_setSR
 0000acfc	00003920	sh_raise_interrupt_mask_return_previous
-0000acfc	0000ad40	FUN_0000ad40
+0000acfc	0000ad40	candidate_an12_lambda_raw_process
 0000ad40	0003dcd0	ref_updateMemoryAtAddress_float_VAL_ADDR
 0000ad40	000023b0	rx8_first_order_filter
 0000ad40	0003dc22	ref_readValue_float_DEFAULTVAL_ADDRESS
@@ -1814,11 +1814,11 @@ caller	callee	callee_name
 00019640	0001ae5c	FUN_0001ae5c
 00019640	0001ad8c	FUN_0001ad8c
 00019640	00024b64	FUN_00024b64
-00019640	0002be18	ref_calculateCruiseControlSwitchVolt
+00019640	0002be18	cruise_switch_volts_read
 00019640	00049490	FUN_00049490
 00019640	0004bab4	FUN_0004bab4
 00019640	0004aea4	FUN_0004aea4
-00019640	000268dc	FUN_000268dc
+00019640	000268dc	candidate_an8_volts_scaling
 00019640	00033a62	FUN_00033a62
 00019640	0003ebe4	FUN_0003ebe4
 00019640	0001ad54	FUN_0001ad54
@@ -1828,9 +1828,9 @@ caller	callee	callee_name
 00019640	0001a600	key_on_flag_update
 00019640	00024b8c	FUN_00024b8c
 00019640	0002f868	get_ac_switch_status
-00019640	0001ad3c	FUN_0001ad3c
+00019640	0001ad3c	an26_volts_to_ad10
 00019640	000335e4	knock_condition_snapshots_init
-00019640	0003ebbc	ref_pcmBoardTempADCtoVolts
+00019640	0003ebbc	pcm_board_temp_adc_to_volts
 00019640	0001a508	candidate_start_flags_prime
 00019640	0001a1b8	FUN_0001a1b8
 00019640	00018f44	FUN_00018f44
@@ -1895,7 +1895,7 @@ caller	callee	callee_name
 00019950	0002561e	FUN_0002561e
 00019950	00026908	FUN_00026908
 00019950	00003920	sh_raise_interrupt_mask_return_previous
-00019950	000268dc	FUN_000268dc
+00019950	000268dc	candidate_an8_volts_scaling
 00019950	0001ac00	FUN_0001ac00
 00019950	0004adc4	FUN_0004adc4
 00019950	0001aa98	FUN_0001aa98
@@ -1942,7 +1942,7 @@ caller	callee	callee_name
 000199d4	00031318	FUN_00031318
 000199d4	0001b940	ref_calculateThrottlePedalPercentForSomethingElse_
 00019aa0	0001a614	FUN_0001a614
-00019aa0	0002be18	ref_calculateCruiseControlSwitchVolt
+00019aa0	0002be18	cruise_switch_volts_read
 00019aa0	00003934	ref_setSR
 00019aa0	00043a9e	ref_getApvVoltageRange
 00019aa0	0002c3b2	gear_latch_confirm
@@ -1998,11 +1998,11 @@ caller	callee	callee_name
 00019d24	00018eb6	ref_decrementTempForCatModel__
 00019d24	0001be98	FUN_0001be98
 00019d24	00018e7a	FUN_00018e7a
-00019d24	0001ad3c	FUN_0001ad3c
+00019d24	0001ad3c	an26_volts_to_ad10
 00019d24	0001be4a	FUN_0001be4a
 00019d24	0001be54	FUN_0001be54
 00019d24	00018e84	FUN_00018e84
-00019d24	0003ebbc	ref_pcmBoardTempADCtoVolts
+00019d24	0003ebbc	pcm_board_temp_adc_to_volts
 00019d8a	00033ab0	ref_getMaxLoadCompensations
 00019d8a	00003934	ref_setSR
 00019d8a	00003920	sh_raise_interrupt_mask_return_previous

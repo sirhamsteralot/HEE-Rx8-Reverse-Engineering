@@ -12,7 +12,7 @@ void FUN_0000acfc(void)
   if (DAT_ffffa207 != -1) {
     DAT_ffffa207 = DAT_ffffa207 + '\x01';
   }
-  FUN_0000ad40();
+  candidate_an12_lambda_raw_process();
   ref_setSR(uVar1);
   return;
 }

@@ -32,10 +32,10 @@ char adc_read_ect_iat_group(void)
     }
     goto LAB_00006d42;
   }
-  DAT_ffff9f1a = ADDR27H_B;
-  DAT_ffff9f18 = ADDR26H_B;
+  adc_an27_raw_ffff9f1a = ADDR27H_B;
+  adc_an26_raw_ffff9f18 = ADDR26H_B;
   cVar1 = '2';
-  DAT_ffff9f16 = ADDR25H_B;
+  adc_an25_raw_ffff9f16 = ADDR25H_B;
 LAB_00006d42:
   DAT_ffff9f14 = ADDR24H_B;
   adc_group2_stuck_flag_ffff9f30 = 0;

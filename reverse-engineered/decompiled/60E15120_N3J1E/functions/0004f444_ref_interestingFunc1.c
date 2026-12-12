@@ -17,7 +17,7 @@ undefined1 * candidate_ftp_battery_comp_integrator(void)
   float fVar2;
   
   DAT_ffffcffc = (float)lookup_2d_descriptor_scaled(inferred_battery_voltage_ffffb590,&tbl_table_2d_235_0006b3f0);
-  fVar2 = ((DAT_ffffcfa0 * DAT_ffffcffc) / 33.0) / 4.0;
+  fVar2 = ((ftp_tank_pressure_volts_ffffcfa0 * DAT_ffffcffc) / 33.0) / 4.0;
   puVar1 = (undefined1 *)(uint)DAT_ffffcfbe;
   if ((((puVar1 == (undefined1 *)((int)&vector_Poweron_Reset + 1)) && (DAT_ffffcffa == '\0')) &&
       (DAT_ffffcfa6 <= DAT_ffffcfaa)) || (DAT_ffffcff9 == '\n')) {
