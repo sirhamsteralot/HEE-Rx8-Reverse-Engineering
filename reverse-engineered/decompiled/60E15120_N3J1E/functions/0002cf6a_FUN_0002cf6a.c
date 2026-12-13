@@ -32,7 +32,7 @@ uint FUN_0002cf6a(void)
       }
       if ((DAT_ffffbcdc != 0x177) && (DAT_ffffbcde != 0x177)) {
         if ((uVar4 == 1) && (snapshot_DAT_ffffbbcf == 0)) {
-          uVar3 = rx8_add_u16_saturate((int)DAT_ffffbcdc,1);
+          uVar3 = saturating_add16((int)DAT_ffffbcdc,1);
           DAT_ffffbcdc = (short)uVar3;
           DAT_ffffbcde = 0;
           return uVar3;
@@ -42,7 +42,7 @@ uint FUN_0002cf6a(void)
         }
         if (snapshot_DAT_ffffbbcf == 1) {
           DAT_ffffbcdc = 0;
-          uVar3 = rx8_add_u16_saturate((int)DAT_ffffbcde,1);
+          uVar3 = saturating_add16((int)DAT_ffffbcde,1);
           DAT_ffffbcde = (short)uVar3;
           return uVar3;
         }

@@ -15,7 +15,7 @@ undefined4 ac_clutch_relay_drive_pj7_diag(void)
   
   cStack_8 = FUN_0005c56c((int)ac_clutch_relay_drive_ffffbd68);
   ref_setSR_PARAM(&local_c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff76c,0x80,cStack_8 == '\x01');
+  gpio_bit_set_clear_16(0xfffff76c,0x80,cStack_8 == '\x01');
   uVar1 = FUN_00002064(local_c);
   return uVar1;
 }

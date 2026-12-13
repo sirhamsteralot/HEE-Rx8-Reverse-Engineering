@@ -65,7 +65,7 @@ undefined1 * FUN_0003eefc(void)
       if (0xf < DAT_ffffc6d2) {
         DAT_ffffc6bc = 1;
       }
-      puVar5 = (undefined1 *)rx8_add_u16_saturate((int)(short)DAT_ffffc6d2,1);
+      puVar5 = (undefined1 *)saturating_add16((int)(short)DAT_ffffc6d2,1);
       DAT_ffffc6d2 = (ushort)puVar5;
     }
     else {

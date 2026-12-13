@@ -32,7 +32,7 @@ uint candidate_purge_enable_calc(void)
   }
   uVar2 = (uint)DAT_ffffb32d;
   if (uVar2 == 1) {
-    uVar2 = rx8_add_u16_saturate((int)DAT_ffffb328,1);
+    uVar2 = saturating_add16((int)DAT_ffffb328,1);
     DAT_ffffb328 = (short)uVar2;
   }
   else {

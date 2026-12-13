@@ -11,8 +11,8 @@ void FUN_0002a374(void)
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_0002aa46();
   FUN_0002aa62();
-  FUN_0002aa88();
-  FUN_0002ae7c();
+  candidate_oil_gauge_drive_calc();
+  candidate_oil_light_gauge_drive_calc();
   ref_setSR(uVar1);
   return;
 }

@@ -12,7 +12,7 @@ void pedal_tp_sensor_batch(void)
   key_input_pf15_edge_latch();
   key_on_time_counter_update();
   key_off_time_counter_update();
-  FUN_000312f8();
+  candidate_expander_ch1_bit3_switch_read();
   FUN_00031318();
   engine_running_from_rpm();
   FUN_0000e060();

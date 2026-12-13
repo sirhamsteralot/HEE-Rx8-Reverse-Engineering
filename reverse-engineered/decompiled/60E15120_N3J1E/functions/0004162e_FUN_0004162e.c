@@ -23,7 +23,7 @@ uint FUN_0004162e(void)
     if (ch7d_pwm_duty_percent_ffffb354 < 90.0) {
       uVar1 = (uint)DAT_ffffc910;
       if ((uVar1 == 1) && (uVar1 = (uint)DAT_ffffcd09, uVar1 == 0)) {
-        uVar1 = rx8_add_u16_saturate((int)DAT_ffffc916,1);
+        uVar1 = saturating_add16((int)DAT_ffffc916,1);
         DAT_ffffc916 = (short)uVar1;
       }
       else {
@@ -33,7 +33,7 @@ uint FUN_0004162e(void)
     if (10.0 <= snapshot_ch7d_pwm_duty_percent_ffffb354) {
       uVar1 = (uint)DAT_ffffc910;
       if ((uVar1 == 1) && (uVar1 = (uint)DAT_ffffcd08, uVar1 == 1)) {
-        uVar1 = rx8_add_u16_saturate((int)DAT_ffffc918,1);
+        uVar1 = saturating_add16((int)DAT_ffffc918,1);
         DAT_ffffc918 = (short)uVar1;
       }
       else {

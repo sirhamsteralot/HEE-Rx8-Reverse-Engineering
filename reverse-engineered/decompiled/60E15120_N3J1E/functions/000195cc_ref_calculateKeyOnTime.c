@@ -14,7 +14,7 @@ uint key_on_time_counter_update(void)
   
   uVar1 = (uint)engine_running_flag_ffffaa68;
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)key_on_time_counter_ffffa9e0,1);
+    uVar1 = saturating_add16((int)key_on_time_counter_ffffa9e0,1);
     key_on_time_counter_ffffa9e0 = (short)uVar1;
   }
   else {

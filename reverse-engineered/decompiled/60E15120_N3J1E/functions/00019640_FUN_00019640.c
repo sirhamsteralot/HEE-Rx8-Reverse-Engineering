@@ -9,7 +9,7 @@ void FUN_00019640(void)
   FUN_000268dc();
   FUN_000268f8();
   FUN_00026908();
-  FUN_00032094();
+  candidate_expander_ch1_bit6_switch_read();
   FUN_00033a58();
   FUN_00033a62();
   FUN_0000e1b0();
@@ -28,16 +28,16 @@ void FUN_00019640(void)
   FUN_0001ae5c();
   FUN_0001ae40();
   candidate_start_flags_prime();
-  FUN_00024b64();
+  candidate_expander_ch1_bit0_switch_read();
   FUN_00024b8c();
-  FUN_0002bb74();
+  candidate_oil_gauge_flag_force_set();
   FUN_00024fcc();
   FUN_00043a7c();
   ref_calculateCruiseControlSwitchVolt();
   FUN_000320bc();
   FUN_0002ced8();
   get_ac_switch_status();
-  FUN_000312f8();
+  candidate_expander_ch1_bit3_switch_read();
   FUN_00031318();
   knock_condition_snapshots_init();
   ref_pcmBoardTempADCtoVolts();

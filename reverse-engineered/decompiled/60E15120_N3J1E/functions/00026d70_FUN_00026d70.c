@@ -21,7 +21,7 @@ undefined4 * misfire_enable_window(void)
   fVar4 = 3000.0;
   snapshot_engine_speed_rpm_ffffb548 = engine_speed_rpm_ffffb548;
   if (((DAT_ffffb6c0 == '\0') && (DAT_ffffd1c5 == '\0')) && (DAT_ffffb6bf == misfire_high_rpm_active_ffffba60)) {
-    DAT_ffffb6bc = rx8_add_u16_saturate((int)DAT_ffffb6bc,1);
+    DAT_ffffb6bc = saturating_add16((int)DAT_ffffb6bc,1);
   }
   else {
     DAT_ffffb6bc = 0;

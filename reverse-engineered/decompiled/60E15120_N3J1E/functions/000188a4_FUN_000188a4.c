@@ -48,7 +48,7 @@ void decel_cut_request_a_calc(void)
     if (0x9b < DAT_ffffa96e) {
       decel_cut_request_a_ffffa96a = 1;
     }
-    DAT_ffffa96e = rx8_add_u16_saturate((int)(short)DAT_ffffa96e,1);
+    DAT_ffffa96e = saturating_add16((int)(short)DAT_ffffa96e,1);
   }
   else {
     DAT_ffffa96e = 0;

@@ -38,7 +38,7 @@ undefined1 * rev_limit_state_update(void)
     if ((((coolant_below_18c_flag_ffffa4a6 == '\x01') || (rev_limit_countdown_active_ffffa4aa == 1)) && (rpm_above_5500_flag_ffffa4ab == 1)) ||
        (((coolant_below_18c_flag_ffffa4a6 == '\0' && (rev_limit_countdown_active_ffffa4aa == 0)) && (rpm_above_9000_flag_ffffa4ac == 1)))) {
       rev_limit_state_a_ffffa4a4 = 1;
-      rev_limit_state_c_ffffa4a8 = rx8_add_u16_saturate((int)rev_limit_state_c_ffffa4a8,1);
+      rev_limit_state_c_ffffa4a8 = saturating_add16((int)rev_limit_state_c_ffffa4a8,1);
     }
     if (DAT_ffffb53a == '\0') {
       if ((((coolant_below_18c_flag_ffffa4a6 == '\x01') && (rpm_above_5500_flag_ffffa4ab == 1)) &&

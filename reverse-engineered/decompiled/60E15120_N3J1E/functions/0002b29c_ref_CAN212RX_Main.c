@@ -22,9 +22,9 @@ void can212_rx_main(void)
     can212_timeout_counter_ffffbbf0 = 0;
   }
   else {
-    DAT_ffffbbee = rx8_add_u16_saturate((int)(short)DAT_ffffbbee,1);
+    DAT_ffffbbee = saturating_add16((int)(short)DAT_ffffbbee,1);
     if ((DAT_ffffbbee & 3) == 0) {
-      can212_timeout_counter_ffffbbf0 = rx8_add_u16_saturate((int)can212_timeout_counter_ffffbbf0,1);
+      can212_timeout_counter_ffffbbf0 = saturating_add16((int)can212_timeout_counter_ffffbbf0,1);
     }
     DAT_ffffbbc7 = rx8_add_u8_saturate((int)DAT_ffffbbc7,1);
   }

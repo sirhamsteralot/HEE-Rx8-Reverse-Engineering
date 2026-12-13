@@ -36,8 +36,8 @@ uint misfire_threshold_check_rpm(void)
       (&misfire_event_flag_a_ffffba24)[uVar1] = 0;
     }
     else if (DAT_ffffd1c5 == '\0') {
-      misfire_rpm_counter_a_ffffcb78 = rx8_add_u16_saturate((int)misfire_rpm_counter_a_ffffcb78,1);
-      uVar1 = rx8_add_u16_saturate((int)misfire_rpm_counter_b_ffffcb7a,1);
+      misfire_rpm_counter_a_ffffcb78 = saturating_add16((int)misfire_rpm_counter_a_ffffcb78,1);
+      uVar1 = saturating_add16((int)misfire_rpm_counter_b_ffffcb7a,1);
       misfire_rpm_counter_b_ffffcb7a = (short)uVar1;
     }
   }

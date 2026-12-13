@@ -47,11 +47,11 @@ void ssv_solenoid_control(void)
   ssv_diag_override_result_ffffb2b0 = candidate_ssv_diag_override(uVar2);
   if (ssv_diag_override_result_ffffb2b0 == '\x01') {
     ref_setSR_PARAM(auStack_18,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x80,1);
+    gpio_bit_set_clear_16(0xfffff754,0x80,1);
   }
   else {
     ref_setSR_PARAM(&local_1c,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x80,0);
+    gpio_bit_set_clear_16(0xfffff754,0x80,0);
     auStack_18[0] = local_1c;
   }
   FUN_00002064(auStack_18[0]);

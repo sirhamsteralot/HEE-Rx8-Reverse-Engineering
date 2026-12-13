@@ -19,7 +19,7 @@ void ref_getDriverOffThrottleTimer__(void)
     DAT_ffffaa64 = '\x01';
   }
   if (DAT_ffffaa64 == '\0') {
-    candidate_closed_throttle_dwell_ffffaa60 = rx8_add_u16_saturate((int)candidate_closed_throttle_dwell_ffffaa60,1);
+    candidate_closed_throttle_dwell_ffffaa60 = saturating_add16((int)candidate_closed_throttle_dwell_ffffaa60,1);
   }
   else {
     candidate_closed_throttle_dwell_ffffaa60 = 0;

@@ -34,14 +34,14 @@ uint candidate_idle_learn_condition(void)
     idle_trim_learn_active_ffffa890 = 1;
   }
   if (uVar4 == 1) {
-    uVar4 = rx8_add_u16_saturate((int)(short)DAT_ffffa892,1);
+    uVar4 = saturating_add16((int)(short)DAT_ffffa892,1);
     DAT_ffffa892 = (ushort)uVar4;
   }
   else {
     DAT_ffffa892 = 0;
   }
   if (cVar2 == '\0') {
-    uVar4 = rx8_add_u16_saturate((int)(short)DAT_ffffa894,1);
+    uVar4 = saturating_add16((int)(short)DAT_ffffa894,1);
     DAT_ffffa894 = (ushort)uVar4;
   }
   else {

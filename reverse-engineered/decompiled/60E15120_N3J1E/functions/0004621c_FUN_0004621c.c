@@ -21,14 +21,14 @@ uint FUN_0004621c(void)
       if (0xf9 < DAT_ffffcc18) {
         DAT_ffffcc14 = 1;
       }
-      DAT_ffffcc18 = rx8_add_u16_saturate((int)(short)DAT_ffffcc18,1);
+      DAT_ffffcc18 = saturating_add16((int)(short)DAT_ffffcc18,1);
       DAT_ffffcc16 = 0;
       goto LAB_000462ec;
     }
     if (0x18 < DAT_ffffcc16) {
       ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff873c,1);
     }
-    DAT_ffffcc16 = rx8_add_u16_saturate((int)(short)DAT_ffffcc16,1);
+    DAT_ffffcc16 = saturating_add16((int)(short)DAT_ffffcc16,1);
   }
   else {
     DAT_ffffcc16 = 0;

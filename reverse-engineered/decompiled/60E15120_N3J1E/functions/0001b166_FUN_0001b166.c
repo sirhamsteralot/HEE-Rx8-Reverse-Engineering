@@ -49,7 +49,7 @@ uint FUN_0001b166(void)
     uVar5 = 0;
   }
   else {
-    uVar5 = rx8_add_u16_saturate((int)sVar1,1);
+    uVar5 = saturating_add16((int)sVar1,1);
   }
   uVar4 = (uint)snapshot_throttle_servo_mode_ffffccbc;
   uVar12 = 0;

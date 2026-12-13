@@ -18,9 +18,9 @@ void e2ram_cs_port_setup(void)
   PLIR_W = uVar1 & 0xfdff;
   uVar1 = PBCRH_W;
   PBCRH_W = uVar1 & 0xffcf;
-  ref_setRegister_REG_BIT_VAL(0xfffff738,0x400,0);
+  gpio_bit_set_clear_16(0xfffff738,0x400,0);
   ref_setSR_PARAM(&local_18,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,0x400,1);
+  gpio_bit_set_clear_16(0xfffff74e,0x400,1);
   FUN_00002064(local_18);
   uVar1 = PBCRH_W;
   PBCRH_W = uVar1 & 0xffcf | 0x10;

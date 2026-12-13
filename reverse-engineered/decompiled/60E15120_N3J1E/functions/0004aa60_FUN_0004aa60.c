@@ -10,7 +10,7 @@ void FUN_0004aa60(void)
     if (0x2cf < DAT_ffffcdca) {
       DAT_ffffcdc7 = 1;
     }
-    DAT_ffffcdca = rx8_add_u16_saturate((int)(short)DAT_ffffcdca,0x1e);
+    DAT_ffffcdca = saturating_add16((int)(short)DAT_ffffcdca,0x1e);
   }
   else {
     DAT_ffffcdc7 = 0;

@@ -33,7 +33,7 @@ void knock_sensor_sci_command(void)
   if (1 < (byte)(DAT_ffffa383 + 1U)) {
     bVar4 = 0;
   }
-  DAT_ffff9f34 = DAT_ffff9f34 & 0xbc | (&DAT_0000d90c)[bVar4];
+  candidate_expander_command_byte_a_ffff9f34 = candidate_expander_command_byte_a_ffff9f34 & 0xbc | (&DAT_0000d90c)[bVar4];
   if (high_rpm_10k_flag_ffffa386 == '\0') {
     (&knock_reference_voltage_ffffa387)[bVar4] = (&DAT_0007a750)[bVar4];
   }
@@ -46,7 +46,7 @@ void knock_sensor_sci_command(void)
   else {
     bVar3 = 4;
   }
-  DAT_ffff9f34 = DAT_ffff9f34 & 0xfb | bVar3;
+  candidate_expander_command_byte_a_ffff9f34 = candidate_expander_command_byte_a_ffff9f34 & 0xfb | bVar3;
   fVar5 = (float)(&knock_threshold_command_ffffa368)[bVar4];
   if (fVar5 < 192.0) {
     if (fVar5 < 128.0) {
@@ -72,23 +72,23 @@ void knock_sensor_sci_command(void)
   (&knock_command_code_ffffa381)[bVar4] = knock_command_code_current_ffffa380;
   if (knock_command_code_current_ffffa380 != '\0') {
     if (knock_command_code_current_ffffa380 == '\x02') {
-      update_serial_command_bits_3_to_5_and_send(&DAT_ffff9f34,8);
+      update_serial_command_bits_3_to_5_and_send(&candidate_expander_command_byte_a_ffff9f34,8);
       return;
     }
     if (knock_command_code_current_ffffa380 == '\x04') {
-      update_serial_command_bits_3_to_5_and_send(&DAT_ffff9f34,0x10);
+      update_serial_command_bits_3_to_5_and_send(&candidate_expander_command_byte_a_ffff9f34,0x10);
       return;
     }
     if (knock_command_code_current_ffffa380 == '\x05') {
-      update_serial_command_bits_3_to_5_and_send(&DAT_ffff9f34,0x18);
+      update_serial_command_bits_3_to_5_and_send(&candidate_expander_command_byte_a_ffff9f34,0x18);
       return;
     }
     if (knock_command_code_current_ffffa380 == '\x06') {
-      update_serial_command_bits_3_to_5_and_send(&DAT_ffff9f34,0x20);
+      update_serial_command_bits_3_to_5_and_send(&candidate_expander_command_byte_a_ffff9f34,0x20);
       return;
     }
   }
-  DAT_ffff9f34 = DAT_ffff9f34 & 199;
+  candidate_expander_command_byte_a_ffff9f34 = candidate_expander_command_byte_a_ffff9f34 & 199;
   sci0_configure_sync_and_exchange_command();
   return;
 }

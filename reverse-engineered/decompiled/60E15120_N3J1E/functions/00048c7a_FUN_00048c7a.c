@@ -10,7 +10,7 @@ uint FUN_00048c7a(void)
   
   uVar1 = (uint)DAT_ffffccbd;
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)DAT_ffffccb8,1);
+    uVar1 = saturating_add16((int)DAT_ffffccb8,1);
     DAT_ffffccb8 = (short)uVar1;
   }
   else {

@@ -14,10 +14,10 @@ void FUN_0000a8dc(void)
   DAT_ffffa1c9 = 0;
   apv_drive_status_ffffa1bc = 3;
   ref_setSR_PARAM(auStack_10,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff75e,0x20,1);
+  gpio_bit_set_clear_16(0xfffff75e,0x20,1);
   FUN_00002064(auStack_10[0]);
   ref_setSR_PARAM(&local_14,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff75e,0x100,0);
+  gpio_bit_set_clear_16(0xfffff75e,0x100,0);
   FUN_00002064(local_14);
   return;
 }

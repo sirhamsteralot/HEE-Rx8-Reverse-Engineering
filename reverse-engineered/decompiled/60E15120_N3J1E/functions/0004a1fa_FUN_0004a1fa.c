@@ -32,7 +32,7 @@ undefined1 * candidate_post_cat_trim_enable_calc(void)
       DAT_ffffcdb6 = '\x01';
     }
     if (DAT_ffffcdb6 == '\x01') {
-      DAT_ffffcda8 = rx8_add_u16_saturate((int)(short)DAT_ffffcda8,1);
+      DAT_ffffcda8 = saturating_add16((int)(short)DAT_ffffcda8,1);
     }
   }
   else {

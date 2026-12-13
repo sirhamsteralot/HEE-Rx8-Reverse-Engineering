@@ -1,0 +1,140 @@
+00006744  2fe6  mov.l r14,@-r15
+00006746  4f22  sts.l pr,@-r15
+00006748  927f  mov.w @(0x684a,pc),r2  ; pool 0x684a = 0xf74e
+0000674a  6321  mov.w @r2,r3
+0000674c  d140  mov.l @(0x6850,pc),r1  ; pool 0x6850 = 0xffff9ed8
+0000674e  2131  mov.w r3,@r1
+00006750  d040  mov.l @(0x6854,pc),r0  ; pool 0x6854 = 0xffff9ec8
+00006752  2031  mov.w r3,@r0
+00006754  917a  mov.w @(0x684c,pc),r1  ; pool 0x684c = 0xf72c
+00006756  6211  mov.w @r1,r2
+00006758  d33f  mov.l @(0x6858,pc),r3  ; pool 0x6858 = 0xffff9eda
+0000675a  2321  mov.w r2,@r3
+0000675c  d03f  mov.l @(0x685c,pc),r0  ; pool 0x685c = 0xffff9eca
+0000675e  2021  mov.w r2,@r0
+00006760  de3f  mov.l @(0x6860,pc),r14  ; pool 0x6860 = 0x000070ac
+00006762  4e0b  jsr @r14
+00006764  e400  _mov #0x0,r4
+00006766  d33f  mov.l @(0x6864,pc),r3  ; pool 0x6864 = 0xffff9edc
+00006768  d23f  mov.l @(0x6868,pc),r2  ; pool 0x6868 = 0xffff9ecc
+0000676a  2300  mov.b r0,@r3
+0000676c  2200  mov.b r0,@r2
+0000676e  4e0b  jsr @r14
+00006770  e401  _mov #0x1,r4
+00006772  d33e  mov.l @(0x686c,pc),r3  ; pool 0x686c = 0xffff9edd
+00006774  d23e  mov.l @(0x6870,pc),r2  ; pool 0x6870 = 0xffff9ecd
+00006776  2300  mov.b r0,@r3
+00006778  2200  mov.b r0,@r2
+0000677a  4e0b  jsr @r14
+0000677c  e402  _mov #0x2,r4
+0000677e  e400  mov #0x0,r4
+00006780  d33c  mov.l @(0x6874,pc),r3  ; pool 0x6874 = 0xffff9ede
+00006782  2300  mov.b r0,@r3
+00006784  d23c  mov.l @(0x6878,pc),r2  ; pool 0x6878 = 0xffff9ece
+00006786  2200  mov.b r0,@r2
+00006788  d33c  mov.l @(0x687c,pc),r3  ; pool 0x687c = 0xffff9ed4
+0000678a  2342  mov.l r4,@r3
+0000678c  d23c  mov.l @(0x6880,pc),r2  ; pool 0x6880 = 0xffff9ed0
+0000678e  2242  mov.l r4,@r2
+00006790  4f26  lds.l @r15+,pr
+00006792  000b  rts
+00006794  6ef6  _mov.l @r15+,r14
+00006796  2fe6  mov.l r14,@-r15
+00006798  4f22  sts.l pr,@-r15
+0000679a  9356  mov.w @(0x684a,pc),r3  ; pool 0x684a = 0xf74e
+0000679c  6431  mov.w @r3,r4
+0000679e  d62d  mov.l @(0x6854,pc),r6  ; pool 0x6854 = 0xffff9ec8
+000067a0  d52b  mov.l @(0x6850,pc),r5  ; pool 0x6850 = 0xffff9ed8
+000067a2  6251  mov.w @r5,r2
+000067a4  6161  mov.w @r6,r1
+000067a6  224b  or r4,r2
+000067a8  6051  mov.w @r5,r0
+000067aa  2219  and r1,r2
+000067ac  2049  and r4,r0
+000067ae  220b  or r0,r2
+000067b0  2621  mov.w r2,@r6
+000067b2  2541  mov.w r4,@r5
+000067b4  924a  mov.w @(0x684c,pc),r2  ; pool 0x684c = 0xf72c
+000067b6  6421  mov.w @r2,r4
+000067b8  d628  mov.l @(0x685c,pc),r6  ; pool 0x685c = 0xffff9eca
+000067ba  d527  mov.l @(0x6858,pc),r5  ; pool 0x6858 = 0xffff9eda
+000067bc  6061  mov.w @r6,r0
+000067be  6151  mov.w @r5,r1
+000067c0  de27  mov.l @(0x6860,pc),r14  ; pool 0x6860 = 0x000070ac
+000067c2  214b  or r4,r1
+000067c4  2109  and r0,r1
+000067c6  6051  mov.w @r5,r0
+000067c8  2049  and r4,r0
+000067ca  210b  or r0,r1
+000067cc  2611  mov.w r1,@r6
+000067ce  2541  mov.w r4,@r5
+00006796  2fe6  mov.l r14,@-r15
+00006798  4f22  sts.l pr,@-r15
+0000679a  9356  mov.w @(0x684a,pc),r3  ; pool 0x684a = 0xf74e
+0000679c  6431  mov.w @r3,r4
+0000679e  d62d  mov.l @(0x6854,pc),r6  ; pool 0x6854 = 0xffff9ec8
+000067a0  d52b  mov.l @(0x6850,pc),r5  ; pool 0x6850 = 0xffff9ed8
+000067a2  6251  mov.w @r5,r2
+000067a4  6161  mov.w @r6,r1
+000067a6  224b  or r4,r2
+000067a8  6051  mov.w @r5,r0
+000067aa  2219  and r1,r2
+000067ac  2049  and r4,r0
+000067ae  220b  or r0,r2
+000067b0  2621  mov.w r2,@r6
+000067b2  2541  mov.w r4,@r5
+000067b4  924a  mov.w @(0x684c,pc),r2  ; pool 0x684c = 0xf72c
+000067b6  6421  mov.w @r2,r4
+000067b8  d628  mov.l @(0x685c,pc),r6  ; pool 0x685c = 0xffff9eca
+000067ba  d527  mov.l @(0x6858,pc),r5  ; pool 0x6858 = 0xffff9eda
+000067bc  6061  mov.w @r6,r0
+000067be  6151  mov.w @r5,r1
+000067c0  de27  mov.l @(0x6860,pc),r14  ; pool 0x6860 = 0x000070ac
+000067c2  214b  or r4,r1
+000067c4  2109  and r0,r1
+000067c6  6051  mov.w @r5,r0
+000067c8  2049  and r4,r0
+000067ca  210b  or r0,r1
+000067cc  2611  mov.w r1,@r6
+000067ce  2541  mov.w r4,@r5
+000067d0  4e0b  jsr @r14
+000067d2  e400  _mov #0x0,r4
+000067d4  d624  mov.l @(0x6868,pc),r6  ; pool 0x6868 = 0xffff9ecc
+000067d6  6403  mov r0,r4
+000067d8  d522  mov.l @(0x6864,pc),r5  ; pool 0x6864 = 0xffff9edc
+000067da  6350  mov.b @r5,r3
+000067dc  6260  mov.b @r6,r2
+000067de  234b  or r4,r3
+000067e0  6150  mov.b @r5,r1
+000067e2  2329  and r2,r3
+000067e4  2149  and r4,r1
+000067e6  231b  or r1,r3
+000067e8  2630  mov.b r3,@r6
+000067ea  2540  mov.b r4,@r5
+000067ec  4e0b  jsr @r14
+000067ee  e401  _mov #0x1,r4
+000067f0  d61f  mov.l @(0x6870,pc),r6  ; pool 0x6870 = 0xffff9ecd
+000067f2  6403  mov r0,r4
+000067f4  d51d  mov.l @(0x686c,pc),r5  ; pool 0x686c = 0xffff9edd
+000067f6  6350  mov.b @r5,r3
+000067f8  6260  mov.b @r6,r2
+000067fa  234b  or r4,r3
+000067fc  6150  mov.b @r5,r1
+000067fe  2329  and r2,r3
+00006800  2149  and r4,r1
+00006802  231b  or r1,r3
+00006804  2630  mov.b r3,@r6
+00006806  2540  mov.b r4,@r5
+00006808  4e0b  jsr @r14
+0000680a  e402  _mov #0x2,r4
+0000680c  d61a  mov.l @(0x6878,pc),r6  ; pool 0x6878 = 0xffff9ece
+0000680e  6403  mov r0,r4
+00006810  d518  mov.l @(0x6874,pc),r5  ; pool 0x6874 = 0xffff9ede
+00006812  6350  mov.b @r5,r3
+00006814  6260  mov.b @r6,r2
+00006816  234b  or r4,r3
+00006818  6150  mov.b @r5,r1
+0000681a  2329  and r2,r3
+0000681c  2149  and r4,r1
+0000681e  231b  or r1,r3
+00006820  2630  mov.b r3,@r6

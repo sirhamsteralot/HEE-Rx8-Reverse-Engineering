@@ -24,7 +24,7 @@ uint FUN_0004b5b6(void)
   if (((uVar2 < 0x32) && (uVar1 = 0xcd, 0xcd < ((int)inferred_ram_ce30_ffffce30_ffffce30 & 0xffU))) &&
      (uVar1 = 0xff, (uVar2 + (int)inferred_ram_ce30_ffffce30_ffffce30 & 0xff) == 0xff)) {
     DAT_ffffce33 = 1;
-    uVar1 = rx8_add_u16_saturate((int)inferred_ram_ce30_ffffce30_ffffce30,0xff);
+    uVar1 = saturating_add16((int)inferred_ram_ce30_ffffce30_ffffce30,0xff);
     if ((uVar1 & 0xffff) < (int)&PTR_ref_LongFunc_0000ff00 + 1U) {
       inferred_ram_ce30_ffffce30_ffffce30 = (short)uVar1;
       return uVar1;

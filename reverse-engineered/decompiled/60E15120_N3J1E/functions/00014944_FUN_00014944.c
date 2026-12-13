@@ -50,7 +50,7 @@ undefined2 * candidate_idle_drive_flags(void)
   }
   else {
     DAT_ffffa820 = 0;
-    DAT_ffffa80a = rx8_add_u16_saturate((int)(short)DAT_ffffa80a,1);
+    DAT_ffffa80a = saturating_add16((int)(short)DAT_ffffa80a,1);
   }
   uVar6 = 0x3727c5ac;
   if (((DAT_ffffa844 == '\0') || (cranking_active_ffffaa62_ffffaa62 == '\0')) || ((cVar1 == '\x01' && (snapshot_DAT_ffffb53a == 0)))) {

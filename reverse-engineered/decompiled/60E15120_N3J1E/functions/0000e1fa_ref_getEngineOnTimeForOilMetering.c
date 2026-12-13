@@ -10,7 +10,7 @@ uint ref_getEngineOnTimeForOilMetering(void)
   
   uVar1 = (uint)engine_running_ffffa428;
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)DAT_ffffa422,1);
+    uVar1 = saturating_add16((int)DAT_ffffa422,1);
     DAT_ffffa422 = (short)uVar1;
   }
   return uVar1;

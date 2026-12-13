@@ -19,7 +19,7 @@ uint FUN_00020cf0(void)
     DAT_ffffb270 = (char)uVar1;
   }
   if (uVar2 == 0) {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffb286,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffb286,1);
     DAT_ffffb286 = (ushort)uVar1;
   }
   else {

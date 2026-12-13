@@ -43,8 +43,8 @@ undefined2 * FUN_00049964(void)
         DAT_ffffcd20 = 0;
         fVar3 = DAT_ffffcd2c;
         snapshot_DAT_ffffad20 = rear_o2_voltage_scaled_ffffad20;
-        DAT_ffffcd30 = rx8_add_u16_saturate((int)DAT_ffffcd30,1);
-        DAT_ffffcd1e = rx8_add_u16_saturate((int)DAT_ffffcd1e,1);
+        DAT_ffffcd30 = saturating_add16((int)DAT_ffffcd30,1);
+        DAT_ffffcd1e = saturating_add16((int)DAT_ffffcd1e,1);
         puVar1 = (undefined2 *)rx8_lookup_2d_raw_u16(fVar3,&tbl_table_2d_387_check_datatype_0006babc);
         DAT_ffffcd3c = (short)puVar1;
         if (DAT_ffffcd3c != 0) {
@@ -68,7 +68,7 @@ undefined2 * FUN_00049964(void)
         return puVar2;
       }
       fVar3 = rear_o2_voltage_scaled_ffffad20;
-      puVar1 = (undefined2 *)rx8_add_u16_saturate((int)DAT_ffffcd30,1);
+      puVar1 = (undefined2 *)saturating_add16((int)DAT_ffffcd30,1);
       DAT_ffffcd30 = (short)puVar1;
       DAT_ffffcd38 = fVar3;
       return puVar1;

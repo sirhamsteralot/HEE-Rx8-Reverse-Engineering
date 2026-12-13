@@ -14,7 +14,7 @@ void relay_hold_output_pd11(void)
   
   relay_hold_flag_ffffb574 = shutdown_allowed_ffffccc1 != '\x01';
   ref_setSR_PARAM(local_c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,0x800,relay_hold_flag_ffffb574 == '\x01');
+  gpio_bit_set_clear_16(0xfffff746,0x800,relay_hold_flag_ffffb574 == '\x01');
   FUN_00002064(local_c[0]);
   return;
 }

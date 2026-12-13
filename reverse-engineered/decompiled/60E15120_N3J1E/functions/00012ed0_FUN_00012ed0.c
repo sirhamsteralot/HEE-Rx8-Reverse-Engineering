@@ -28,7 +28,7 @@ uint FUN_00012ed0(void)
     DAT_ffffa6b4 = 0;
   }
   else if (DAT_ffffa6dc == '\x01') {
-    DAT_ffffa6b4 = rx8_add_u16_saturate((int)(short)DAT_ffffa6b4,1);
+    DAT_ffffa6b4 = saturating_add16((int)(short)DAT_ffffa6b4,1);
   }
   if ((DAT_ffffa6b6 == 0) || (0x75 < DAT_ffffa6b4)) {
     DAT_ffffa6b7 = 0;

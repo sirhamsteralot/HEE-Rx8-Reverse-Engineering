@@ -10,7 +10,7 @@ void ref_calculateEngineRunningTimer(void)
     engine_running_timer_ffffa424 = 0;
   }
   else {
-    engine_running_timer_ffffa424 = rx8_add_u16_saturate((int)engine_running_timer_ffffa424,1);
+    engine_running_timer_ffffa424 = saturating_add16((int)engine_running_timer_ffffa424,1);
   }
   return;
 }

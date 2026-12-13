@@ -122,7 +122,7 @@ undefined2 * rev_limit_base_calc(void)
     DAT_ffffa496 = 0;
   }
   else {
-    puVar4 = (undefined2 *)rx8_add_u16_saturate((int)(short)DAT_ffffa496,1);
+    puVar4 = (undefined2 *)saturating_add16((int)(short)DAT_ffffa496,1);
     DAT_ffffa496 = (ushort)puVar4;
   }
   DAT_ffffa4a1 = cVar2;

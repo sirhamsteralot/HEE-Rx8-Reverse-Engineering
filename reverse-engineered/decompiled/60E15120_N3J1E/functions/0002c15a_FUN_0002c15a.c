@@ -40,19 +40,19 @@ uint FUN_0002c15a(void)
       DAT_ffffbc43 = 0;
     }
     if (DAT_ffffbc3e == '\x01') {
-      DAT_ffffbc44 = rx8_add_u16_saturate((int)(short)DAT_ffffbc44,1);
+      DAT_ffffbc44 = saturating_add16((int)(short)DAT_ffffbc44,1);
     }
     else {
       DAT_ffffbc44 = 0;
     }
     if (DAT_ffffbc3f == '\x01') {
-      DAT_ffffbc46 = rx8_add_u16_saturate((int)(short)DAT_ffffbc46,1);
+      DAT_ffffbc46 = saturating_add16((int)(short)DAT_ffffbc46,1);
     }
     else {
       DAT_ffffbc46 = 0;
     }
     if (DAT_ffffbc40 == 1) {
-      uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffbc48,1);
+      uVar1 = saturating_add16((int)(short)DAT_ffffbc48,1);
       DAT_ffffbc48 = (ushort)uVar1;
     }
     else {

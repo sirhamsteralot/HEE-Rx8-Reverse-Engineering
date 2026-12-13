@@ -1,6 +1,10 @@
+/* [ADDITIONAL SOURCE REVIEW]
+ * oil_light_gauge_drive_calc [medium]: Reads debounced oil-light flag 0xffffbc0c (pool 0x2aeba) plus engine_running 0xffffa428 / key-on 0xffffaa68 / vss 0xffffbbb4, float-compares against ROM floats 0x75790/0x75794 -> writes drive value 0xffffbb9f (pool 0x2aed8). Called from FUN_0002a374 <- monitor_service_batch 0x11880 (task[12] chain).
+ * RAM 0xffffbc0c candidate_oil_pressure_low_debounced (uint8): Debounced oil-pressure-switch flag written by 0x2bafc (pools 0x2bb28-0x2bb48): ch1 bit7 (0x70ac(1), pool 0x2bb68) active low, 16-call debounce vs ROM 0x775b8 = 0x10, counters 0xffffbc0e/0xffffbc10. Read by 0x2ae7c. Emulator-verified (bit7 clear x20 -> 1).
+ */
 /* ROM address: 0x0002ae7c; body bytes: 298; decompiled */
 
-uint FUN_0002ae7c(void)
+uint candidate_oil_light_gauge_drive_calc(void)
 
 {
   char cVar1;
@@ -16,7 +20,7 @@ uint FUN_0002ae7c(void)
     DAT_ffffbb9f = '\x01';
   }
   uVar2 = (uint)engine_running_flag_ffffaa68;
-  if (DAT_ffffbc0c == '\x01') {
+  if (candidate_oil_pressure_low_debounced_ffffbc0c == '\x01') {
     if (DAT_ffffc61e == '\0') {
       if ((uVar2 == 1) &&
          (((DAT_ffffbb9f == '\0' && (0x1e < DAT_ffffbb92)) ||
@@ -38,14 +42,14 @@ uint FUN_0002ae7c(void)
   else {
     DAT_ffffbb67 = 0;
   }
-  if (DAT_ffffbc0c == '\x01') {
-    DAT_ffffbb92 = rx8_add_u16_saturate((int)(short)DAT_ffffbb92,1);
+  if (candidate_oil_pressure_low_debounced_ffffbc0c == '\x01') {
+    DAT_ffffbb92 = saturating_add16((int)(short)DAT_ffffbb92,1);
   }
   else {
     DAT_ffffbb92 = 0;
   }
   if ((uVar2 == 1) && (cVar1 == '\0')) {
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffbb94,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffbb94,1);
     DAT_ffffbb94 = (ushort)uVar2;
   }
   else {

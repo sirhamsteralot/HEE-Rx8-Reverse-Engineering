@@ -59,12 +59,12 @@ uint throttle_servo_override(void)
   if (uVar2 == 1) {
     if (throttle_servo_direction_ffffb400 != '\x01') {
       DAT_ffffb3fc = 0;
-      uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffb3fe,1);
+      uVar2 = saturating_add16((int)(short)DAT_ffffb3fe,1);
       DAT_ffffb3fe = (short)uVar2;
       DAT_ffffb401 = snapshot_throttle_servo_mode_ffffccbc;
       return uVar2;
     }
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffb3fc,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffb3fc,1);
     DAT_ffffb3fc = (ushort)uVar2;
   }
   else {

@@ -28,7 +28,7 @@ undefined4 * ref_cruiseControlOvershootPlausibilityMon(void)
     DAT_ffffbcf4 = 0;
   }
   else {
-    puVar2 = (undefined4 *)rx8_add_u16_saturate((int)(short)DAT_ffffbcf4,1);
+    puVar2 = (undefined4 *)saturating_add16((int)(short)DAT_ffffbcf4,1);
     DAT_ffffbcf4 = (ushort)puVar2;
   }
   DAT_ffffbcf7 = cVar1;

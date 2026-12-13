@@ -73,16 +73,16 @@ void idle_target_rpm_calculate(void)
     if (0x270 < DAT_ffffa808) {
       DAT_ffffa7b7 = '\x01';
     }
-    DAT_ffffa808 = rx8_add_u16_saturate((int)(short)DAT_ffffa808,1);
+    DAT_ffffa808 = saturating_add16((int)(short)DAT_ffffa808,1);
   }
   if (cVar1 == '\0') {
-    DAT_ffffa804 = rx8_add_u16_saturate((int)(short)DAT_ffffa804,1);
+    DAT_ffffa804 = saturating_add16((int)(short)DAT_ffffa804,1);
   }
   else {
     DAT_ffffa804 = 0;
   }
   if (DAT_ffffa7b7 == '\x01') {
-    DAT_ffffa806 = rx8_add_u16_saturate((int)(short)DAT_ffffa806,1);
+    DAT_ffffa806 = saturating_add16((int)(short)DAT_ffffa806,1);
   }
   else {
     DAT_ffffa806 = 0;

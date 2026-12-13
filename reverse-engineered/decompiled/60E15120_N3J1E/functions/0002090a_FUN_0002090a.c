@@ -44,7 +44,7 @@ uint FUN_0002090a(void)
       os_schedule_task_event(0,1,&DAT_ffffb24c);
       DAT_ffffb25e = rx8_add_u8_saturate((int)(char)DAT_ffffb25e,1);
     }
-    uVar3 = rx8_add_u16_saturate((int)(short)DAT_ffffb25a,1);
+    uVar3 = saturating_add16((int)(short)DAT_ffffb25a,1);
     DAT_ffffb25a = (ushort)uVar3;
   }
   DAT_ffffb265 = snapshot_cranking_active_ffffaa62_ffffaa62;

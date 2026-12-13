@@ -21,7 +21,7 @@ uint FUN_00046fee(void)
       if (0xf9 < DAT_ffffcc6e) {
         DAT_ffffcc6d = 1;
       }
-      DAT_ffffcc6e = rx8_add_u16_saturate((int)(short)DAT_ffffcc6e,1);
+      DAT_ffffcc6e = saturating_add16((int)(short)DAT_ffffcc6e,1);
     }
   }
   else {

@@ -29,7 +29,7 @@ uint FUN_00046404(void)
       DAT_ffffcc34 = 0;
       DAT_ffffcc36 = 0;
       DAT_ffffcc38 = 0;
-      DAT_ffffcc3a = rx8_add_u16_saturate((int)(short)DAT_ffffcc3a,1);
+      DAT_ffffcc3a = saturating_add16((int)(short)DAT_ffffcc3a,1);
     }
     else if (engine_speed_rpm_ffffb548 < 500.0) {
       if (0x9c3 < DAT_ffffcc38) {
@@ -37,7 +37,7 @@ uint FUN_00046404(void)
       }
       DAT_ffffcc34 = 0;
       DAT_ffffcc36 = 0;
-      DAT_ffffcc38 = rx8_add_u16_saturate((int)(short)DAT_ffffcc38,1);
+      DAT_ffffcc38 = saturating_add16((int)(short)DAT_ffffcc38,1);
       DAT_ffffcc3a = 0;
     }
     else {
@@ -47,14 +47,14 @@ uint FUN_00046404(void)
           ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8740,1);
         }
         DAT_ffffcc34 = 0;
-        DAT_ffffcc36 = rx8_add_u16_saturate((int)(short)DAT_ffffcc36,1);
+        DAT_ffffcc36 = saturating_add16((int)(short)DAT_ffffcc36,1);
       }
       else {
         DAT_ffffcc30 = rx8_lookup_2d_raw_u16(&tbl_table_2d_382_check_datatype_0006ba44);
         if (DAT_ffffcc30 <= DAT_ffffcc34) {
           ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8740,1);
         }
-        DAT_ffffcc34 = rx8_add_u16_saturate((int)(short)DAT_ffffcc34,1);
+        DAT_ffffcc34 = saturating_add16((int)(short)DAT_ffffcc34,1);
         DAT_ffffcc36 = 0;
       }
       DAT_ffffcc38 = 0;

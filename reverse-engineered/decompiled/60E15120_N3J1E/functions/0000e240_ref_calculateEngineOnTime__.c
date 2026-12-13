@@ -10,7 +10,7 @@ void ref_calculateEngineOnTime__(void)
     engine_on_time_counter_ffffa426 = 0;
   }
   else {
-    engine_on_time_counter_ffffa426 = rx8_add_u16_saturate((int)engine_on_time_counter_ffffa426,1);
+    engine_on_time_counter_ffffa426 = saturating_add16((int)engine_on_time_counter_ffffa426,1);
   }
   return;
 }

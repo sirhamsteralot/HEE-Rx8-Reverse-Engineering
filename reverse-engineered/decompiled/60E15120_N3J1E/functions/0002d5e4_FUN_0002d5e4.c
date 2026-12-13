@@ -14,7 +14,7 @@ void FUN_0002d5e4(void)
     else {
       DAT_ffffbd3e = 0;
     }
-    DAT_ffffbd38 = rx8_add_u16_saturate((int)(short)DAT_ffffbd38,1);
+    DAT_ffffbd38 = saturating_add16((int)(short)DAT_ffffbd38,1);
   }
   else {
     DAT_ffffbd3e = 0;

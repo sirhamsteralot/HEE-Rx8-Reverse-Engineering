@@ -19,7 +19,7 @@ uint FUN_00048fe8(void)
       uVar1 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff873e,0);
       uVar1 = uVar1 & 0xff;
       if (uVar1 == 0) {
-        uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffccce,1);
+        uVar1 = saturating_add16((int)(short)DAT_ffffccce,1);
         DAT_ffffccce = (ushort)uVar1;
       }
     }

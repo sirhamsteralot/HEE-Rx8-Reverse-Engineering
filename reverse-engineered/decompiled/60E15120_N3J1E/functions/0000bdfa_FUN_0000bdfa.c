@@ -19,7 +19,7 @@ int e2ram_read_word(undefined4 param_1)
   sVar1 = sci4_read_u16();
   uStack_8._0_2_ = sVar1;
   ref_setSR_PARAM(&local_c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,0x400,0);
+  gpio_bit_set_clear_16(0xfffff74e,0x400,0);
   FUN_00002064(local_c);
   return (int)uStack_8._0_2_;
 }

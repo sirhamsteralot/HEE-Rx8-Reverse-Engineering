@@ -20,7 +20,7 @@ void FUN_0001bf94(void)
     DAT_ffffadeb = '\0';
   }
   if (DAT_ffffadea == '\0') {
-    DAT_ffffade8 = rx8_add_u16_saturate((int)(short)DAT_ffffade8,1);
+    DAT_ffffade8 = saturating_add16((int)(short)DAT_ffffade8,1);
   }
   else {
     DAT_ffffade8 = 0;

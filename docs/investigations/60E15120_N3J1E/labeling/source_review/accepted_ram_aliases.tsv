@@ -805,3 +805,23 @@ ffffa68a	spark_cut_latch	uint8	000128ac	Computed by 0x12938 from the a444/a445 r
 ffffa689	spark_cut_active	uint8	000129c0	Computed by 0x128ac = (ad18 != 0 && a684 != 0 && a68a == 1); gates the a67c/a680 zeroing in 0x129c0.
 ffffc028	throttle_demand_limiter	float	000193c4	Written only by limp_demand_cap_calc 0x33138 (stores at 0x3317c/0x3324c): c028 = clamp(c034+c038, 25.0, 100.0) - the limp-home demand floor is 25%. Read by 0x193c4 at 0x1949c as the outer cap of throttle demand a9bc and by 0x33040 at 0x330e4.
 ffffa461	current_gear_byte	uint8	0000e910	Written by 0xe560: AT -> current_gear 0xffffbc3d, MT -> 1 (bc41 set) or 2; decodes the y axis (gear 1..6) of the 3D margin tables 0x68fe0/0x68ffc/0x68fa8.
+ffff9ecc	vehicle_inputs_expander_ch0_latch	uint8	00006744	Written by 0x6744 (pool 0x6868) from 0x70ac(0) and sticky-updated by 0x6796; raw copy 0xffff9edc (pool 0x6864). No consumer outside the pollers in this ROM (pool scan, reviews/input_expander/REVIEW_NOTES.md §3).
+ffff9ecd	vehicle_inputs_expander_ch1_latch	uint8	00006744	Written by 0x6744 (pool 0x6870) from 0x70ac(1); raw copy 0xffff9edd (pool 0x686c). Consumers: 0x2f868 bit2 -> 0xffffbdb8 (active low A/C), 0x24b64 bit0, 0x1722e bit1, 0x312f8 bit3, 0x32094 bit6 (pools 0x2f88c, 0x24c4a, 0x31334, 0x320b4).
+ffff9ece	vehicle_inputs_expander_ch2_latch	uint8	00006744	Written by 0x6744 (pool 0x6878) from 0x70ac(2); raw copy 0xffff9ede (pool 0x6874). Consumer: 0x3d7be bit2 -> 0xffffc637 (direct).
+ffff9edc	vehicle_inputs_expander_ch0_prev	uint8	00006796	Raw previous sample for the ch0 sticky update (pool 0x6864 in 0x6744, 0x67d4 region in 0x6796).
+ffff9edd	vehicle_inputs_expander_ch1_prev	uint8	00006796	Raw previous sample for the ch1 sticky update (pool 0x686c / 0x67f4 region).
+ffff9ede	vehicle_inputs_expander_ch2_prev	uint8	00006796	Raw previous sample for the ch2 sticky update (pool 0x6874 / 0x6810 region).
+ffff9ed4	candidate_vehicle_inputs_scratch_dword_a	uint32	00006744	Zeroed as a dword by 0x6744 (pool 0x687c); read in the 0x6796 tail (0x6824). Purpose unknown - candidate.
+ffff9ed0	candidate_vehicle_inputs_scratch_dword_b	uint32	00006744	Zeroed as a dword by 0x6744 (pool 0x6880); read in the 0x6796 tail (0x6828). Purpose unknown - candidate.
+ffffbc0c	candidate_oil_pressure_low_debounced	uint8	0002ae7c	Debounced oil-pressure-switch flag written by 0x2bafc (pools 0x2bb28-0x2bb48): ch1 bit7 (0x70ac(1), pool 0x2bb68) active low, 16-call debounce vs ROM 0x775b8 = 0x10, counters 0xffffbc0e/0xffffbc10. Read by 0x2ae7c. Emulator-verified (bit7 clear x20 -> 1).
+ffffbc0e	candidate_oil_light_rise_counter	uint16	0002bafc	Rise counter for 0xffffbc0c (pool 0x2bb60), saturating +1 via 0x2460 at 0x2bb30, compared >= ROM 0x775b8 = 16 at 0x2bb22.
+ffffbc10	candidate_oil_light_fall_counter	uint16	0002bafc	Fall counter for 0xffffbc0c (pool 0x2bb64), saturating +1 via 0x2460 at 0x2bb4c, compared >= 16 at 0x2bb3e.
+ffffbc04	candidate_expander_ch1_bit5_debounced	uint8	0002aa88	Debounced ch1 bit5 flag written by 0x2ba88 (threshold ROM 0x775b4 = 16, counters 0xffffbc06/0xffffbc08), active high; read by 0x2aa88. Vehicle-side meaning unidentified.
+ffffbc06	candidate_expander_ch1_bit5_counter_a	uint16	0002ba88	Counter for 0xffffbc04 (pool 0x2baf6 region in 0x2ba88).
+ffffbc08	candidate_expander_ch1_bit5_counter_b	uint16	0002ba88	Counter for 0xffffbc04 (pool 0x2bafa region in 0x2ba88).
+ffffbc14	candidate_oil_pressure_gauge_flag	uint8	00028c52	Oil-pressure gauge flag: written by 0x2bb7c (ch2 bit0 via 0x70ac(2), engine_running 0xffffa428 gate, counters 0xffffbc16/0xffffbc18 vs ROM 0x7bc7a=2 / 0x7bc78=625) and forced to 1 by 0x2bb74; read by 0x28c52 and 0x2aa88.
+ffffbc16	candidate_oil_gauge_counter_a	uint16	0002bb7c	Gauge counter (pool 0x2bc10 = 0xffffbc16 in 0x2bb7c), compared vs ROM 0x7bc7a = 2 at 0x2bbce.
+ffffbc18	candidate_oil_gauge_counter_b	uint16	0002bb7c	Gauge counter (pool 0x2bc0c = 0xffffbc18 in 0x2bb7c), compared vs ROM 0x7bc78 = 0x0271 (625) at 0x2bbbe.
+ffffbab0	can420_oil_pressure_status_byte	uint8	00028be4	CAN 0x420 frame byte +4: written by 0x28c52 (pool 0x28cac) = (0xffffbc14==0) || (0xffffb6c8==1); packed into the frame buffer 0xffffbaa4 by ref_can420TXPack 0x28be4 and queued via 0x99b0. Emulator-verified truth table.
+ffff9f34	candidate_expander_command_byte_a	uint8	00007188	Expander config/command bits maintained by 0xc7c6 (ref_setupCoilOutputs, &0xbf) and 0xca82 (update_serial_command_bits_3_to_5_and_send, &0xc7|0x20); OR'd with 0xffff9f35 and sent by 0x7188 with PH14=PH15=1. Emulator: 0x12|0x40 -> TDR0=0x52.
+ffff9f35	candidate_expander_command_byte_b	uint8	00007188	Second half of the 0x7188 config byte (OR'd with 0xffff9f34).

@@ -15,10 +15,10 @@ undefined4 ac_clutch_relay_drive_pj7(void)
   
   ref_setSR_PARAM(local_8,0xe0);
   if (ac_clutch_relay_drive_ffffbd68 == '\x01') {
-    ref_setRegister_REG_BIT_VAL(0xfffff76c,0x80);
+    gpio_bit_set_clear_16(0xfffff76c,0x80);
   }
   else {
-    ref_setRegister_REG_BIT_VAL(0xfffff76c,0x80,0);
+    gpio_bit_set_clear_16(0xfffff76c,0x80,0);
   }
   uVar1 = FUN_00002064(local_8[0]);
   return uVar1;

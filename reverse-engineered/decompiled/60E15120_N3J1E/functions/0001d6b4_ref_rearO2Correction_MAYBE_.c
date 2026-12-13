@@ -17,7 +17,7 @@ undefined4 * ref_rearO2Correction_MAYBE_(void)
   sVar2 = rx8_lookup_2d_raw_u16(inferred_coolant_temperature_catalyst_temp_model_ffffa998,&tbl_table_2d_312_engine_speed_00069bc0);
   puVar1 = (undefined4 *)(uint)closed_loop_active_ffffae1f;
   if (puVar1 == (undefined4 *)((int)&vector_Poweron_Reset + 1)) {
-    puVar1 = (undefined4 *)rx8_add_u16_saturate((int)(short)DAT_ffffb0c0,1);
+    puVar1 = (undefined4 *)saturating_add16((int)(short)DAT_ffffb0c0,1);
     DAT_ffffb0c0 = (ushort)puVar1;
   }
   else {

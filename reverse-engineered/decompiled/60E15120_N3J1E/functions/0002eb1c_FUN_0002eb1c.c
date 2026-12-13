@@ -23,7 +23,7 @@ void ac_wot_cut_calc(void)
     DAT_ffffbd6c = 0;
   }
   snapshot_inferred_throttle_position_ffffad44 = inferred_throttle_position_ffffad44;
-  DAT_ffffbd6c = rx8_add_u16_saturate((int)(short)DAT_ffffbd6c,1);
+  DAT_ffffbd6c = saturating_add16((int)(short)DAT_ffffbd6c,1);
   DAT_ffffbd78 = snapshot_inferred_throttle_position_ffffad44;
   return;
 }

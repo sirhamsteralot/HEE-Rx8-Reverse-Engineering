@@ -94,7 +94,7 @@ undefined4 candidate_ac_part_load_cut_calc(void)
     DAT_ffffbd74 = '\x01';
     DAT_ffffbd6e = 0;
   }
-  DAT_ffffbd6e = rx8_add_u16_saturate((int)(short)DAT_ffffbd6e,1);
+  DAT_ffffbd6e = saturating_add16((int)(short)DAT_ffffbd6e,1);
   if ((((DAT_ffffbd9a != '\0') || (snapshot_inferred_ram_a7ac_ffffa7ac_ffffa7ac + -250.0 <= snapshot_engine_speed_rpm_ffffb548)) || (cVar3 != '\x01')) ||
      ((cVar5 != '\0' || (cVar7 != '\x01')))) {
     if (0x3e < DAT_ffffbd70) {
@@ -105,7 +105,7 @@ undefined4 candidate_ac_part_load_cut_calc(void)
     DAT_ffffbd75 = '\x01';
     DAT_ffffbd70 = 0;
   }
-  DAT_ffffbd70 = rx8_add_u16_saturate((int)(short)DAT_ffffbd70,1);
+  DAT_ffffbd70 = saturating_add16((int)(short)DAT_ffffbd70,1);
   if (((DAT_ffffbd9d == '\0') && (DAT_ffffbd9b == '\x01')) &&
      ((DAT_ffffbd9c == '\0' && ((DAT_ffffbd74 == '\x01' || (DAT_ffffbd75 == '\x01')))))) {
     ac_load_cut_active_ffffbd73 = 1;
@@ -114,7 +114,7 @@ undefined4 candidate_ac_part_load_cut_calc(void)
     ac_load_cut_active_ffffbd73 = 0;
   }
   if (cVar1 == '\0') {
-    DAT_ffffbd8c = rx8_add_u16_saturate((int)(short)DAT_ffffbd8c,1);
+    DAT_ffffbd8c = saturating_add16((int)(short)DAT_ffffbd8c,1);
   }
   else {
     DAT_ffffbd8c = 0;
@@ -124,14 +124,14 @@ undefined4 candidate_ac_part_load_cut_calc(void)
     DAT_ffffbd8e = 0;
   }
   else {
-    uVar8 = rx8_add_u16_saturate((int)DAT_ffffbd8e,1);
+    uVar8 = saturating_add16((int)DAT_ffffbd8e,1);
     DAT_ffffbd8e = (short)uVar8;
   }
   if (snapshot_engine_speed_rpm_ffffb548 < fVar10) {
     DAT_ffffbd90 = 0;
   }
   else {
-    uVar8 = rx8_add_u16_saturate((int)DAT_ffffbd90,1);
+    uVar8 = saturating_add16((int)DAT_ffffbd90,1);
     DAT_ffffbd90 = (short)uVar8;
   }
   return uVar8;

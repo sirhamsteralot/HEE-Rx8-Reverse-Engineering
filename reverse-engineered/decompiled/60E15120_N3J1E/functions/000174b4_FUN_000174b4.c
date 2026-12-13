@@ -87,16 +87,16 @@ void FUN_000174b4(uint param_1)
   }
   DAT_ffffa907 = DAT_ffffa90a;
   ref_setSR_PARAM(&uStack_48,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,1,acStack_44[(uint)DAT_ffffa8fb * 4] == '\x01');
+  gpio_bit_set_clear_16(0xfffff746,1,acStack_44[(uint)DAT_ffffa8fb * 4] == '\x01');
   FUN_00002064(uStack_48);
   ref_setSR_PARAM(&uStack_4c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,2,acStack_44[(uint)DAT_ffffa8fb * 4 + 1] == '\x01');
+  gpio_bit_set_clear_16(0xfffff746,2,acStack_44[(uint)DAT_ffffa8fb * 4 + 1] == '\x01');
   FUN_00002064(uStack_4c);
   ref_setSR_PARAM(&uStack_50,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,4,acStack_44[(uint)DAT_ffffa8fb * 4 + 2] == '\x01');
+  gpio_bit_set_clear_16(0xfffff746,4,acStack_44[(uint)DAT_ffffa8fb * 4 + 2] == '\x01');
   FUN_00002064(uStack_50);
   ref_setSR_PARAM(&local_54,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,8,acStack_44[(uint)DAT_ffffa8fb * 4 + 3] == '\x01');
+  gpio_bit_set_clear_16(0xfffff746,8,acStack_44[(uint)DAT_ffffa8fb * 4 + 3] == '\x01');
   FUN_00002064(local_54);
   return;
 }

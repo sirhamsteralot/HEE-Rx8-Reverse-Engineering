@@ -10,7 +10,7 @@ undefined2 * FUN_000497ca(void)
   
   if (DAT_ffffcd3e == '\x01') {
     if ((DAT_ffffcd3f != '\0') || (puVar1 = &DAT_ffffcd1c, DAT_ffffcd1c == 0)) {
-      puVar1 = (undefined2 *)rx8_add_u16_saturate((int)(short)DAT_ffffcd1c,1);
+      puVar1 = (undefined2 *)saturating_add16((int)(short)DAT_ffffcd1c,1);
       DAT_ffffcd1c = (short)puVar1;
       DAT_ffffcd3f = DAT_ffffcd3e;
       return puVar1;

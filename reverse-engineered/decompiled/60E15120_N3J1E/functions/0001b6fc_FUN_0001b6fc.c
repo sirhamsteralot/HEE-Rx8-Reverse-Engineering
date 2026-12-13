@@ -37,7 +37,7 @@ void FUN_0001b6fc(void)
     uVar2 = 0;
   }
   else {
-    uVar2 = rx8_add_u16_saturate((int)sVar1,1);
+    uVar2 = saturating_add16((int)sVar1,1);
   }
   fVar5 = (float)ref_readValue_float_DEFAULTVAL_ADDRESS(0x42de0000,&DAT_ffff808c);
   cVar3 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff809c,0);

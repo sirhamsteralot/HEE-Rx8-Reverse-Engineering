@@ -59,7 +59,7 @@ uint FUN_0001702c(void)
   }
   DAT_ffffa8e9 = bVar1;
   DAT_ffffa8ea = bVar2;
-  DAT_ffffa8ee = rx8_add_u16_saturate((int)(short)DAT_ffffa8ee,1);
+  DAT_ffffa8ee = saturating_add16((int)(short)DAT_ffffa8ee,1);
   DAT_ffffa8f0 = cStack_30;
   uVar4 = 0x10;
   if ((cStack_2c == '\0') && (uVar4 = (uint)DAT_ffffa8ea, uVar4 == 1)) {

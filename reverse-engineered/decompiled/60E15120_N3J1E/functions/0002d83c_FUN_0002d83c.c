@@ -79,7 +79,7 @@ void cruise_set_speed_adjust_integrator(void)
   else if (DAT_ffffbd3e == '\x01') {
     if (((8.0 <= DAT_ffffbd1c) && (DAT_ffffbccc < 1.0)) ||
        ((8.0 <= fVar21 && (-1.0 <= DAT_ffffbccc)))) {
-      DAT_ffffbd10 = rx8_add_u16_saturate((int)DAT_ffffbd10,1);
+      DAT_ffffbd10 = saturating_add16((int)DAT_ffffbd10,1);
     }
     else if ((accelerator_pedal_1_percent_ffffa9b4 <= cruise_set_speed_ffffbcf8) &&
             ((DAT_ffffbbcb == '\0' || ((0xfd < can212_torque_signal_ffffbbc8 && (0xfd < DAT_ffffbbc9)))))) {
@@ -188,7 +188,7 @@ LAB_0002de7c:
     if (0x176 < DAT_ffffbd3a) {
       DAT_ffffbcfc = '\0';
     }
-    DAT_ffffbd3a = rx8_add_u16_saturate((int)(short)DAT_ffffbd3a,1);
+    DAT_ffffbd3a = saturating_add16((int)(short)DAT_ffffbd3a,1);
   }
   else {
     DAT_ffffbd3a = 0;
@@ -197,7 +197,7 @@ LAB_0002de7c:
     if (0x176 < DAT_ffffbd3c) {
       DAT_ffffbcfd = '\0';
     }
-    DAT_ffffbd3c = rx8_add_u16_saturate((int)(short)DAT_ffffbd3c,1);
+    DAT_ffffbd3c = saturating_add16((int)(short)DAT_ffffbd3c,1);
   }
   else {
     DAT_ffffbd3c = 0;

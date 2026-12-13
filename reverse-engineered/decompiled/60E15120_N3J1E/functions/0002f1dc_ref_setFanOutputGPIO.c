@@ -17,11 +17,11 @@ void fan_output_gpio(void)
   
   cStack_10 = candidate_fan1_diag_override((int)fan_low_speed_cmd_ffffbda1);
   ref_setSR_PARAM(&uStack_14,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,0x800,cStack_10 == '\x01');
+  gpio_bit_set_clear_16(0xfffff754,0x800,cStack_10 == '\x01');
   FUN_00002064(uStack_14);
   cStack_10 = candidate_fan2_diag_override((int)fan_high_speed_cmd_ffffbda2);
   ref_setSR_PARAM(&local_18,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,0x10,cStack_10 == '\x01');
+  gpio_bit_set_clear_16(0xfffff754,0x10,cStack_10 == '\x01');
   FUN_00002064(local_18);
   return;
 }

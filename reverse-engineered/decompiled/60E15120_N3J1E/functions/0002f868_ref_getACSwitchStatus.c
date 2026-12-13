@@ -9,7 +9,7 @@
 bool get_ac_switch_status(void)
 
 {
-  inferred_ram_bdb8_ffffbdb8_ffffbdb8 = (DAT_ffff9ecd & 4) == 0;
+  inferred_ram_bdb8_ffffbdb8_ffffbdb8 = (vehicle_inputs_expander_ch1_latch_ffff9ecd & 4) == 0;
   return inferred_ram_bdb8_ffffbdb8_ffffbdb8;
 }
 

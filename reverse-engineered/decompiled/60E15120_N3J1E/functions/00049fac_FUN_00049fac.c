@@ -23,7 +23,7 @@ void knock_sensor_health_persistence(void)
             knock_sensor_healthy_a_ffffcd64 = 1;
             knock_sensor_healthy_b_ffffcd66 = 1;
           }
-          knock_sensor_healthy_counter_ffffcd68 = rx8_add_u16_saturate((int)(short)knock_sensor_healthy_counter_ffffcd68,1);
+          knock_sensor_healthy_counter_ffffcd68 = saturating_add16((int)(short)knock_sensor_healthy_counter_ffffcd68,1);
           knock_sensor_fault_counter_a_ffffcd6a = 0;
           knock_sensor_fault_counter_b_ffffcd6c = 0;
           return;
@@ -31,7 +31,7 @@ void knock_sensor_health_persistence(void)
         if (0x1e < knock_sensor_fault_counter_b_ffffcd6c) {
           knock_sensor_fault_b_ffffcd67 = 1;
         }
-        knock_sensor_fault_counter_b_ffffcd6c = rx8_add_u16_saturate((int)(short)knock_sensor_fault_counter_b_ffffcd6c,1);
+        knock_sensor_fault_counter_b_ffffcd6c = saturating_add16((int)(short)knock_sensor_fault_counter_b_ffffcd6c,1);
         knock_sensor_healthy_counter_ffffcd68 = 0;
         knock_sensor_fault_counter_a_ffffcd6a = 0;
         return;
@@ -39,7 +39,7 @@ void knock_sensor_health_persistence(void)
       if (0x1e < knock_sensor_fault_counter_a_ffffcd6a) {
         knock_sensor_fault_a_ffffcd65 = 1;
       }
-      knock_sensor_fault_counter_a_ffffcd6a = rx8_add_u16_saturate((int)(short)knock_sensor_fault_counter_a_ffffcd6a,1);
+      knock_sensor_fault_counter_a_ffffcd6a = saturating_add16((int)(short)knock_sensor_fault_counter_a_ffffcd6a,1);
     }
     else {
       knock_sensor_fault_counter_a_ffffcd6a = 0;

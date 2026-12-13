@@ -58,11 +58,11 @@ LAB_00045a24:
       tp_correlation_bad_counter_ffffcbee = 0;
       tp_correlation_ok_ffffcbec = 1;
     }
-    tp_correlation_good_counter_ffffcbf2 = rx8_add_u16_saturate((int)(short)tp_correlation_good_counter_ffffcbf2,1);
+    tp_correlation_good_counter_ffffcbf2 = saturating_add16((int)(short)tp_correlation_good_counter_ffffcbf2,1);
   }
   else {
     tp_correlation_good_counter_ffffcbf2 = 0;
-    tp_correlation_bad_counter_ffffcbee = rx8_add_u16_saturate((int)(short)tp_correlation_bad_counter_ffffcbee,1);
+    tp_correlation_bad_counter_ffffcbee = saturating_add16((int)(short)tp_correlation_bad_counter_ffffcbee,1);
     if (0x1c < tp_correlation_bad_counter_ffffcbee) {
       ref_updateMemoryAtAddress_8bit_ADDR_VAL(&tp_correlation_fault_latch_ffff872c,1);
     }

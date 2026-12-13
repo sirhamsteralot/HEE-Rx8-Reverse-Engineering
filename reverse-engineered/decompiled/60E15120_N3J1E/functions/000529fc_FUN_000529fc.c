@@ -23,7 +23,7 @@ void FUN_000529fc(void)
   snapshot_DAT_ffffcfaa = DAT_ffffcfaa;
   snapshot_DAT_ffffcfa8 = DAT_ffffcfa8;
   snapshot_DAT_ffffcff4 = DAT_ffffcff4;
-  uVar8 = rx8_add_u16_saturate((int)(short)DAT_ffffcfa8,1);
+  uVar8 = saturating_add16((int)(short)DAT_ffffcfa8,1);
   uVar6 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff86dc,4);
   cVar9 = rx8_add_u8_saturate(0x17,1);
   cVar10 = ref_getKnownBooleanValue__();

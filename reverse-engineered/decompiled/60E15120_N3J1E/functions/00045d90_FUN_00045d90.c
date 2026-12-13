@@ -10,14 +10,14 @@ uint FUN_00045d90(void)
   if (((cVar2 == '\0') && (DAT_ffffccc2 == '\x01')) &&
      (cVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff8734,0), cVar2 == '\0')) {
     if (pedal_range_fault_2_ffffa111 == '\x01') {
-      DAT_ffffcc02 = rx8_add_u16_saturate((int)(short)DAT_ffffcc02,1);
+      DAT_ffffcc02 = saturating_add16((int)(short)DAT_ffffcc02,1);
       DAT_ffffcc04 = 0;
       if (0x18 < DAT_ffffcc02) {
         ref_updateMemoryAtAddress_8bit_ADDR_VAL(&DAT_ffff8734,1);
       }
     }
     else {
-      DAT_ffffcc04 = rx8_add_u16_saturate((int)(short)DAT_ffffcc04,1);
+      DAT_ffffcc04 = saturating_add16((int)(short)DAT_ffffcc04,1);
       if (0x18 < DAT_ffffcc04) {
         DAT_ffffcc00 = 1;
         DAT_ffffcc02 = 0;

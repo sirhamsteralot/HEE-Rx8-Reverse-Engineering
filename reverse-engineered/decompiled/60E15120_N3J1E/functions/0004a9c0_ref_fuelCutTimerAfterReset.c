@@ -10,7 +10,7 @@ void ref_fuelCutTimerAfterReset(void)
     if (0x167 < DAT_ffffcdc8) {
       DAT_ffffcdc6 = 1;
     }
-    DAT_ffffcdc8 = rx8_add_u16_saturate((int)(short)DAT_ffffcdc8,0x1e);
+    DAT_ffffcdc8 = saturating_add16((int)(short)DAT_ffffcdc8,0x1e);
   }
   else {
     DAT_ffffcdc6 = 0;

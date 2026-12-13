@@ -42,14 +42,14 @@ undefined2 * candidate_charging_dtc_timer_a(void)
     DAT_ffffb638 = 0;
   }
   else {
-    puVar1 = (undefined2 *)rx8_add_u16_saturate((int)(short)DAT_ffffb638,1);
+    puVar1 = (undefined2 *)saturating_add16((int)(short)DAT_ffffb638,1);
     DAT_ffffb638 = (ushort)puVar1;
   }
   if (DAT_ffffb645 == '\0') {
     DAT_ffffb63a = 0;
   }
   else {
-    puVar1 = (undefined2 *)rx8_add_u16_saturate((int)(short)DAT_ffffb63a,1);
+    puVar1 = (undefined2 *)saturating_add16((int)(short)DAT_ffffb63a,1);
     DAT_ffffb63a = (ushort)puVar1;
   }
   if (DAT_ffffb608 == 0) {

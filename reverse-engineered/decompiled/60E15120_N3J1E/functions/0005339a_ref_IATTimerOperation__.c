@@ -7,7 +7,7 @@ void ref_IATTimerOperation__(void)
 
 {
   if (78.96 < vehicle_speed_ffffbbb4) {
-    DAT_ffffd164 = rx8_add_u16_saturate((int)(short)DAT_ffffd164,1);
+    DAT_ffffd164 = saturating_add16((int)(short)DAT_ffffd164,1);
   }
   else {
     DAT_ffffd164 = 0;

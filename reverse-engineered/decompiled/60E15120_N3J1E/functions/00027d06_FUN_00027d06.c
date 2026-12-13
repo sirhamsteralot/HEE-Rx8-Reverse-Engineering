@@ -46,7 +46,7 @@ undefined1 * candidate_e2ram_learned_table_erase(void)
         DAT_ffffba1e = e2ram_flush_request(0x20,0x44,3);
       }
     }
-    DAT_ffffba12 = rx8_add_u16_saturate((int)(short)DAT_ffffba12,1);
+    DAT_ffffba12 = saturating_add16((int)(short)DAT_ffffba12,1);
   }
   else {
     DAT_ffffba20 = '\0';

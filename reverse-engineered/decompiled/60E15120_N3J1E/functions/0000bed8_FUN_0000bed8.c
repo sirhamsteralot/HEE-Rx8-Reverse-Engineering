@@ -14,12 +14,12 @@ bool e2ram_busy_status_read(void)
   undefined4 auStack_18 [2];
   
   ref_setSR_PARAM(auStack_18,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,0x400,1);
+  gpio_bit_set_clear_16(0xfffff74e,0x400,1);
   FUN_00002064(auStack_18[0]);
   sh_busy_wait_count_times_8(1);
   uVar1 = PBDR_W;
   ref_setSR_PARAM(&local_1c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,0x400,0);
+  gpio_bit_set_clear_16(0xfffff74e,0x400,0);
   FUN_00002064(local_1c);
   return (uVar1 & 0x800) == 0;
 }
