@@ -238,11 +238,6 @@
         "call_claims": 0,
         "pool_claims": 0
       },
-      "reviews/adc_input_map/README.md": {
-        "reg_pairs": 0,
-        "call_claims": 0,
-        "pool_claims": 0
-      },
       "reviews/alternator_control/README.md": {
         "reg_pairs": 0,
         "call_claims": 0,
