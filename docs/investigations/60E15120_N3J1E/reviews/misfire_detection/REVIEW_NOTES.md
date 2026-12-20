@@ -49,3 +49,53 @@ Method, in order:
 Open questions: `0xffffd1c5` (engine-stop state-clear flag) has no accepted
 alias yet; the ADC-pair block initialized by `0xab8a` belongs to sensor
 acquisition (the sensor-acquisition subsystem report), noted in report §4.6.
+
+
+## Correction pass 2026-12-20 (external rx8-ecu cross-check, binary-first)
+
+Method: the external project connorrigby/rx8-ecu src/engine/misfire/ (GitLab) was fetched
+and every functional claim re-verified against the raw ROM bytes and the committed
+disassembly (six read-only evidence passes + main-agent spot-checks; 45 load-bearing
+constants re-read directly, all matching). Findings: external_crosscheck_2026-12-20.md.
+
+Applied (binary-verified only): report semantics corrected (confirmation stage instead of
+'threshold checks'; noise counting instead of 'sustained window' with the real band
+cb64<=ba50<=ba80 and the non-inverted rpm/vss clause; window evaluation scale 0.25 @ ROM
+0x44cdc/0x446a0 (not x0.5), passed/failed polarity (cb9d/cb6d, cb9e/cb6e), fail counts
+(cba2=cb84 default, cb72=100/255; no 50 in this ROM); DTC prefix selection via the
+response-side mask loops (FUN_000667c8/FUN_000609ae over 0x7e55c..0x7e566, mask struct
+0xffff8fa0) instead of ref_lookupCodeTypeMisfire 0x5f98a (inverse lookup, service-0x12
+echo handler FUN_0005b13a only); CKP save timing (0x27808 = RAM records only, counter >= 30
+@ ROM 0x7559e; EEPROM save = 0x279d8 on key-off under the PD11 relay hold; 34 cells persist,
+bank 1 negated on load fneg 0x27cb2) and the brake-press reset (0x27d06, 20 presses @ ROM
+0x75591 in 1000 ticks @ 0x755a2, gauge flash via CAN 0x420 descriptor 0x4df6c); secondary-air
+offset flags 0xffffa6b7/a6b8/a6b9 (three, writer FUN_00012ed0) with cells ROM 0x74d38-0x74d4c,
+applied only when ba60==0; trend-gate constant corrected to word@ba5c >= 60 (u16 @ ROM 0x75750,
+cmp/hs 0x28450) from the wrong 'ba5c > 0x3b'; ring values documented as rates; counter pairing
+fixed (parity 1 -> b688+b68c, parity 0 -> b68a+b68e); seg-config bytes ROM 0x7574c-0x7574f =
+09 09 0c 0c (lo=hi, high-rpm ISR reconfig is a cal no-op).
+
+Label evidence strings corrected in review_misfire_detection_labels.py + accepted TSVs
+(aliases deliberately unchanged - renames ripple through the generated export and other
+subsystems' tests, deferred to a labeling work unit; proposed list in the findings doc).
+verify_misfire_chain.py extended 214 -> 277 checks (new u8 kind; all PASS, log regenerated);
+fold-back chain (annotate_source_review.py -> integrate_reviewed_names.py ->
+refine_comment_merge.py) re-run to its fixed point.
+
+Not applied (disputed/out of scope): the §2.7 18-sector mark-to-fire span (slot-key byte
+0xffffa3d7 decodes to 12; window-to-rev mapping corroborated independently) - left with a
+§4.6 limit note; 'notches at sectors 13/31' unconfirmed; 0xffffd1c5 naming; on-wire
+P0301/P0302 occurrence needs a dynamic run; cross-artifact nits listed in the findings doc
+(eeprom report stride, dtc report line 63, symbols.tsv ffffaa68, decompiled arm comment).
+
+Full-suite methodology (2026-12-20): the sandbox 9p mount stalls during write-heavy
+tests (reproducible D-state hang in test_ascii_export.py's generator idempotence run),
+so the full suite ran on a byte-faithful local copy of the working tree (all 18,621
+files size-verified, critical files sha256-verified incl. the pinned ROM). Result:
+499 passed, 1 skipped (pre-existing content skip), 4 failed - all four environmental
+and pre-existing: test_defs_relabel needs git metadata absent from the copy (the
+script fails on `git rev-parse` in the RX8Defs submodule); the other three are
+CRLF-worktree byte-compare failures on files this change does not touch (the
+.gitattributes header documents this failure mode: blobs are stored LF, the host
+checkout materialises CRLF). The two git-dependent test files were run on the real
+tree instead: test_defs_upstream_pin.py 7 passed, test_defs_upstream_sync.py 28 passed.

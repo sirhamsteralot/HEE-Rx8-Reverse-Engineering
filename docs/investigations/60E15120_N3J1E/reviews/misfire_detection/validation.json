@@ -4,8 +4,15 @@
   "rawbin_reverify": {
     "log": "rawbin_reverify_log.txt",
     "generator": "utilities/scripts/rx8-pcm-pipeline/verify_misfire_chain.py",
-    "checks": 214,
-    "passed": 214
+    "checks": 277,
+    "passed": 277
+  },
+  "correction_pass_2026_12_20": {
+    "findings": "external_crosscheck_2026-12-20.md",
+    "method": "binary-first cross-check against connorrigby/rx8-ecu src/engine/misfire; every applied correction re-verified against the raw ROM bytes and the committed disassembly; items the external project describes but this ROM does not support were left as documented open questions, not corrected to match",
+    "applied": "report semantics (confirmation stage 0x447e2/0x4489c, noise counting 0x44436 with band cb64<=ba50<=ba80, 0.25 noise scale @ ROM 0x44cdc/0x446a0, passed/failed polarity cb9d/cb6d vs cb9e/cb6e, fail counts cba2=cb84 default and cb72=100/255, DTC prefix selection via response-side mask loops FUN_000667c8/FUN_000609ae, CKP save 0x279d8 on key-off under PD11 hold with 34 persistent cells and brake-press reset 0x27d06, sec-air flags 0xffffa6b7/a6b8/a6b9, trend gate word@ba5c >= 60 u16 @ ROM 0x75750, ring rates, counter pairing, seg-config bytes ROM 0x7574c-0x7574f); label evidence strings in review_misfire_detection_labels.py + accepted TSVs (aliases deliberately unchanged); verify_misfire_chain.py 214 -> 277 checks",
+    "not_applied": "18-sector mark-to-fire span (slot-key 0xffffa3d7 decodes to 12; report 4.6 limit note), reference notches at sectors 13/31, 0xffffd1c5 naming, on-wire P0301/P0302 occurrence (needs a dynamic emulator run), cross-artifact nits listed in the findings doc, alias renames (deferred to a labeling work unit)",
+    "verifiers": "verify_misfire_chain.py 277/277 PASS; tests/test_misfire_detection.py 9 passed; tests/test_reviewed_name_foldback.py 5 passed; validate_reports.py, verify_claims.py, verify_readability.py, verify_math_units.py, validate_export.py green; full suite 504 tests on a byte-faithful local copy (sandbox 9p mount stalls during write-heavy tests): 499 passed, 1 skipped (pre-existing content skip), 4 failed - all environmental and pre-existing (one needs git metadata absent from the copy, three are CRLF-worktree byte-compare failures on files this change does not touch); git-dependent tests/test_defs_upstream_pin.py 7 passed and tests/test_defs_upstream_sync.py 28 passed on the real tree"
   },
   "static_tests": {
     "file": "tests/test_misfire_detection.py",

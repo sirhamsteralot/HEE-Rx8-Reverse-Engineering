@@ -49,3 +49,14 @@ and the label record
   `0x80d4` divided by 18 — corroborating the 18-sector mark-to-fire span. The
   OS deep-dive report's earlier "36 sectors/720°" is corrected to 36 sectors
   per revolution in the same change.
+
+
+## Correction pass 2026-12-20
+
+An external cross-check against connorrigby/rx8-ecu src/engine/misfire/ (binary-first,
+raw ROM + committed disassembly) found semantic errors in the report and label evidence.
+Findings and evidence: [external_crosscheck_2026-12-20.md](external_crosscheck_2026-12-20.md);
+method log: REVIEW_NOTES.md. Applied corrections are in the report, the label record
+(generator + TSVs + regenerated JSON) and verify_misfire_chain.py (277/277 PASS).
+Disputed items (sector-geometry span, d1c5 naming, on-wire P0301/P0302) are listed in the
+findings doc and §4.6 of the report; alias renames are deferred to a labeling work unit.
