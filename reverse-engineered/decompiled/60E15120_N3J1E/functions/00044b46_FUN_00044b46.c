@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_dtc_evaluate_400 [high]: 400-tick DTC evaluation (DAT_ffffba9c==400): uVar3 = encode(decode(1.0,0,b690) * decode(0.5,0,lookup_2d_raw_u16(rpm, tbl 0x6ba24 [23 cells, 400..9200])), 1.0, 0); if b690 < cba2 || uVar3 < cb60: cb9d=1 (and cb9e=0) unless cb87==1 (rpm>=5000 latch); else cb9e=1, rotor bits cb9f/cba0 from uVar3*0.9 vs counters b688/b68a -> cb9c; calls 0x44cec; then resets cb9c, b688, b68a, cb78, cb7c, cb60, cb84=1000, cb87, cb9f, cba0. Called from 0x287aa.
+ * misfire_dtc_evaluate_400 [high]: 400-tick evaluation (DAT_ffffba9c==400): fail iff b690 >= cba2 AND scaled >= cb60 (cmp/ge at 0x44bf6/0x44c04), where scaled = b690 * 0.25 * lookup_raw_u16(rpm, tbl 0x6ba24 [23 cells, 400..9200 rpm, all cells 4]) -- the 0.25 float @ ROM 0x44cdc (mova at 0x44bd4), so the effective ratio is 1.0. Pass -> cb9d=1, cb9e=0 unless the high-rpm latch cb87==1 (skip, 0x44c0a-0x44c1e); fail -> cb9e=1, cb9d=0 plus detail bits cb9c from share = b690*0.9 (float @ ROM 0x44ce8) vs counters b688/b68a (cb9f/cba0). Then calls 0x44cec; resets cb9c, b688, b68a, cb78, cb7c, cb60, cb84=1000, cb87, cb9f, cba0. Pools verified: 0x44cb2=0xb690, 0x44cd0=0x6ba24, 0x44cdc=0.25f, 0x44ce4=0xffffcba2, 0x44cb6=0xcb60, 0x44cb8=0xcb87, 0x44ce8=0.9f. Called from 0x287aa.
  */
 /* ROM address: 0x00044b46; body bytes: 326; decompiled */
 

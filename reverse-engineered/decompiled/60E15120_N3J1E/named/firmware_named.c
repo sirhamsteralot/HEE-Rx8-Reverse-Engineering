@@ -17299,7 +17299,7 @@ void FUN_0000cf74(int param_1)
 
 /* [ADDITIONAL SOURCE REVIEW]
  * crank_edge_period_update [high]: CMI10B sub-handler: matches sector 0xffff9f95 against edge table, reads ICR0AH, computes period 0xffffa3cc into ring 0xffffa390 (x 6666666.0), posts via 0xa156 on match.
- * RAM 0xffffa390 sector_period_ring (float[8]): 8-entry ring of crank sector periods: crank_edge_period_update 0xcf96 shifts DAT_ffffa3ac..0xffffa398 down and writes DAT_ffffa390 = (DAT_ffffa3d7 * 6666666.0) / period_ticks, period = ICR0AH 0xfffff434 (pool 0xd00a=0xf434) difference stored at 0xffffa3cc; 6666666.0 float at ROM 0xd124 (pool 0xd124). Copied to 0xffffb664-0xffffb680 by 0x26940.
+ * RAM 0xffffa390 sector_period_ring (float[8]): 8-entry ring of crank sector RATES (values proportional to 1/period, not periods): crank_edge_period_update 0xcf96 shifts ring[i]->ring[i+1] and writes the newest entry to ring[0] DAT_ffffa390 = (DAT_ffffa3d7 edges * 6666666.0) / period_ticks (fmul/fdiv at 0xd0c4-0xd0d8), period = ICR0AH 0xfffff434 (pool 0xd00a=0xf434) difference stored at 0xffffa3cc; 6666666.0 float at ROM 0xd124 (bits 0x4acb7354). Copied index-preserving to 0xffffb664-0xffffb680 by 0x26940; temporal order t0=b664 (newest) .. t7=b680 (oldest).
  * RAM 0xffffa3b0 crank_sector_slot (uint8): Sector slot index iVar5 (0..5) of the matched edge, written by 0xcf96 (pool 0xd11c=0xffffa390 ring base); latched to sector_parity_bank 0xffffb660 by 0x26982.
  */
 /* ROM address: 0x0000cf96; body bytes: 342; decompiled */
@@ -38457,7 +38457,7 @@ void misfire_sector_ring_copy(void)
 
 /* [ADDITIONAL SOURCE REVIEW]
  * sector_parity_latch [high]: DAT_ffffb660 = DAT_ffffa3b0 = crank sector slot index 0..5 latched in the CMI10B sector path (0xcf96 writes 0xffffa3b0); &1 selects the rotor bank everywhere in the monitor. Called from 0x287aa.
- * RAM 0xffffb660 sector_parity_bank (uint16): DAT_ffffb660 = DAT_ffffa3b0 = ATUII sector index 0..5 (set in the CMI10B sector ISR); &1 selects the rotor bank in the learned table (0x271b0/0x276ec/0x28198): bank 0 reads value_pos 0xffff8108, bank 1 reads value_neg 0xffff8328.
+ * RAM 0xffffb660 sector_parity_bank (uint16): DAT_ffffb660 = DAT_ffffa3b0 = crank sector slot 0..5; &1 selects the rotor bank in the learned table (0x271b0/0x276ec/0x28198) and the event/counter indexing (0x27fb4/0x28022/0x26a42/0x447e2/0x4489c): bank 0 reads value_pos 0xffff8108, bank 1 reads value_neg 0xffff8328.
  */
 /* ROM address: 0x00026982; body bytes: 12; decompiled */
 
@@ -38519,8 +38519,8 @@ char FUN_00026a10(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_event_count [high]: Per rotor bank (sector_parity_bank_ffffb660&1): passes DAT_ffffba24/25 and DAT_ffffba26/27 to 0x26b34 with counter addresses 0xffffb688/0xffffb68e (parity 1) or 0xffffb68a/0xffffb68c (parity 0); clears all on engine stop. Called from 0x287aa.
- * RAM 0xffffb688 misfire_counter_bank1_a (uint16): Per-rotor misfire event counters bumped by 0x26a42/0x26b34 when the event flags are set; bank1 pair 0xffffb688/0xffffb68c, bank0 pair 0xffffb68a/0xffffb68e; DAT_ffffb694 = any event this tick; consumed by 0x445ba (DTC evaluation).
+ * misfire_event_count [high]: Per rotor bank (sector_parity_bank_ffffb660&1): passes DAT_ffffba24/25 and DAT_ffffba26/27 to 0x26b34 with counter addresses 0xffffb688 (cat) + 0xffffb68c (emis) for parity 1, or 0xffffb68a (cat) + 0xffffb68e (emis) for parity 0; clears all counters and DAT_ffffb694 when DAT_ffffd1c5==1. Pools verified: 0x26b08=0xb688, 0x26b0a=0xb68a, 0x26b0c=0xb68c, 0x26b0e=0xb68e, 0x26b10=0xb694, 0x26b28=0xffffba26, 0x26b2c=0xffffba24. Called from 0x287aa.
+ * RAM 0xffffb688 misfire_counter_bank1_a (uint16): Per-rotor misfire event counters bumped by 0x26a42/0x26b34 when the event flags are set (saturate 0xff); bank1 pair 0xffffb688/0xffffb68c, bank0 pair 0xffffb68a/0xffffb68e; DAT_ffffb694 = any event this tick; snapshotted into b690/b692 by 0x26aa0 and consumed by the DTC evaluations 0x44b46/0x445ba.
  * RAM 0xffffb68a misfire_counter_bank0_a (uint16): Bank0 counterpart of 0xffffb688 (parity 0 pair 0xffffb68a/0xffffb68e); rotor-bit source for P0301/P0302 in 0x44b46 (cba0) and reset there.
  * RAM 0xffffb68c misfire_counter_bank1_b (uint16): Bank1 second counter; rotor-bit source in 0x445ba (cb6f) and reset there.
  * RAM 0xffffb68e misfire_counter_bank0_b (uint16): Bank0 second counter; rotor-bit source in 0x445ba (cb70) and reset there.
@@ -38590,7 +38590,7 @@ undefined2 * misfire_window_snapshot(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_counter_bump [high]: If either event flag set: increments both u16 counters (saturate 0xff) and sets DAT_ffffb694 = 1, else DAT_ffffb694 = 0. Called from 0x26a42.
+ * misfire_counter_bump [high]: If either event flag == 1: increments both u16 counters (saturate 0xff, mov.w 0x26b8e=0x00ff, helper 0x2460) and sets DAT_ffffb694 = 1, else DAT_ffffb694 = 0 (pools 0x26b90=0xb694). Called from 0x26a42.
  * RAM 0xffffb694 misfire_any_event_tick (uint8): Set by 0x26b34 when any per-rotor event flag fired this tick; gates the sustained window 0x44436 (DAT_ffffcb68).
  */
 /* ROM address: 0x00026b34; body bytes: 90; decompiled */
@@ -39684,9 +39684,9 @@ undefined2 * candidate_e2ram_learned_table_flag_mirror(byte param_1)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_event_arm [high]: DAT_ffffba28 = lookup_2d_scaled(rpm, tbl 0x6a6b8); per rotor bank (DAT_ffffb660&1) sets (&DAT_ffffba24)[parity] = 1 when DAT_ffffb53a==1 && engine_load >= DAT_ffffba28 && DAT_ffffb69c==1 && DAT_ffffb6c6==1 && DAT_ffffba40 > DAT_ffffba78 (cleared otherwise). Arms the per-rotor misfire event flag. Called from 0x287aa.
- * RAM 0xffffba24 misfire_event_flag_a (uint8[2]): Per-rotor (sector parity) misfire event flags: set by 0x27fb4/0x28022 when the excess deviation DAT_ffffba40 exceeds DAT_ffffba78 with the cell learned; checked/cleared by 0x447e2; counted by 0x26a42 into 0xffffb688-0xffffb68e; DTC-evaluated by 0x445ba -> P0300/P0301/P0302.
- * RAM 0xffffba28 misfire_load_floor (float): DAT_ffffba28 = lookup_2d_scaled(rpm, tbl 0x6a6b8 [17 cells, 700..8500 rpm]); load floor for the primary event arm 0x27fb4 (bypassed in neutral b53a==1). Pool 0x28074=0xffffba28.
+ * misfire_event_arm [high]: DAT_ffffba28 = lookup_2d_scaled(rpm 0xffffb548, tbl 0x6a6b8 [17 cells, 700..8500 rpm]); per rotor bank (DAT_ffffb660&1) sets (&DAT_ffffba24)[parity] = 1 when (DAT_ffffb53a==1 || engine_load 0xffffc0b4 >= DAT_ffffba28) && DAT_ffffb69c==1 && DAT_ffffb6c6==1 && DAT_ffffba40 > DAT_ffffba78, cleared otherwise. Arm asm: cmp/eq 0x1 on b53a at 0x27fda, bt/s 0x27fea skips the load compare (fcmp/gt at 0x27fe4, T = ba28 > load) when neutral; b69c/b6c6 compared at 0x27ff0/0x27ffc; final fcmp/gt at 0x2800a requires ba40 > ba78. Pools verified: 0x28058=0xb660, 0x2805c=0xb53a, 0x2805e=0xc0b4, 0x28060=0xb69c, 0x28062=0xb6c6, 0x28064=0xba78, 0x28066=0xba40, 0x2806c=0x6a6b8, 0x28070=0x2068, 0x28074=0xffffba28, 0x28078=0xffffba24. Called from 0x287aa. Corrects the earlier evidence string: the neutral flag and the load floor are OR-ed, not AND-ed.
+ * RAM 0xffffba24 misfire_event_flag_a (uint8[2]): Per-rotor (sector parity) misfire event flags: set by 0x27fb4 when (b53a==1 || load >= ba28) && b69c==1 && b6c6==1 && ba40 > ba78; checked/cleared by 0x447e2; counted by 0x26a42 into 0xffffb688-0xffffb68e; DTC-evaluated by 0x44b46/0x445ba -> P0300/P0301/P0302.
+ * RAM 0xffffba28 misfire_load_floor (float): DAT_ffffba28 = lookup_2d(rpm, tbl 0x6a6b8 [17 cells, 700..8500 rpm]) -- all 17 cells are 0 in this ROM (cells @ 0x75738), so the arm load floor is 0.0 and the load condition is vacuous outside neutral. Load floor for the primary event arm 0x27fb4 (bypassed in neutral b53a==1). Pool 0x28074=0xffffba28.
  */
 /* ROM address: 0x00027fb4; body bytes: 110; decompiled */
 
@@ -39712,8 +39712,8 @@ char misfire_event_arm(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_event_arm_secondary [high]: Per rotor bank: if DAT_ffffba50 <= DAT_ffffba80 || DAT_ffffb69c != 1 -> (&DAT_ffffba26)[parity] = 0 else 1. Secondary arm flag on the ba50/ba80 path. Called from 0x287aa.
- * RAM 0xffffba26 misfire_event_flag_b (uint8[2]): Secondary per-rotor event flags on the DAT_ffffba50/0xffffba80 path; checked/cleared by 0x4489c (load-limit thresholds).
+ * misfire_event_arm_secondary [high]: Per rotor bank: if DAT_ffffba50 <= DAT_ffffba80 || DAT_ffffb69c != 1 -> (&DAT_ffffba26)[parity] = 0 else 1. Pools verified: 0x28058=0xb660, 0x2807c=0xffffba26, 0x28068=0xba80, 0x2806a=0xba50, 0x28060=0xb69c. Called from 0x287aa.
+ * RAM 0xffffba26 misfire_event_flag_b (uint8[2]): Secondary per-rotor event flags on the DAT_ffffba50/0xffffba80 path (0x28022); checked/cleared by 0x4489c (load-limit thresholds).
  */
 /* ROM address: 0x00028022; body bytes: 54; decompiled */
 
@@ -39780,8 +39780,8 @@ void FUN_000280b0(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_high_rpm_flag [high]: DAT_ffffba70 = (5000.0 <= engine_speed_rpm_ffffb548); DAT_ffffba60 = (ba70 != 0); DAT_ffffba5e = 9, DAT_ffffba5f = 0xc (mov #imm at 0x280b8/0x280bc). Called from 0x287aa.
- * RAM 0xffffba60 misfire_high_rpm_active (uint8): Set by 0x280be when rpm >= 5000.0 (ba70); selects the coolant-corrected x 3D-threshold form in 0x2853c/0x28648.
+ * misfire_high_rpm_flag [high]: DAT_ffffba70 = (5000.0 <= engine_speed_rpm_ffffb548) (5000.0 float @ ROM 0x75754 via pool 0x28178, hysteresis 0.0 @ ROM 0x7575c via 0x2817c); DAT_ffffba60 = (ba70 != 0); DAT_ffffba5e/ba5f = ISR segment config bytes loaded from ROM 0x7574c-0x7574f = 09 09 0c 0c (lo=(9,0xc) via pools 0x2816c/0x28170, hi=(9,0xc) via 0x28184/0x28188 -- identical, so the high-rpm ISR reconfiguration is a calibration no-op in this ROM; applied to the ISR key bytes 0xffffa3d6/a3d7 by 0x26934 -> 0xcf30). Called from 0x287aa.
+ * RAM 0xffffba60 misfire_high_rpm_active (uint8): Set by 0x280be when rpm >= 5000.0 (compare result ba70, 5000.0 float @ ROM 0x75754); in 0x2853c/0x28648 it selects the NO-OFFSET threshold form (the secondary-air offset ba94/ba98 is dropped; the coolant multiplier feeds both forms), and 0x26d70 zeroes the enable-window persistence counter 0xffffb6bc while set.
  */
 /* ROM address: 0x000280be; body bytes: 90; decompiled */
 
@@ -39833,7 +39833,7 @@ void misfire_sector_counter(void)
 /* [ADDITIONAL SOURCE REVIEW]
  * e2ram_learned_table_apply [high]: Reads the learned value for cell DAT_ffffb6c4: 0xffff8108+cell*8 (pool 0x282b8) when DAT_ffffb660&1==0, else +0x220 (value_neg 0xffff8328) -> DAT_ffffba64+4*parity; interpolates between adjacent RPM cells via 0x28484 using the tbl 0x6a6a0 axis/data arrays; computes DAT_ffffba2c = (DAT_ffffb668 - (DAT_ffffb680-DAT_ffffb668)/6.0) - DAT_ffffb664 (sector-speed ring copies from 0x26940) and DAT_ffffba30 = DAT_ffffba2c - learned_value. Called from 0x287aa.
  * RAM 0xffffba2c e2ram_learned_correction_value (float): Learn value computed by 0x28198 = (DAT_ffffb668 - (DAT_ffffb680-DAT_ffffb668)/6.0) - DAT_ffffb664, a sector-speed-ring deviation term (ring 0xffffa390..0xffffa3ac copied by 0x26940); learned into the table cell by 0x276ec.
- * RAM 0xffffba30 misfire_residual (float): DAT_ffffba30 = DAT_ffffba2c - learned value (DAT_ffffba64+4*parity): excess sector-speed deviation above the learned baseline, per rotor bank.
+ * RAM 0xffffba30 misfire_residual (float): DAT_ffffba30 = DAT_ffffba2c - learned value (DAT_ffffba64+4*parity): excess sector-speed deviation above the learned baseline, per rotor bank (0x28198).
  * RAM 0xffffba44 misfire_excess_deviation_delayed (float): DAT_ffffba48 = DAT_ffffba44; DAT_ffffba44 = DAT_ffffba40 (0x28198): one-tick delay of the excess deviation used by the 0x447e2 threshold check.
  * RAM 0xffffba64 e2ram_learned_table_value_bank0 (float): Learned value read for cell DAT_ffffb6c4, rotor bank 0 (0xffff8108+cell*8, parity 0). Bank 1 copy at 0xffffba68.
  */
@@ -39927,9 +39927,9 @@ LAB_000282a0:
 
 /* [ADDITIONAL SOURCE REVIEW]
  * e2ram_learned_table_correction_filter [medium]: Per rotor bank (DAT_ffffb660&1): if DAT_ffffb6c6==1, filters DAT_ffffba30 into DAT_ffffba34 / 0xffffba38 (rx8_first_order_filter k=0.125, eps 1e-5), else 0; DAT_ffffba3c = bank value, DAT_ffffba40 = max(0, DAT_ffffba3c). Called from 0x287aa.
- * RAM 0xffffba34 misfire_residual_filtered_bank0 (float): Filtered DAT_ffffba30 per rotor bank 0 (0x2837c, k=0.125) when DAT_ffffb6c6==1 (cell learned), else 0.
- * RAM 0xffffba38 misfire_residual_filtered_bank1 (float): Filtered DAT_ffffba30 per rotor bank 1 (0x2837c).
- * RAM 0xffffba40 misfire_excess_deviation (float): DAT_ffffba40 = max(0, DAT_ffffba3c): the excess deviation above the learned baseline; thresholded by 0x447e2 (RPM thresholds) and 0x4489c (load limits), armed via 0x27fb4/0x28022.
+ * RAM 0xffffba34 misfire_residual_filtered_bank0 (float): Filtered DAT_ffffba30 for rotor bank 0 (0x2837c, rx8_first_order_filter k=0.125) when b6c6==1 (cell learned), else 0.
+ * RAM 0xffffba38 misfire_residual_filtered_bank1 (float): Filtered DAT_ffffba30 for rotor bank 1 (0x2837c).
+ * RAM 0xffffba40 misfire_excess_deviation (float): DAT_ffffba40 = max(0, DAT_ffffba3c): the excess deviation above the learned baseline; thresholded by 0x447e2 (RPM thresholds) and armed via 0x27fb4 against ba78.
  */
 /* ROM address: 0x0002837c; body bytes: 124; decompiled */
 
@@ -39968,7 +39968,7 @@ void candidate_e2ram_learned_table_correction_filter(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_deviation_delay_line [high]: DAT_ffffba58 = DAT_ffffba54; DAT_ffffba54 = DAT_ffffba50; DAT_ffffba4c = DAT_ffffb668 - DAT_ffffb664 (+ DAT_ffffb67c - DAT_ffffb680 when 0x3b < DAT_ffffba5c || 13.133 > DAT_ffffba6c); DAT_ffffba50 = max(0, DAT_ffffba4c). Delay line of the sector-speed deviation (ring copies 0xffffb664-0xffffb680 from 0xffffa390-0xffffa3ac via 0x26940). Called from 0x287aa.
+ * misfire_deviation_delay_line [high]: DAT_ffffba58 = DAT_ffffba54; DAT_ffffba54 = DAT_ffffba50; DAT_ffffba4c = DAT_ffffb668 - DAT_ffffb664 (+ DAT_ffffb67c - DAT_ffffb680 when word@DAT_ffffba5c >= 60 (u16 @ ROM 0x75750 via pool 0x284f8, cmp/hs at 0x28450) or DAT_ffffba6c < 13.133 (float @ ROM 0x75758 via pool 0x284fc)); DAT_ffffba50 = max(0, DAT_ffffba4c) (rx8_max_float 0x23e4). Full-data-time value: ba5c is the injectors-on timer (writer 0x28118, saturates 0x8000 while 0xffffa41c==0) and ba6c = max(b67c-b680, 0) is the segment trend, so the trend term is skipped only when the engine just started. Delay line of the fdt value (ring copies 0xffffb664-0xffffb680 from 0xffffa390-0xffffa3ac via 0x26940). Pools verified: 0x284e4=0xba54, 0x284e6=0xba58, 0x284e8=0xba50, 0x284ea=0xba4c, 0x284ec=0xb664, 0x284ee=0xb668, 0x284f0=0xba5c, 0x284f8=0x75750, 0x284fc=0x75758, 0x28500=0xffffba6c, 0x28504=0x23e4. Called from 0x287aa.
  * RAM 0xffffba50 misfire_deviation_now (float): DAT_ffffba50 = max(0, DAT_ffffba4c): current sector-speed deviation (0x2842c); secondary arm threshold vs ba80 (0x28022) and sustained window bound (0x44436).
  * RAM 0xffffba54 misfire_deviation_d1 (float): One-tick-delayed copy of DAT_ffffba50 (0x2842c: ba54 = ba50, ba58 = ba54); load-threshold check operand in 0x4489c.
  * RAM 0xffffba58 misfire_deviation_d2 (float): Two-tick-delayed copy of DAT_ffffba50 (0x2842c); load-threshold check operand in 0x4489c (cb94*ba54 < ba58).
@@ -40048,8 +40048,8 @@ void FUN_00028526(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_a_calc [high]: DAT_ffffba78 = DAT_ffffba74 (one-tick delay); fVar4 = lookup_3d(load 0xffffc0b4, rpm 0xffffb548, tbl 0x6a630 [10x17, x 0.16..1.1, y 780..8500, data 3.75..45.86]); coolant correction lookup_2d(coolant 0xffffa98c, tbl 0x6a5e0 when 0xffffb53a==1 else 0x6a5f4 [9 cells, -40..120 C, raw 128 = x1.0]) selected when DAT_ffffba60!=0: ba74 = corr * fVar4 (ba88 = corr), else ba74 = ba94 + ba84 * fVar4 with ba84 = same coolant table and ba94 = 40.0 (pool 0x74d38) when 0xffffa6b7, 40.0 (0x74d3c) when 0xffffa6b8, else 0.0 (0x74d40). Pools verified: 0x2861c=0x6a630, 0x2862c=0x6a5e0, 0x28630=0x6a5f4, 0x28638=0x74d38. Called from 0x287aa.
- * RAM 0xffffba78 misfire_threshold_a (float): Primary per-tick misfire threshold (one-tick delayed ba74): 3D tbl 0x6a630 (load x rpm) times a coolant correction (tbl 0x6a5e0/0x6a5f4) when ba60, else +40.0/ba94 form; computed by 0x2853c. Arm comparison ba40 > ba78 in 0x27fb4.
+ * misfire_threshold_a_calc [high]: DAT_ffffba78 = DAT_ffffba74 (one-tick delay, store at 0x2854c); base = lookup_3d(load 0xffffc0b4, rpm 0xffffb548, tbl 0x6a630 [10x17, x 0.16..1.1, y 780..8500, data 3.75..45.86]) x coolant multiplier lookup_2d(coolant 0xffffa98c, tbl 0x6a5e0 when 0xffffb53a==1 else 0x6a5f4 [9 cells, -40..120 C, raw 128 = x1.0, both constant in this ROM]). When DAT_ffffba60==0 a secondary-air offset is added (fmac at 0x285ce): ba94 = 40.0 (float @ ROM 0x74d38 via pool 0x28638) when 0xffffa6b7 (sec-air phase 1), 40.0 (ROM 0x74d3c via 0x2863c) when 0xffffa6b8 (phase 2), 0.0 (ROM 0x74d40 via 0x28640) when 0xffffa6b9 (driving), else 0.0 -- ba74 = ba94 + ba84*base; when ba60!=0 the offset is dropped (fmul at 0x285ee, mult -> ba88). Flags a6b7/a6b8/a6b9 written by FUN_00012ed0. Pools verified: 0x2861c=0x6a630, 0x2862c=0x6a5e0, 0x28630=0x6a5f4, 0x28610=0xa6b7, 0x28612=0xa6b8, 0x28614=0xa6b9, 0x28638=0x74d38, 0x2863c=0x74d3c, 0x28640=0x74d40. Called from 0x287aa.
+ * RAM 0xffffba78 misfire_threshold_a (float): Speed-method per-tick threshold (one-tick delayed ba74): 3D tbl 0x6a630 (load x rpm) x coolant multiplier (tbl 0x6a5e0/0x6a5f4) plus the secondary-air offset ba94 (40.0/40.0/0.0 by flags 0xffffa6b7/a6b8/a6b9, ROM 0x74d38/3c/40) when ba60==0, offset dropped when ba60!=0; computed by 0x2853c (fmac 0x285ce / fmul 0x285ee). Arm comparison ba40 > ba78 in 0x27fb4.
  */
 /* ROM address: 0x0002853c; body bytes: 194; decompiled */
 
@@ -40106,8 +40106,8 @@ LAB_000285c8:
  * Descriptor 0x0006a608: Table 2D - 156 (RX8Defs data pointer, axes and dimensions match).
  */
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_b_calc [high]: Same shape as 0x2853c for the secondary threshold: DAT_ffffba80 = DAT_ffffba7c (delay); 3D tbl 0x6a644 (10x17, data 6..125) x coolant tbl 0x6a608/0x6a61c -> ba7c (ba90 = corr) when ba60, else ba98 + ba8c*fVar4 with 40.0 constants (pools 0x2873c=0x74d44, 0x28740=0x74d48). Pools verified: 0x28720=0x6a644, 0x28730=0x6a608, 0x28734=0x6a61c. Called from 0x287aa.
- * RAM 0xffffba80 misfire_threshold_b (float): Secondary threshold (delayed ba7c): 3D tbl 0x6a644 x coolant tbl 0x6a608/0x6a61c when ba60, computed by 0x28648; compared against ba50 in 0x28022.
+ * misfire_threshold_b_calc [high]: Same shape as 0x2853c for the secondary (fdt) threshold: DAT_ffffba80 = DAT_ffffba7c (delay, store at 0x28658); 3D tbl 0x6a644 (10x17, data 6..125) x coolant tbl 0x6a608 (neutral -- the only table with real ECT variation, x0.8516 below ~30 C) / 0x6a61c (drive, x1.0); when ba60==0 offset ba98 added (fmac at 0x286da) from ROM 0x74d44/0x74d48/0x74d4c by flags 0xffffa6b7/a6b8/a6b9, when ba60!=0 dropped (fmul at 0x286fa, mult -> ba90). Pools verified: 0x28720=0x6a644, 0x28730=0x6a608, 0x28734=0x6a61c, 0x2873c=0x74d44, 0x28740=0x74d48, 0x28744=0x74d4c. Called from 0x287aa.
+ * RAM 0xffffba80 misfire_threshold_b (float): Fdt-method threshold (delayed ba7c): 3D tbl 0x6a644 x coolant tbl 0x6a608/0x6a61c plus offset ba98 (ROM 0x74d44/48/4c) when ba60==0, dropped when ba60!=0; computed by 0x28648 (fmac 0x286da / fmul 0x286fa); compared against ba50 in 0x28022.
  */
 /* ROM address: 0x00028648; body bytes: 194; decompiled */
 
@@ -64833,7 +64833,7 @@ char FUN_000443f4(void)
  * Descriptor 0x0006b9ac: Table 3D - 126 (RX8Defs data pointer, axes and dimensions match).
  */
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_type_count_lookup [high]: DAT_ffffcb64 = lookup_3d_descriptor_scaled(load 0xffffc0b4, rpm 0xffffb548, tbl 0x6b9ac [10x17, x 0.16..1.1, y 780..8500, data 5..79.7]). Called from 0x287aa; feeds the sustained window 0x44436.
+ * misfire_type_count_lookup [high]: DAT_ffffcb64 = lookup_3d(load 0xffffc0b4, rpm 0xffffb548, tbl 0x6b9ac [10x17, x load 0.16..1.1, y rpm 780..8500, data 5..79.7]) -- the noise level cal_misfire_noise_level(load,rpm). Called from 0x287aa; feeds the noise counter 0x44436 (band lower bound).
  */
 /* ROM address: 0x0004441e; body bytes: 24; decompiled */
 
@@ -64849,10 +64849,10 @@ void misfire_type_count_lookup(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_sustained_window [high]: Sustained-event window: if load within [DAT_ffffba50, DAT_ffffba80] && DAT_ffffb69c==1 && DAT_ffffb53a==0 && (4000<=rpm || vehicle_speed<0) == false && !(DAT_ffffb694==0 && DAT_ffffcb68==0): bumps DAT_ffffcb60/0xffffcb62 (saturate 1000); DAT_ffffcb68 = 0x28 when DAT_ffffb694 else decays. Called from 0x287aa.
- * RAM 0xffffcb60 misfire_sustained_counter_a (uint16): Sustained-event counters DAT_ffffcb60/0xffffcb62 bumped by 0x44436 (saturate 1000) while the misfire window conditions hold; consumed by 0x273d4/0x445ba.
- * RAM 0xffffcb62 misfire_sustained_counter_b (uint16): Second sustained counter (0x44436); compared in the 2000-tick evaluation 0x445ba (uVar2 < cb62).
- * RAM 0xffffcb68 misfire_sustained_decay (uint8): Set to 0x28 by 0x44436 when any event fired this tick (b694), decays otherwise; part of the sustained-window gate.
+ * misfire_sustained_window [high]: Noise counter (countMisfireNoise): counts a tick as noise when the fdt value sits in the band cb64 <= DAT_ffffba50 <= DAT_ffffba80 (fcmp/gt at 0x44468/0x44472; cb64 = noise level from tbl 0x6b9ac via 0x4441e) while DAT_ffffb69c==1, in gear (DAT_ffffb53a==0), and (rpm >= 4000.0 (float @ ROM 0x7bf58 via pool 0x44514) or vehicle_speed 0xffffbbb4 < 0.0 (ROM 0x7bf5c via pool 0x44518) or (DAT_ffffb694==0 and DAT_ffffcb68==0)); bumps DAT_ffffcb60 (cat) / DAT_ffffcb62 (emis) saturating at 1000 (pool 0x44500=0x03e8, helper 0x2460); on event ticks sets the noise hold DAT_ffffcb68 = 40 (u16 @ ROM 0x7bf54 via pool 0x44554), else decrements while > 0 (cmp/pl strict >0 at 0x4452e); DAT_ffffd1c5==1 resets all three. Pools verified: 0x444ec=0xcb60, 0x444ee=0xcb62, 0x44504=0xffffcb68, 0x444e8=0xd1c5, 0x444f4=0xba50, 0x444f6=0xb694, 0x44510=0xffffcb64, 0x444f8=0xba80, 0x444fa=0xb69c, 0x444fc=0xb53a, 0x44514=0x7bf58, 0x44518=0x7bf5c, 0x444fe=0xbbb4, 0x44554=0x7bf54, 0x4451c=0x2460. Called from 0x287aa.
+ * RAM 0xffffcb60 misfire_sustained_counter_a (uint16): Noise count cat, bumped by 0x44436 (saturate 1000) on ticks where the fdt value ba50 lies in the noise band cb64 <= ba50 <= ba80 with the enable/gear/rpm-vss conditions; consumed by 0x273d4, 0x44b46 (scaled >= cb60) and reset at the 400-tick window end.
+ * RAM 0xffffcb62 misfire_sustained_counter_b (uint16): Noise count emis (0x44436, saturate 1000); compared in the 2000-tick evaluation 0x445ba (scaled >= cb62) and reset at the 2000-tick window end.
+ * RAM 0xffffcb68 misfire_sustained_decay (uint8): Noise hold: set to 40 (u16 @ ROM 0x7bf54 via pool 0x44554) by 0x44436 when any event fired this tick (b694), decrements while > 0 otherwise (cmp/pl strict >0 at 0x4452e); part of the noise-count gate.
  */
 /* ROM address: 0x00044436; body bytes: 226; decompiled */
 
@@ -64924,8 +64924,8 @@ char FUN_00044558(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_2000_threshold [high]: At DAT_ffffba9e == 2000 (0x7d0): DAT_ffffcb72 = 0xff when DAT_ffffcf90 < 0.0, else 100. Pools: 0x44674=0xba9e, 0x44676=0x07d0, 0x44680=0xffffcb72, 0x44678=0xcf90. Called from 0x287aa.
- * RAM 0xffffcb72 misfire_threshold_2000 (uint16): 2000-tick window threshold: 0xff when DAT_ffffcf90 < 0.0 else 100, written by 0x4458a at ba9e==2000; compared against b692 in 0x445ba.
+ * misfire_2000_threshold [high]: At DAT_ffffba9e == 2000 (0x7d0): DAT_ffffcb72 = 100 (u16 @ ROM 0x7c274) when fuel DAT_ffffcf90 >= 0.0, else 255 (u16 @ ROM 0x7c276 via pool 0x4468c). Pools: 0x44674=0xba9e, 0x44676=0x07d0, 0x44680=0xffffcb72, 0x44678=0xcf90, 0x4468c=0x7c276. Called from 0x287aa.
+ * RAM 0xffffcb72 misfire_threshold_2000 (uint16): Emissions fail count: 100 (u16 @ ROM 0x7c274) when fuel 0xffffcf90 >= 0.0, else 255 (@ ROM 0x7c276), written by 0x4458a at ba9e==2000; compared against b692 in 0x445ba.
  */
 /* ROM address: 0x0004458a; body bytes: 48; decompiled */
 
@@ -64945,10 +64945,10 @@ void misfire_2000_threshold(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_dtc_evaluate [high]: Misfire DTC evaluation on the 2000-tick (DAT_ffffba9e): compares DAT_ffffb692 and a scaled rpm-lookup product (tbl 0x6b9c0, 23 cells) against DAT_ffffcb72/DAT_ffffcb62 -> DAT_ffffcb6d/cb6e; rotor bits from DAT_ffffb68c/0xffffb68e -> DAT_ffffcb6c; then bsr 0x44724 (asm 0x446ea). Called from 0x287aa.
- * RAM 0xffffcb6c misfire_dtc_rotor_bits (uint8): Rotor bits assembled in 0x445ba from cb70<<1 | cb6f (bank0/bank1) for the 2000-tick DTC set 0x44724 (code 1 -> P0301/P0302 selection via prefix table 0x7e55a).
- * RAM 0xffffcb6d misfire_dtc_pending (uint8): Set by 0x445ba when the 2000-tick count (b692) or the rpm-scaled product falls below the window thresholds (cb72/cb62); 0x44724 then sets slot 1 with code 4 (or 2 on drive cycle).
- * RAM 0xffffcb6e misfire_dtc_confirmed (uint8): Set by 0x445ba when the 2000-tick evaluation passes; 0x44724 then sets slot 1 with code 1 and the rotor bits cb6c.
+ * misfire_dtc_evaluate [high]: Misfire DTC evaluation on the 2000-tick window (DAT_ffffba9e == 2000, mov.w 0x445f4=0x07d0): clears cb6d/cb6e/cb6c/cb6f/cb70 when d1c5==1; else fail iff b692 >= cb72 AND scaled >= cb62 (cmp/ge at 0x4464a/0x44658), scaled = b692 * 0.25 * lookup_raw_u16(rpm, tbl 0x6b9c0 [23 cells, 400..9200 rpm, all cells 4]) -- the 0.25 float @ ROM 0x446a0 (mova at 0x4462a), effective ratio 1.0. Pass -> cb6d=1, cb6e=0; fail -> cb6e=1, cb6d=0 plus detail bits cb6c from share = b692*0.9 (float @ ROM 0x447a4) vs counters b68c/b68e (cb6f/cb70); the report call bsr 0x44724 (asm 0x446ea) is unconditional (no high-rpm skip); resets cb6c, b68c, b68e, cb7a, cb7e, cb62, baa0, cb6f, cb70. Pools verified: 0x4466a=0xcb6d, 0x4466e=0xcb6c, 0x44670=0xcb6f, 0x44672=0xcb70, 0x44666=0xd1c5, 0x4466c=0xcb6e, 0x44674=0xba9e, 0x44676=0x07d0, 0x4467a=0xb692, 0x44690=0x24c0, 0x4467c=0xb548, 0x44694=0x6b9c0, 0x44698=0x20c4, 0x4469c=0xffffcb74, 0x446a4=0x2490, 0x446a0=0.25f, 0x44680=0xffffcb72, 0x4467e=0xcb62, 0x4478e=0xcb6e, 0x44790=0xb68c, 0x447a4=0.9f. Called from 0x287aa.
+ * RAM 0xffffcb6c misfire_dtc_rotor_bits (uint8): Emis detail bits assembled in 0x445ba from cb70<<1 | cb6f (>90% share rule: share = b692*0.9, float @ ROM 0x447a4); passed to 0x44724 as the dtc_set_fault detail argument and accumulated response-side into the mask struct 0xffff8fa0 (bit0 -> P0301, bit1 -> P0302, multi-bit -> P0300).
+ * RAM 0xffffcb6d misfire_dtc_pending (uint8): Set by 0x445ba on window PASS (b692 < cb72 or scaled < cb62); 0x44724 then reports slot 1 with status 4 (or 2 on drive cycle). Not a pending flag.
+ * RAM 0xffffcb6e misfire_dtc_confirmed (uint8): Set by 0x445ba on window FAIL (b692 >= cb72 and scaled >= cb62); 0x44724 then reports slot 1 with status 1 and the detail bits cb6c. Not a confirmed flag.
  */
 /* ROM address: 0x000445ba; body bytes: 296; decompiled */
 
@@ -65014,7 +65014,7 @@ undefined4 misfire_dtc_evaluate(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_dtc_set [high]: Calls dtc_set_fault_xdefault (pool 0x447ac = 0x5fd3c, ROM-verified) with slot 1: code 4 (or 2 if drive-cycle detected) when DAT_ffffcb6d, else code 1 with rotor bits bVar4 = DAT_ffffcb6c&3. DTC slot table 0x7e560 slots 0/1 = 0x0300 (P0300, both rotors), prefixes 0x7e55a = 0x300/0x301/0x302 (P0300/P0301/P0302). Called from 0x445ba.
+ * misfire_dtc_set [high]: Calls dtc_set_fault_xdefault (pool 0x447ac = 0x5fd3c, ROM-verified) with slot 1: status selector 4 (or 2 if drive-cycle detected via 0x65690) on the pass flag DAT_ffffcb6d, else status 1 with the detail bits bVar4 = DAT_ffffcb6c&3 on cb6e -- status selectors, not DTC numbers; P0301/P0302 selection is response-side (mask-bit loops in FUN_000667c8/FUN_000609ae over 0x7e55c..0x7e566, mask struct 0xffff8fa0), NOT via ref_lookupCodeTypeMisfire 0x5f98a (that is an inverse code->index lookup whose sole caller is the service-0x12 echo handler FUN_0005b13a, pool 0x5b190). Pools verified: 0x447ac=0x5fd3c, 0x4479c=0xcb6c, 0x4479a=0xbaa0, 0x4479e=0xbaa1, 0x447a0=0xcb6d, 0x447b0=0x65690, 0x4478e=0xcb6e. DTC slot table 0x7e560 slots 0/1 = 0x0300 (P0300). Called from 0x445ba.
  */
 /* ROM address: 0x00044724; body bytes: 106; decompiled */
 
@@ -65076,9 +65076,9 @@ char FUN_000447b4(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_check_rpm [high]: Per rotor bank: if event flag DAT_ffffba24/25 set, clears it when DAT_ffffcb8c*DAT_ffffba44 < DAT_ffffba48 || DAT_ffffcb90*DAT_ffffba44 < DAT_ffffba40 (cb8c/cb90 = RPM lookups tbl 0x6b9f4/0x6ba00 from 0x44a78; ba44/ba48 = delayed DAT_ffffba40), else bumps counters DAT_ffffcb78/0xffffcb7a. Called from 0x287aa.
- * RAM 0xffffcb78 misfire_rpm_counter_a (uint16): Primary rpm-threshold counter bumped by 0x447e2 while the event flag survives the cb8c/cb90 threshold products; delayed to cb80 by 0x4493a, snapshotted to b690 by 0x26aa0.
- * RAM 0xffffcb7a misfire_rpm_counter_b (uint16): Second rpm-threshold counter (0x447e2); snapshotted to b692 by 0x26aa0 at ba9e==2000.
+ * misfire_threshold_check_rpm [high]: Speed-method confirmation of the PREVIOUS firing flag DAT_ffffba24[1-(b660&1)] (mov.b @(0x1,r5) at 0x44828): clears it when DAT_ffffba48 > DAT_ffffcb8c*DAT_ffffba44 (fcmp/gt 0x44840) or DAT_ffffba40 > DAT_ffffcb90*DAT_ffffba44 (0x4484a) -- before/after-neighbor isolation around the flagged firing; on survival keeps the flag and bumps counters DAT_ffffcb78/0xffffcb7a (0x2460) when DAT_ffffd1c5==0 (d1c5==1 zeroes them at entry, 0x447f4-0x447fc). cb8c/cb90 = speed ratios from tbl 0x6b9f4/0x6ba00 via 0x44a78 -- all cells 0.0 in this ROM (cells @ 0x7c46c/0x7c4cc), so the speed method cannot confirm here. Pools verified: 0x4487e=0xcb78, 0x44880=0xcb7a, 0x44886=0xba44, 0x44888=0xcb8c, 0x4488a=0xcb90, 0x44894=0xffffba24, 0x4488c=0xb660, 0x4488e=0xba48, 0x44890=0xba40, 0x44898=0x2460. Called from 0x287aa.
+ * RAM 0xffffcb78 misfire_rpm_counter_a (uint16): Speed-method confirmation counter cat, bumped by 0x447e2 while the previous firing flag survives the neighbor isolation (speed ratios cb8c/cb90 are all 0.0, so this counter effectively never bumps); snapshotted to cb80 by 0x4493a and into b690 by 0x26aa0.
+ * RAM 0xffffcb7a misfire_rpm_counter_b (uint16): Speed-method confirmation counter emis (0x447e2); snapshotted into b692 by 0x26aa0 at ba9e==2000.
  */
 /* ROM address: 0x000447e2; body bytes: 152; decompiled */
 
@@ -65123,9 +65123,9 @@ uint misfire_threshold_check_rpm(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_check_load [high]: Same shape on the secondary flags DAT_ffffba26/27 with DAT_ffffcb94*DAT_ffffba54 < DAT_ffffba58 || DAT_ffffcb98*DAT_ffffba54 < DAT_ffffba50 (cb94/cb98 = Load Limit A/B lookups tbl 0x6ba0c/0x6ba18 from 0x44a9e); counters DAT_ffffcb7c/0xffffcb7e. Called from 0x287aa.
- * RAM 0xffffcb7c misfire_load_counter_a (uint16): Load-threshold counter bumped by 0x4489c; delayed to cb82 by 0x4493a, snapshotted to b690 by 0x26aa0.
- * RAM 0xffffcb7e misfire_load_counter_b (uint16): Second load-threshold counter (0x4489c); snapshotted to b692 by 0x26aa0 at ba9e==2000.
+ * misfire_threshold_check_load [high]: Same shape on the secondary (fdt) flags DAT_ffffba26[1-(b660&1)]: clears when DAT_ffffba58 > DAT_ffffcb94*DAT_ffffba54 (fcmp/gt 0x448fe) or DAT_ffffba50 > DAT_ffffcb98*DAT_ffffba54 (0x44908); on survival bumps counters DAT_ffffcb7c/0xffffcb7e when d1c5==0. cb94/cb98 = fdt ratios from tbl 0x6ba0c/0x6ba18 via 0x44a9e -- rpm-indexed 12-cell maps, 0.30..0.75 / 0.60..0.95. Pools verified: 0x4494e=0xba54, 0x44950=0xcb94, 0x44952=0xcb98, 0x44954=0xcb7e, 0x44956=0xcb7c, 0x44964=0xffffba26, 0x4495a=0xba58, 0x4495c=0xba50, 0x44968=0x2460. Called from 0x287aa.
+ * RAM 0xffffcb7c misfire_load_counter_a (uint16): Fdt-method confirmation counter cat, bumped by 0x4489c while the previous firing flag survives (fdt ratios cb94/cb98 nonzero); snapshotted to cb82 by 0x4493a and into b690 by 0x26aa0.
+ * RAM 0xffffcb7e misfire_load_counter_b (uint16): Fdt-method confirmation counter emis (0x4489c); snapshotted into b692 by 0x26aa0 at ba9e==2000.
  */
 /* ROM address: 0x0004489c; body bytes: 158; decompiled */
 
@@ -65168,7 +65168,7 @@ uint misfire_threshold_check_load(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_counter_delay [high]: DAT_ffffcb80 = DAT_ffffcb78; DAT_ffffcb82 = DAT_ffffcb7c (one-tick delay of the rpm/load threshold counters). Pools: 0x4495e=0xcb78, 0x4495c... verified 0x4495e=0xcb78, 0x44960=0xcb80, 0x44962=0xcb82, 0x44956=0xcb7c. Called from 0x287aa.
+ * misfire_counter_delay [high]: DAT_ffffcb80 = DAT_ffffcb78; DAT_ffffcb82 = DAT_ffffcb7c -- snapshot of only the cat counters (cb7a/cb7e are not copied). Pools: 0x4495e=0xcb78, 0x44960=0xcb80, 0x44962=0xcb82, 0x44956=0xcb7c. Called from 0x287aa.
  */
 /* ROM address: 0x0004493a; body bytes: 18; decompiled */
 
@@ -65310,9 +65310,9 @@ undefined4 * candidate_misfire_high_rpm_latch(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_rpm_lookup [high]: DAT_ffffcb8c = lookup_2d_scaled(rpm, tbl 0x6b9f4 [12 cells, RPM axis 0x7c43c = 780..8500]); DAT_ffffcb90 = lookup(rpm, tbl 0x6ba00 [12 cells, axis 0x7c49c]). Called from 0x287aa.
- * RAM 0xffffcb8c misfire_threshold_rpm_a (float): RPM-dependent misfire threshold from tbl 0x6b9f4 (12 cells, axis 0x7c43c = 780..8500 rpm); used by 0x447e2 as cb8c*ba44 < ba48. Second threshold DAT_ffffcb90 from tbl 0x6ba00.
- * RAM 0xffffcb90 misfire_threshold_rpm_b (float): Second RPM threshold from tbl 0x6ba00 (12 cells, axis 0x7c49c); used by 0x447e2 as cb90*ba44 < ba40.
+ * misfire_threshold_rpm_lookup [high]: DAT_ffffcb8c = lookup_2d(rpm 0xffffb548, tbl 0x6b9f4 [12 cells, rpm axis 0x7c43c = 780..8500]) -- speed ratio A, all cells 0.0 in this ROM; DAT_ffffcb90 = lookup_2d(rpm, tbl 0x6ba00 [12 cells, axis 0x7c49c]) -- speed ratio B, all cells 0.0. Pools verified: 0x44ac4=0xb548, 0x44ad0=0x6b9f4, 0x44ad4=0x2068, 0x44ac6=0xcb8c, 0x44ad8=0x6ba00, 0x44ac8=0xcb90. Called from 0x287aa.
+ * RAM 0xffffcb8c misfire_threshold_rpm_a (float): Speed ratio A from tbl 0x6b9f4 (12-cell rpm map, axis 0x7c43c = 780..8500) -- all cells 0.0 in this ROM, so the speed method cannot confirm; used by 0x447e2 as cb8c*ba44 vs ba48. Second ratio DAT_ffffcb90 from tbl 0x6ba00 (also all-zero).
+ * RAM 0xffffcb90 misfire_threshold_rpm_b (float): Speed ratio B from tbl 0x6ba00 (12-cell rpm map, axis 0x7c49c) -- all cells 0.0; used by 0x447e2 as cb90*ba44 vs ba40.
  */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
@@ -65333,9 +65333,9 @@ void misfire_threshold_rpm_lookup(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_load_lookup [high]: DAT_ffffcb94 = lookup(rpm, tbl_load_limit_a_0006ba0c); DAT_ffffcb98 = lookup(rpm, tbl_load_limit_b_0006ba18) (both 12 cells, axes 0x7c4fc/0x7c55c). Called from 0x287aa.
- * RAM 0xffffcb94 misfire_threshold_load_a (float): Load Limit A lookup (tbl 0x6ba0c) -> DAT_ffffcb94, Load Limit B (0x6ba18) -> DAT_ffffcb98 (0x44a9e); used by 0x4489c as cb94*ba54 < ba58 || cb98*ba54 < ba50.
- * RAM 0xffffcb98 misfire_threshold_load_b (float): Load-limit B lookup (tbl 0x6ba18) -> DAT_ffffcb98; used by 0x4489c as cb98*ba54 < ba50.
+ * misfire_threshold_load_lookup [high]: DAT_ffffcb94 = lookup_2d(rpm, tbl 0x6ba0c [12 cells, rpm axis 0x7c4fc, data 0.30..0.75]) -- fdt ratio A; DAT_ffffcb98 = lookup_2d(rpm, tbl 0x6ba18 [12 cells, axis 0x7c55c, data 0.60..0.95]) -- fdt ratio B. Both rpm-indexed (input 0xffffb548 via pool 0x44ac4). Used by 0x4489c as cb94*ba54 < ba58 || cb98*ba54 < ba50. Called from 0x287aa.
+ * RAM 0xffffcb94 misfire_threshold_load_a (float): Fdt ratio A lookup (tbl 0x6ba0c, 12-cell rpm map, data 0.30..0.75) -> DAT_ffffcb94; used by 0x4489c as cb94*ba54 vs ba58. (The upstream defs name these 'Load Limit A/B', but the axis is rpm and the cells are dimensionless neighbor ratios.)
+ * RAM 0xffffcb98 misfire_threshold_load_b (float): Fdt ratio B lookup (tbl 0x6ba18, 12-cell rpm map, data 0.60..0.95) -> DAT_ffffcb98; used by 0x4489c as cb98*ba54 vs ba50.
  */
 /* [READABILITY RECONSTRUCTION]
  * Signatures, local names, observed fields and scoped constants refined.
@@ -65375,7 +65375,7 @@ char FUN_00044ae4(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_400_threshold [medium]: At DAT_ffffba9c == 400: DAT_ffffcba2 = 100 when DAT_ffffcf90 < 0.0, else DAT_ffffcb84. Called from 0x287aa.
+ * misfire_400_threshold [medium]: At DAT_ffffba9c == 400: DAT_ffffcba2 = DAT_ffffcb84 (min over the window of 3D tbl 0x6b9e0 via 0x4499c) when fuel DAT_ffffcf90 >= 0.0, else 100 (u16 @ ROM 0x7c5bc via pool 0x44b9c) -- the low-fuel branch is dead in this ROM because the low-fuel cal is 0.0 (float @ ROM 0x7c5c0, fcmp/gt at 0x44b2e). Pools: 0x44b94=0xffffcba2, 0x44b92=0xcb84, 0x44b9c=0x7c5bc. Called from 0x287aa.
  */
 /* ROM address: 0x00044b16; body bytes: 48; decompiled */
 
@@ -65395,7 +65395,7 @@ void candidate_misfire_400_threshold(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_dtc_evaluate_400 [high]: 400-tick DTC evaluation (DAT_ffffba9c==400): uVar3 = encode(decode(1.0,0,b690) * decode(0.5,0,lookup_2d_raw_u16(rpm, tbl 0x6ba24 [23 cells, 400..9200])), 1.0, 0); if b690 < cba2 || uVar3 < cb60: cb9d=1 (and cb9e=0) unless cb87==1 (rpm>=5000 latch); else cb9e=1, rotor bits cb9f/cba0 from uVar3*0.9 vs counters b688/b68a -> cb9c; calls 0x44cec; then resets cb9c, b688, b68a, cb78, cb7c, cb60, cb84=1000, cb87, cb9f, cba0. Called from 0x287aa.
+ * misfire_dtc_evaluate_400 [high]: 400-tick evaluation (DAT_ffffba9c==400): fail iff b690 >= cba2 AND scaled >= cb60 (cmp/ge at 0x44bf6/0x44c04), where scaled = b690 * 0.25 * lookup_raw_u16(rpm, tbl 0x6ba24 [23 cells, 400..9200 rpm, all cells 4]) -- the 0.25 float @ ROM 0x44cdc (mova at 0x44bd4), so the effective ratio is 1.0. Pass -> cb9d=1, cb9e=0 unless the high-rpm latch cb87==1 (skip, 0x44c0a-0x44c1e); fail -> cb9e=1, cb9d=0 plus detail bits cb9c from share = b690*0.9 (float @ ROM 0x44ce8) vs counters b688/b68a (cb9f/cba0). Then calls 0x44cec; resets cb9c, b688, b68a, cb78, cb7c, cb60, cb84=1000, cb87, cb9f, cba0. Pools verified: 0x44cb2=0xb690, 0x44cd0=0x6ba24, 0x44cdc=0.25f, 0x44ce4=0xffffcba2, 0x44cb6=0xcb60, 0x44cb8=0xcb87, 0x44ce8=0.9f. Called from 0x287aa.
  */
 /* ROM address: 0x00044b46; body bytes: 326; decompiled */
 
@@ -65473,7 +65473,7 @@ undefined2 * misfire_dtc_evaluate_400(void)
 
 
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_dtc_set_400 [high]: Calls dtc_set_fault_xdefault (pool 0x44d54 = 0x5fd3c, ROM-verified) with slot 0: code 4 (or 2 when ref_driveCycleDetectMAYBE_ 0x65690 detects a drive cycle) when DAT_ffffcb9d==1, else code 1 with rotor bits (cb9c&3) when cb9e==1. Pools verified: 0x44d54=0x5fd3c, 0x44d50=0xcb9d, 0x44d58=0x65690, 0x44d52=0xcb9e. DTC slot table 0x7e560 slots 0/1 = 0x0300 (P0300). Called from 0x44b46.
+ * misfire_dtc_set_400 [high]: Calls dtc_set_fault_xdefault (pool 0x44d54 = 0x5fd3c, ROM-verified) with slot 0: status selector 4 (or 2 when ref_driveCycleDetectMAYBE_ 0x65690 detects a drive cycle) on the pass flag DAT_ffffcb9d==1, else status 1 with the detail bits (cb9c&3) on cb9e==1 -- the immediates are status selectors, not DTC numbers; P0301/P0302 selection happens response-side via the mask-bit loops in FUN_000667c8/FUN_000609ae over 0x7e55c..0x7e566. Pools verified: 0x44d54=0x5fd3c, 0x44d50=0xcb9d, 0x44d58=0x65690, 0x44d52=0xcb9e, 0x44d4e=0xcb9c. DTC slot table 0x7e560 slots 0/1 = 0x0300 (P0300). Called from 0x44b46.
  */
 /* ROM address: 0x00044cec; body bytes: 98; decompiled */
 

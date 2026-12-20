@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_counter_delay [high]: DAT_ffffcb80 = DAT_ffffcb78; DAT_ffffcb82 = DAT_ffffcb7c (one-tick delay of the rpm/load threshold counters). Pools: 0x4495e=0xcb78, 0x4495c... verified 0x4495e=0xcb78, 0x44960=0xcb80, 0x44962=0xcb82, 0x44956=0xcb7c. Called from 0x287aa.
+ * misfire_counter_delay [high]: DAT_ffffcb80 = DAT_ffffcb78; DAT_ffffcb82 = DAT_ffffcb7c -- snapshot of only the cat counters (cb7a/cb7e are not copied). Pools: 0x4495e=0xcb78, 0x44960=0xcb80, 0x44962=0xcb82, 0x44956=0xcb7c. Called from 0x287aa.
  */
 /* ROM address: 0x0004493a; body bytes: 18; decompiled */
 

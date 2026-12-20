@@ -1,7 +1,7 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_check_rpm [high]: Per rotor bank: if event flag DAT_ffffba24/25 set, clears it when DAT_ffffcb8c*DAT_ffffba44 < DAT_ffffba48 || DAT_ffffcb90*DAT_ffffba44 < DAT_ffffba40 (cb8c/cb90 = RPM lookups tbl 0x6b9f4/0x6ba00 from 0x44a78; ba44/ba48 = delayed DAT_ffffba40), else bumps counters DAT_ffffcb78/0xffffcb7a. Called from 0x287aa.
- * RAM 0xffffcb78 misfire_rpm_counter_a (uint16): Primary rpm-threshold counter bumped by 0x447e2 while the event flag survives the cb8c/cb90 threshold products; delayed to cb80 by 0x4493a, snapshotted to b690 by 0x26aa0.
- * RAM 0xffffcb7a misfire_rpm_counter_b (uint16): Second rpm-threshold counter (0x447e2); snapshotted to b692 by 0x26aa0 at ba9e==2000.
+ * misfire_threshold_check_rpm [high]: Speed-method confirmation of the PREVIOUS firing flag DAT_ffffba24[1-(b660&1)] (mov.b @(0x1,r5) at 0x44828): clears it when DAT_ffffba48 > DAT_ffffcb8c*DAT_ffffba44 (fcmp/gt 0x44840) or DAT_ffffba40 > DAT_ffffcb90*DAT_ffffba44 (0x4484a) -- before/after-neighbor isolation around the flagged firing; on survival keeps the flag and bumps counters DAT_ffffcb78/0xffffcb7a (0x2460) when DAT_ffffd1c5==0 (d1c5==1 zeroes them at entry, 0x447f4-0x447fc). cb8c/cb90 = speed ratios from tbl 0x6b9f4/0x6ba00 via 0x44a78 -- all cells 0.0 in this ROM (cells @ 0x7c46c/0x7c4cc), so the speed method cannot confirm here. Pools verified: 0x4487e=0xcb78, 0x44880=0xcb7a, 0x44886=0xba44, 0x44888=0xcb8c, 0x4488a=0xcb90, 0x44894=0xffffba24, 0x4488c=0xb660, 0x4488e=0xba48, 0x44890=0xba40, 0x44898=0x2460. Called from 0x287aa.
+ * RAM 0xffffcb78 misfire_rpm_counter_a (uint16): Speed-method confirmation counter cat, bumped by 0x447e2 while the previous firing flag survives the neighbor isolation (speed ratios cb8c/cb90 are all 0.0, so this counter effectively never bumps); snapshotted to cb80 by 0x4493a and into b690 by 0x26aa0.
+ * RAM 0xffffcb7a misfire_rpm_counter_b (uint16): Speed-method confirmation counter emis (0x447e2); snapshotted into b692 by 0x26aa0 at ba9e==2000.
  */
 /* ROM address: 0x000447e2; body bytes: 152; decompiled */
 

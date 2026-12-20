@@ -1,5 +1,5 @@
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_counter_bump [high]: If either event flag set: increments both u16 counters (saturate 0xff) and sets DAT_ffffb694 = 1, else DAT_ffffb694 = 0. Called from 0x26a42.
+ * misfire_counter_bump [high]: If either event flag == 1: increments both u16 counters (saturate 0xff, mov.w 0x26b8e=0x00ff, helper 0x2460) and sets DAT_ffffb694 = 1, else DAT_ffffb694 = 0 (pools 0x26b90=0xb694). Called from 0x26a42.
  * RAM 0xffffb694 misfire_any_event_tick (uint8): Set by 0x26b34 when any per-rotor event flag fired this tick; gates the sustained window 0x44436 (DAT_ffffcb68).
  */
 /* ROM address: 0x00026b34; body bytes: 90; decompiled */

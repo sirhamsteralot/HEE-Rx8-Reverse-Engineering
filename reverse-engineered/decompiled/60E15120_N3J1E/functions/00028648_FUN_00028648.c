@@ -2,8 +2,8 @@
  * Descriptor 0x0006a608: Table 2D - 156 (RX8Defs data pointer, axes and dimensions match).
  */
 /* [ADDITIONAL SOURCE REVIEW]
- * misfire_threshold_b_calc [high]: Same shape as 0x2853c for the secondary threshold: DAT_ffffba80 = DAT_ffffba7c (delay); 3D tbl 0x6a644 (10x17, data 6..125) x coolant tbl 0x6a608/0x6a61c -> ba7c (ba90 = corr) when ba60, else ba98 + ba8c*fVar4 with 40.0 constants (pools 0x2873c=0x74d44, 0x28740=0x74d48). Pools verified: 0x28720=0x6a644, 0x28730=0x6a608, 0x28734=0x6a61c. Called from 0x287aa.
- * RAM 0xffffba80 misfire_threshold_b (float): Secondary threshold (delayed ba7c): 3D tbl 0x6a644 x coolant tbl 0x6a608/0x6a61c when ba60, computed by 0x28648; compared against ba50 in 0x28022.
+ * misfire_threshold_b_calc [high]: Same shape as 0x2853c for the secondary (fdt) threshold: DAT_ffffba80 = DAT_ffffba7c (delay, store at 0x28658); 3D tbl 0x6a644 (10x17, data 6..125) x coolant tbl 0x6a608 (neutral -- the only table with real ECT variation, x0.8516 below ~30 C) / 0x6a61c (drive, x1.0); when ba60==0 offset ba98 added (fmac at 0x286da) from ROM 0x74d44/0x74d48/0x74d4c by flags 0xffffa6b7/a6b8/a6b9, when ba60!=0 dropped (fmul at 0x286fa, mult -> ba90). Pools verified: 0x28720=0x6a644, 0x28730=0x6a608, 0x28734=0x6a61c, 0x2873c=0x74d44, 0x28740=0x74d48, 0x28744=0x74d4c. Called from 0x287aa.
+ * RAM 0xffffba80 misfire_threshold_b (float): Fdt-method threshold (delayed ba7c): 3D tbl 0x6a644 x coolant tbl 0x6a608/0x6a61c plus offset ba98 (ROM 0x74d44/48/4c) when ba60==0, dropped when ba60!=0; computed by 0x28648 (fmac 0x286da / fmul 0x286fa); compared against ba50 in 0x28022.
  */
 /* ROM address: 0x00028648; body bytes: 194; decompiled */
 
