@@ -33,8 +33,8 @@ uint FUN_00049cd6(void)
       if (rear_o2_voltage_scaled_ffffad20 < 0.3) {
         if (DAT_ffffcd42 < 5) {
           DAT_ffffcd52 = 0;
-          DAT_ffffcd50 = rx8_add_u16_saturate((int)(short)DAT_ffffcd50,1);
-          uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffcd42,1);
+          DAT_ffffcd50 = saturating_add16((int)(short)DAT_ffffcd50,1);
+          uVar1 = saturating_add16((int)(short)DAT_ffffcd42,1);
           DAT_ffffcd42 = (ushort)uVar1;
           if (DAT_ffffcd50 < DAT_ffffcd40) {
             DAT_ffffcd40 = DAT_ffffcd50;
@@ -43,7 +43,7 @@ uint FUN_00049cd6(void)
         }
       }
       else if (rear_o2_voltage_scaled_ffffad20 < 0.4) {
-        uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffcd50,1);
+        uVar1 = saturating_add16((int)(short)DAT_ffffcd50,1);
         DAT_ffffcd50 = (ushort)uVar1;
       }
     }

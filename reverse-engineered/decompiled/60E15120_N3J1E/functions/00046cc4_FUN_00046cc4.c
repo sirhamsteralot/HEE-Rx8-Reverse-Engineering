@@ -18,7 +18,7 @@ void FUN_00046cc4(void)
   else {
     cVar2 = ref_readValue_8bit_ADDRESS_VAL(&DAT_ffff874a,0);
     if (cVar2 == '\x01') {
-      uVar1 = rx8_add_u16_saturate(uVar1,1);
+      uVar1 = saturating_add16(uVar1,1);
     }
   }
   ref_updateMemoryAtAddress_16bit_ADDR_VAL(&DAT_ffff874c,uVar1);

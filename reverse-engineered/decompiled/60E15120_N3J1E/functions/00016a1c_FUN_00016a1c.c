@@ -13,7 +13,7 @@ void FUN_00016a1c(undefined1 param_1)
   DAT_ffffdf94 = -1;
   DAT_ffffdf92 = param_1;
   ref_setSR_PARAM(auStack_1c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,0x40,0);
+  gpio_bit_set_clear_16(0xfffff746,0x40,0);
   FUN_00002064(auStack_1c[0]);
   bVar1 = 0;
   while ((bVar1 < 200 && (DAT_ffffdf94 == -1))) {
@@ -21,7 +21,7 @@ void FUN_00016a1c(undefined1 param_1)
     bVar1 = bVar1 + 1;
   }
   ref_setSR_PARAM(&local_20,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,0x40,1);
+  gpio_bit_set_clear_16(0xfffff746,0x40,1);
   FUN_00002064(local_20);
   return;
 }

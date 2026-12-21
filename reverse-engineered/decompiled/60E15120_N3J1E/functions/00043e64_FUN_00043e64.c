@@ -64,7 +64,7 @@ undefined4 * catalyst_efficiency_evaluate(void)
       puVar7 = puVar7 + 1;
     } while (bVar8 < 10);
     DAT_ffffcb5c = 0;
-    puVar7 = (undefined4 *)rx8_add_u16_saturate((int)(short)DAT_ffffcb5a,1);
+    puVar7 = (undefined4 *)saturating_add16((int)(short)DAT_ffffcb5a,1);
     DAT_ffffcb5a = (ushort)puVar7;
     fVar17 = DAT_ffffcad8;
     fVar18 = DAT_ffffcae8;
@@ -96,13 +96,13 @@ undefined4 * catalyst_efficiency_evaluate(void)
     }
     if (cVar2 == '\x01') {
       if (DAT_ffffcb1c < 0xf424) {
-        DAT_ffffcb1c = rx8_add_u16_saturate((int)(short)DAT_ffffcb1c,1);
+        DAT_ffffcb1c = saturating_add16((int)(short)DAT_ffffcb1c,1);
       }
       if (uVar3 < 0xf424) {
-        uVar3 = rx8_add_u16_saturate(iVar12,1);
+        uVar3 = saturating_add16(iVar12,1);
       }
       fVar15 = rx8_min_float(100000.0,DAT_ffffcaec + fVar15);
-      iVar9 = rx8_add_u16_saturate(iVar9,1);
+      iVar9 = saturating_add16(iVar9,1);
       fVar16 = (float)rx8_decode_u16_affine(0x3f800000,fVar20,iVar9);
       DAT_ffffcac0 = fVar15 / fVar16;
     }
@@ -115,7 +115,7 @@ undefined4 * catalyst_efficiency_evaluate(void)
       fVar17 = fVar20;
     }
     uVar10 = (undefined2)iVar9;
-    DAT_ffffcb5a = rx8_add_u16_saturate((int)(short)DAT_ffffcb5a,1);
+    DAT_ffffcb5a = saturating_add16((int)(short)DAT_ffffcb5a,1);
     if (1 < DAT_ffffcb5a) {
       if (cVar2 == '\x01') {
         fVar16 = rx8_absolute_difference(DAT_ffffcb48,DAT_ffffcad4);

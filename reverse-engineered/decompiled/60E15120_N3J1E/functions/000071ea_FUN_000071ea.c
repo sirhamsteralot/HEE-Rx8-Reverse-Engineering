@@ -20,7 +20,7 @@ int sci0_exchange_byte_wait_rdrf(uint8_t transmit_byte)
   char received_byte;
   
   sh_delay_20_nops();
-  ref_setRegister_REG_BIT_VAL(0xfffff764,1,0);
+  gpio_bit_set_clear_16(0xfffff764,1,0);
   sh_delay_20_nops();
   serial_status = SCI_SSR0_B;
   SCI_SSR0_B = serial_status & 0x87 | 0x80;
@@ -34,7 +34,7 @@ int sci0_exchange_byte_wait_rdrf(uint8_t transmit_byte)
   serial_status = SCI_SSR0_B;
   SCI_SSR0_B = serial_status & 0xbf | 0xb8;
   sh_delay_20_nops();
-  ref_setRegister_REG_BIT_VAL(0xfffff764,1);
+  gpio_bit_set_clear_16(0xfffff764,1);
   return (int)received_byte;
 }
 

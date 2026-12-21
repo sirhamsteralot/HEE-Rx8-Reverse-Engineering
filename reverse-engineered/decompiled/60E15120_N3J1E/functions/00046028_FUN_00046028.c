@@ -17,13 +17,13 @@ void FUN_00046028(void)
     if ((inferred_ram_ad18_ffffad18_ffffad18 == DAT_ffffcc12) && (stored_dtc_flag_bits_ffffb4ec == DAT_ffffcc13)) {
       if (inferred_ram_ad18_ffffad18_ffffad18 != stored_dtc_flag_bits_ffffb4ec) {
         DAT_ffffcc10 = 0;
-        DAT_ffffcc0e = rx8_add_u16_saturate((int)DAT_ffffcc0e,1);
+        DAT_ffffcc0e = saturating_add16((int)DAT_ffffcc0e,1);
         DAT_ffffcc12 = cVar1;
         DAT_ffffcc13 = cVar2;
         return;
       }
       DAT_ffffcc0e = 0;
-      DAT_ffffcc10 = rx8_add_u16_saturate((int)DAT_ffffcc10,1);
+      DAT_ffffcc10 = saturating_add16((int)DAT_ffffcc10,1);
       DAT_ffffcc12 = cVar1;
       DAT_ffffcc13 = cVar2;
       return;

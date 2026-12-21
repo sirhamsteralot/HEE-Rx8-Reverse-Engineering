@@ -10,10 +10,10 @@ void FUN_0000bd28(void)
   undefined4 auStack_10 [2];
   
   ref_setSR_PARAM(auStack_10,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x100,1);
+  gpio_bit_set_clear_16(0xfffff72c,0x100,1);
   FUN_00002064(auStack_10[0]);
   ref_setSR_PARAM(&local_14,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x80);
+  gpio_bit_set_clear_16(0xfffff72c,0x80);
   FUN_00002064(local_14);
   sh_busy_wait_count_times_8(4);
   FUN_0000bccc();

@@ -63,7 +63,7 @@ void FUN_00008814(uint param_1)
         sVar2 = ATUII_TCNT1A_W;
         uVar6 = (int)*(short *)(&injector_start_angle_array_ffffa014 + iVar8) - (int)sVar2 & 0xffff;
         if (uVar6 < 0x8000) {
-          iVar3 = rx8_add_u16_saturate(uVar7);
+          iVar3 = saturating_add16(uVar7);
         }
         else if ((int)(uVar7 & 0xffff) < (int)-uVar6) {
           iVar3 = 0;

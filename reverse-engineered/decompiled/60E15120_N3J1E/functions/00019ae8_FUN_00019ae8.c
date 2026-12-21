@@ -7,16 +7,16 @@ void FUN_00019ae8(void)
   
   uVar1 = sh_raise_interrupt_mask_return_previous(0x10);
   FUN_0004b4cc();
-  FUN_00032094();
-  FUN_00024b64();
+  candidate_expander_ch1_bit6_switch_read();
+  candidate_expander_ch1_bit0_switch_read();
   FUN_00024b8c();
   ref_calculateEngineLoadMax();
   ref_calcSpeedBasedIATCompensation_0004910e();
   FUN_0001ae5c();
   FUN_0001ae74();
-  FUN_0002ba88();
-  ref_writeOilPressureLight__();
-  ref_writeOilPressureGauge__();
+  candidate_expander_ch1_bit5_debounce_update();
+  oil_pressure_light_debounce_update();
+  oil_pressure_gauge_debounce_update();
   FUN_0003daf4();
   FUN_0004adfa();
   FUN_0004ae24();

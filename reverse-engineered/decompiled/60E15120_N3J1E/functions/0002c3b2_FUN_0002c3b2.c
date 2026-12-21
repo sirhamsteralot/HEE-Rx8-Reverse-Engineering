@@ -30,38 +30,38 @@ uint gear_latch_confirm(void)
     current_gear_ffffbc3d = 6;
   }
   if (candidate_gear_ffffbc3c == 1) {
-    DAT_ffffbc4a = rx8_add_u16_saturate((int)(short)DAT_ffffbc4a,1);
+    DAT_ffffbc4a = saturating_add16((int)(short)DAT_ffffbc4a,1);
   }
   else {
     DAT_ffffbc4a = 0;
   }
   if (candidate_gear_ffffbc3c == 2) {
-    DAT_ffffbc4c = rx8_add_u16_saturate((int)(short)DAT_ffffbc4c,1);
+    DAT_ffffbc4c = saturating_add16((int)(short)DAT_ffffbc4c,1);
   }
   else {
     DAT_ffffbc4c = 0;
   }
   if (candidate_gear_ffffbc3c == 3) {
-    DAT_ffffbc4e = rx8_add_u16_saturate((int)(short)DAT_ffffbc4e,1);
+    DAT_ffffbc4e = saturating_add16((int)(short)DAT_ffffbc4e,1);
   }
   else {
     DAT_ffffbc4e = 0;
   }
   if (candidate_gear_ffffbc3c == 4) {
-    DAT_ffffbc50 = rx8_add_u16_saturate((int)(short)DAT_ffffbc50,1);
+    DAT_ffffbc50 = saturating_add16((int)(short)DAT_ffffbc50,1);
   }
   else {
     DAT_ffffbc50 = 0;
   }
   if (candidate_gear_ffffbc3c == 5) {
-    DAT_ffffbc52 = rx8_add_u16_saturate((int)(short)DAT_ffffbc52,1);
+    DAT_ffffbc52 = saturating_add16((int)(short)DAT_ffffbc52,1);
   }
   else {
     DAT_ffffbc52 = 0;
   }
   uVar1 = (uint)candidate_gear_ffffbc3c;
   if (uVar1 == 6) {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffbc54,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffbc54,1);
     DAT_ffffbc54 = (ushort)uVar1;
   }
   else {

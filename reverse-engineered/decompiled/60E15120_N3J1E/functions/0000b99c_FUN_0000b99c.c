@@ -29,10 +29,10 @@ undefined4 FUN_0000b99c(int param_1,int param_2,byte param_3)
   external_wdt_heartbeat_pulse();
   ISR_W = 0xf7;
   ref_setSR_PARAM(&uStack_28,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x100,0);
+  gpio_bit_set_clear_16(0xfffff72c,0x100,0);
   FUN_00002064(uStack_28);
   ref_setSR_PARAM(&uStack_2c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x80,0);
+  gpio_bit_set_clear_16(0xfffff72c,0x80,0);
   FUN_00002064(uStack_2c);
   uVar3 = 0;
   do {
@@ -45,10 +45,10 @@ undefined4 FUN_0000b99c(int param_1,int param_2,byte param_3)
       do {
         if (bStack_24 <= DAT_ffffa31e) {
           ref_setSR_PARAM(&uStack_30,0xe0);
-          ref_setRegister_REG_BIT_VAL(0xfffff72c,0x100,1);
+          gpio_bit_set_clear_16(0xfffff72c,0x100,1);
           FUN_00002064(uStack_30);
           ref_setSR_PARAM(&uStack_34,0xe0);
-          ref_setRegister_REG_BIT_VAL(0xfffff72c,0x80);
+          gpio_bit_set_clear_16(0xfffff72c,0x80);
           FUN_00002064(uStack_34);
           DAT_ffffa320 = 0;
           return 0;

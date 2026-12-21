@@ -16,17 +16,17 @@ void immo_lamp_drive(char param_1)
   
   if (param_1 == '\x01') {
     ref_setSR_PARAM(auStack_1c,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x40,1);
+    gpio_bit_set_clear_16(0xfffff754,0x40,1);
     FUN_00002064(auStack_1c[0]);
     ref_setSR_PARAM(&uStack_20,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x20,1);
+    gpio_bit_set_clear_16(0xfffff754,0x20,1);
   }
   else {
     ref_setSR_PARAM(&uStack_24,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x20,0);
+    gpio_bit_set_clear_16(0xfffff754,0x20,0);
     FUN_00002064(uStack_24);
     ref_setSR_PARAM(&uStack_28,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x40,0);
+    gpio_bit_set_clear_16(0xfffff754,0x40,0);
     uStack_20 = uStack_28;
   }
   FUN_00002064(uStack_20);

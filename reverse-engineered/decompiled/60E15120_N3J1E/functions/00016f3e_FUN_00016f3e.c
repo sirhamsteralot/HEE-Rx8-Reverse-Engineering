@@ -12,7 +12,7 @@ void FUN_00016f3e(void)
     FUN_00016cc4();
     DAT_ffffa8e4 = 0;
   }
-  FUN_0001722e();
+  candidate_expander_ch1_bit1_diag_stage();
   ref_setSR(uVar1);
   return;
 }

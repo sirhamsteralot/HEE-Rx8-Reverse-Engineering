@@ -81,21 +81,21 @@ uint FUN_000470d0(void)
     DAT_ffffcc7c = 0;
   }
   else {
-    uVar8 = rx8_add_u16_saturate((int)(short)DAT_ffffcc7c,1);
+    uVar8 = saturating_add16((int)(short)DAT_ffffcc7c,1);
     DAT_ffffcc7c = (ushort)uVar8;
   }
   if (snapshot_inferred_pedal_volts_ffffad5e_ffffad5e < 0x5604) {
     DAT_ffffcc7e = 0;
   }
   else {
-    uVar8 = rx8_add_u16_saturate((int)(short)DAT_ffffcc7e,1);
+    uVar8 = saturating_add16((int)(short)DAT_ffffcc7e,1);
     DAT_ffffcc7e = (ushort)uVar8;
   }
   if (snapshot_engine_load_ffffc0b4 < DAT_ffffcc78) {
     DAT_ffffcc80 = 0;
   }
   else {
-    uVar8 = rx8_add_u16_saturate((int)(short)DAT_ffffcc80,1);
+    uVar8 = saturating_add16((int)(short)DAT_ffffcc80,1);
     DAT_ffffcc80 = (ushort)uVar8;
   }
   return uVar8;

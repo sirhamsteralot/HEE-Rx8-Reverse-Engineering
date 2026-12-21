@@ -50,6 +50,7 @@ cp "$gproc/sh-2e.slaspec" "$gproc/sh-2e.ldefs" "$languages/"
 (cd "$root" && python3 "$base/scripts/review_power_management_labels.py")
 (cd "$root" && python3 "$base/scripts/review_sensor_acquisition_labels.py")
 (cd "$root" && python3 "$base/scripts/review_limiter_labels.py")
+(cd "$root" && python3 "$base/scripts/review_input_expander_labels.py")
 (cd "$root" && python3 "$base/scripts/review_candidate_promotions.py")
 (cd "$root" && python3 "$base/scripts/review_thunk_audit_labels.py")
 (cd "$root" && python3 "$base/scripts/annotate_source_review.py")

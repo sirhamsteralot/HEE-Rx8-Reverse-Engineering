@@ -43,7 +43,7 @@ void candidate_apv_target_condition(void)
   snapshot_engine_speed_rpm_ffffb548 = engine_speed_rpm_ffffb548;
   if (((apv_target_state_ffffbf8d == '\x01') && (DAT_ffffccc6 == '\0')) && (DAT_ffffa8ea == '\0')) {
     apv_target_state_prev_ffffbf8e = DAT_ffffbf90 < 0x32;
-    DAT_ffffbf90 = rx8_add_u16_saturate((int)(short)DAT_ffffbf90,1);
+    DAT_ffffbf90 = saturating_add16((int)(short)DAT_ffffbf90,1);
   }
   else {
     apv_target_state_prev_ffffbf8e = '\0';

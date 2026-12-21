@@ -18,10 +18,10 @@ void FUN_00025438(void)
   DAT_ffff9f58 = sStack_10;
   DAT_ffff9f54 = 0x100;
   if (sStack_10 == 0) {
-    ref_setRegister_REG_BIT_VAL(0xfffff746,0x10,0);
+    gpio_bit_set_clear_16(0xfffff746,0x10,0);
   }
   else {
-    ref_setRegister_REG_BIT_VAL(0xfffff746,0x10,1);
+    gpio_bit_set_clear_16(0xfffff746,0x10,1);
   }
   FUN_00002064(local_14);
   return;

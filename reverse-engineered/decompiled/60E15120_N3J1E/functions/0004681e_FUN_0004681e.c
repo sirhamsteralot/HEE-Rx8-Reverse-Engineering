@@ -19,10 +19,10 @@ uint FUN_0004681e(void)
         DAT_ffffcc50 = 0;
         uVar1 = (uint)DAT_ffffcc44;
         if (0x74 < DAT_ffffcc52) {
-          uVar1 = rx8_add_u16_saturate(uVar1,1);
+          uVar1 = saturating_add16(uVar1,1);
           DAT_ffffcc52 = 0;
         }
-        DAT_ffffcc52 = rx8_add_u16_saturate((int)(short)DAT_ffffcc52,1);
+        DAT_ffffcc52 = saturating_add16((int)(short)DAT_ffffcc52,1);
         DAT_ffffcc44 = (short)uVar1;
         if ((uVar1 & 0xffff) != 0) {
           DAT_ffffcc44 = 0;
@@ -37,7 +37,7 @@ uint FUN_0004681e(void)
           DAT_ffffcc4c = '\0';
           DAT_ffffcc44 = 0;
         }
-        DAT_ffffcc50 = rx8_add_u16_saturate((int)(short)DAT_ffffcc50,1);
+        DAT_ffffcc50 = saturating_add16((int)(short)DAT_ffffcc50,1);
       }
     }
     else {

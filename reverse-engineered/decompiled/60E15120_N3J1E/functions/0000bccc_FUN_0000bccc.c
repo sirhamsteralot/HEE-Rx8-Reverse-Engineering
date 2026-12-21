@@ -14,10 +14,10 @@ void FUN_0000bccc(void)
   DAT_ffffa31e = 0;
   DAT_ffffa321 = 0;
   ref_setSR_PARAM(auStack_10,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x100,0);
+  gpio_bit_set_clear_16(0xfffff72c,0x100,0);
   FUN_00002064(auStack_10[0]);
   ref_setSR_PARAM(&local_14,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff72c,0x80,0);
+  gpio_bit_set_clear_16(0xfffff72c,0x80,0);
   FUN_00002064(local_14);
   return;
 }

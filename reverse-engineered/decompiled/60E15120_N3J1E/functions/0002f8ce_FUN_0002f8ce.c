@@ -16,11 +16,11 @@ void candidate_fuel_pump_outputs_pe2_pe1(void)
   
   cStack_10 = FUN_0005c204((int)fuel_pump_relay_request_ffffbdd8);
   ref_setSR_PARAM(&uStack_14,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,4,cStack_10 == '\x01');
+  gpio_bit_set_clear_16(0xfffff754,4,cStack_10 == '\x01');
   FUN_00002064(uStack_14);
   cStack_10 = fuel_pump_speed_request_ffffbdbc;
   ref_setSR_PARAM(&local_18,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,2,cStack_10 == '\x01');
+  gpio_bit_set_clear_16(0xfffff754,2,cStack_10 == '\x01');
   FUN_00002064(local_18);
   return;
 }

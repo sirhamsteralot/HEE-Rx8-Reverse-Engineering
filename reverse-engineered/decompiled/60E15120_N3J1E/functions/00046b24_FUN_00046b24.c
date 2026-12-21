@@ -22,14 +22,14 @@ void FUN_00046b24(void)
       if (DAT_ffffcc60 != 0) {
         uVar1 = 1;
       }
-      DAT_ffffcc60 = rx8_add_u16_saturate((int)DAT_ffffcc60,1);
+      DAT_ffffcc60 = saturating_add16((int)DAT_ffffcc60,1);
     }
     else {
       DAT_ffffcc60 = 0;
       if (DAT_ffffcc62 != 0) {
         DAT_ffffcc5d = '\x01';
       }
-      DAT_ffffcc62 = rx8_add_u16_saturate((int)DAT_ffffcc62,1);
+      DAT_ffffcc62 = saturating_add16((int)DAT_ffffcc62,1);
     }
   }
   else {

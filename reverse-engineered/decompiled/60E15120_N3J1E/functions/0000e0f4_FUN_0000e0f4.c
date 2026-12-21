@@ -24,7 +24,7 @@ LAB_0000e180:
     DAT_ffffa416 = 0;
   }
   else {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffa416,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffa416,1);
     DAT_ffffa416 = (ushort)uVar1;
   }
   return uVar1;

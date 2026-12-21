@@ -15,10 +15,10 @@ void relay_output_pair_pd7_pe0(void)
   undefined4 auStack_c [2];
   
   ref_setSR_PARAM(auStack_c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff746,0x80,pd7_relay_flag_ffffcfb6 == '\x01');
+  gpio_bit_set_clear_16(0xfffff746,0x80,pd7_relay_flag_ffffcfb6 == '\x01');
   FUN_00002064(auStack_c[0]);
   ref_setSR_PARAM(&local_10,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,1,pe0_relay_flag_ffffcfb7 == '\0');
+  gpio_bit_set_clear_16(0xfffff754,1,pe0_relay_flag_ffffcfb7 == '\0');
   FUN_00002064(local_10);
   return;
 }

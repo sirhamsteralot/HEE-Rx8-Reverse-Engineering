@@ -15,7 +15,7 @@ void FUN_00026c3c(void)
     DAT_ffffb6ba = 0;
     DAT_ffffb6b4 = snapshot_engine_speed_rpm_ffffb548;
   }
-  DAT_ffffb6ba = rx8_add_u16_saturate((int)DAT_ffffb6ba,1);
+  DAT_ffffb6ba = saturating_add16((int)DAT_ffffb6ba,1);
   return;
 }
 

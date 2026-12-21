@@ -15,7 +15,7 @@ uint FUN_0003840c(void)
   
   snapshot_DAT_ffffc4f0 = DAT_ffffc4f0;
   if (DAT_ffffc503 == 1) {
-    DAT_ffffc4f8 = rx8_add_u16_saturate((int)DAT_ffffc4f8,1);
+    DAT_ffffc4f8 = saturating_add16((int)DAT_ffffc4f8,1);
   }
   fVar2 = (float)rx8_divide_with_zero_fallback(DAT_ffffc4f4,0x41200000);
   arg1 = 0.0;

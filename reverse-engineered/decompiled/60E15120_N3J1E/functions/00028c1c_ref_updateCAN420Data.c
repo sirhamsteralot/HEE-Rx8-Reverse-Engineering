@@ -10,7 +10,7 @@ void ref_updateCAN420Data(void)
   FUN_00028c36();
   FUN_00028c40();
   FUN_00028c4a();
-  ref_setOilPressureGaugeStatus();
+  oil_pressure_gauge_can_status_update();
   FUN_00028c78();
   return;
 }

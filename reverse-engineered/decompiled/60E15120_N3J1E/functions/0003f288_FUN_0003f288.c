@@ -61,7 +61,7 @@ undefined ** FUN_0003f288(void)
             DAT_ffffc6de = 1;
             return (undefined **)&DAT_0007ddc2;
           }
-          ppuVar4 = (undefined **)rx8_add_u16_saturate((int)(short)DAT_ffffc6d8,1);
+          ppuVar4 = (undefined **)saturating_add16((int)(short)DAT_ffffc6d8,1);
           DAT_ffffc6d8 = (short)ppuVar4;
           return ppuVar4;
         }

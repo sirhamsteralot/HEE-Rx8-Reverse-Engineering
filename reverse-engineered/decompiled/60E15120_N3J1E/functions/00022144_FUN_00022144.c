@@ -31,7 +31,7 @@ uint candidate_fuel_open_loop_condition(void)
     DAT_ffffb308 = 0.0;
   }
   if (cVar1 == '\0') {
-    uVar2 = rx8_add_u16_saturate((int)DAT_ffffb32a,1);
+    uVar2 = saturating_add16((int)DAT_ffffb32a,1);
     DAT_ffffb32a = (short)uVar2;
   }
   else {

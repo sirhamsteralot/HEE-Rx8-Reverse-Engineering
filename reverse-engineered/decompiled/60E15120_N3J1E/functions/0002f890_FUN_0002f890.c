@@ -15,10 +15,10 @@ undefined4 candidate_fuel_pump_relay_drive_pe2(void)
   
   ref_setSR_PARAM(local_8,0xe0);
   if (fuel_pump_relay_request_ffffbdd8 == '\x01') {
-    ref_setRegister_REG_BIT_VAL(0xfffff754,4,1);
+    gpio_bit_set_clear_16(0xfffff754,4,1);
   }
   else {
-    ref_setRegister_REG_BIT_VAL(0xfffff754,4,0);
+    gpio_bit_set_clear_16(0xfffff754,4,0);
   }
   uVar1 = FUN_00002064(local_8[0]);
   return uVar1;

@@ -174,20 +174,20 @@ LAB_0000ebd0:
     DAT_ffffa498 = 0;
   }
   if (iVar8 == 1) {
-    DAT_ffffa490 = rx8_add_u16_saturate((int)(short)DAT_ffffa490,1);
+    DAT_ffffa490 = saturating_add16((int)(short)DAT_ffffa490,1);
   }
   else {
     DAT_ffffa490 = 0;
   }
   if (DAT_ffffa49e == '\0') {
-    DAT_ffffa492 = rx8_add_u16_saturate((int)(short)DAT_ffffa492,1);
+    DAT_ffffa492 = saturating_add16((int)(short)DAT_ffffa492,1);
   }
   else {
     DAT_ffffa492 = 0;
   }
   uVar6 = (uint)snapshot_cranking_active_ffffaa62_ffffaa62;
   if (uVar6 == 1) {
-    uVar6 = rx8_add_u16_saturate((int)(short)DAT_ffffa494,1);
+    uVar6 = saturating_add16((int)(short)DAT_ffffa494,1);
     DAT_ffffa494 = (ushort)uVar6;
   }
   else {

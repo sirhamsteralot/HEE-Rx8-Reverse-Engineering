@@ -18,10 +18,10 @@ uint ref_CAN4B0RX_Main(void)
     DAT_ffffbbbe = 0;
   }
   else {
-    DAT_ffffbbbc = rx8_add_u16_saturate((int)(short)DAT_ffffbbbc,1);
+    DAT_ffffbbbc = saturating_add16((int)(short)DAT_ffffbbbc,1);
     uVar1 = (uint)DAT_ffffbbbc;
     if ((DAT_ffffbbbc & 3) == 0) {
-      uVar1 = rx8_add_u16_saturate((int)DAT_ffffbbbe,1);
+      uVar1 = saturating_add16((int)DAT_ffffbbbe,1);
       DAT_ffffbbbe = (short)uVar1;
     }
   }

@@ -13,7 +13,7 @@ void shutdown_wait_key_pin_then_halt(void)
   undefined4 local_4;
   
   ref_setSR_PARAM(&local_4,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,8,0);
+  gpio_bit_set_clear_16(0xfffff74e,8,0);
   FUN_00002064(local_4);
   do {
     do {

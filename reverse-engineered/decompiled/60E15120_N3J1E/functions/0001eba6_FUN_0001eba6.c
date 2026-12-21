@@ -18,13 +18,13 @@ uint FUN_0001eba6(void)
     DAT_ffffb108 = 1;
   }
   if (DAT_ffffb116 == '\x01') {
-    DAT_ffffb112 = rx8_add_u16_saturate((int)(short)DAT_ffffb112,1);
+    DAT_ffffb112 = saturating_add16((int)(short)DAT_ffffb112,1);
   }
   else {
     DAT_ffffb112 = 0;
   }
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)(short)DAT_ffffb114,1);
+    uVar1 = saturating_add16((int)(short)DAT_ffffb114,1);
     DAT_ffffb114 = (ushort)uVar1;
   }
   else {

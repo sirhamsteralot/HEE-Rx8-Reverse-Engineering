@@ -24,7 +24,7 @@ void ref_setupCoilOutputs(void)
   float fVar6;
   undefined4 local_10 [2];
   
-  DAT_ffff9f34 = DAT_ffff9f34 & 0xbf | 0x40;
+  candidate_expander_command_byte_a_ffff9f34 = candidate_expander_command_byte_a_ffff9f34 & 0xbf | 0x40;
   sci0_configure_sync_and_exchange_command();
   fVar5 = (float)knock_ignition_threshold_a_ffffa37e * ((float)crank_period_accumulator_ffff9f88 / 1152.0);
   if (2.1474836e+09 <= fVar5) {

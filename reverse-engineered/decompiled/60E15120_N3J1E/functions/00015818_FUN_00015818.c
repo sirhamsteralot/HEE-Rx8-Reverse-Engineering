@@ -27,7 +27,7 @@ undefined4 FUN_00015818(undefined4 param_1)
   else if (DAT_ffffa6b4 < 0x76) {
     DAT_ffffa7d8 = rx8_max_float(DAT_ffffa7d8 - 0.16,500.0);
   }
-  uVar3 = rx8_add_u16_saturate(0x75,1);
+  uVar3 = saturating_add16(0x75,1);
   if (uVar3 < snapshot_DAT_ffffa6b4) {
     DAT_ffffa7dc = rx8_max_float(DAT_ffffa7dc - 0.16,arg1);
   }

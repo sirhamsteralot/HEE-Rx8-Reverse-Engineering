@@ -38,10 +38,10 @@ void FUN_0000b6b2(void)
     }
     else {
       ref_setSR_PARAM(auStack_28,0xe0);
-      ref_setRegister_REG_BIT_VAL(0xfffff72c,0x100,1);
+      gpio_bit_set_clear_16(0xfffff72c,0x100,1);
       FUN_00002064(auStack_28[0]);
       ref_setSR_PARAM(&local_2c,0xe0);
-      ref_setRegister_REG_BIT_VAL(0xfffff72c,0x80);
+      gpio_bit_set_clear_16(0xfffff72c,0x80);
       FUN_00002064(local_2c);
       DAT_ffffa322 = '\0';
       iVar4 = 0;

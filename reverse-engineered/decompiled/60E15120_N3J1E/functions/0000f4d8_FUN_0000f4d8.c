@@ -83,7 +83,7 @@ uint injection_event_scheduler(byte param_1)
         cVar3 = '\x02';
       }
       else {
-        DAT_ffffa564 = rx8_add_u16_saturate((int)DAT_ffffa564,1);
+        DAT_ffffa564 = saturating_add16((int)DAT_ffffa564,1);
         sVar2 = FUN_00003fe8();
         *(short *)(pcVar5 + 4) = sVar2 + 1;
         pcVar5[3] = '\x01';
@@ -137,7 +137,7 @@ uint injection_event_scheduler(byte param_1)
         if (*(int *)(&DAT_0004e2a4 + iVar11 * 0x10) < iVar9) {
           if (iVar9 <= *(int *)(&DAT_0004e2a0 + iVar11 * 0x10)) {
             if (pcVar10[3] == '\0') {
-              DAT_ffffa564 = rx8_add_u16_saturate((int)DAT_ffffa564,1);
+              DAT_ffffa564 = saturating_add16((int)DAT_ffffa564,1);
               *(short *)(pcVar10 + 4) = DAT_ffffa564;
               pcVar10[3] = '\x01';
             }

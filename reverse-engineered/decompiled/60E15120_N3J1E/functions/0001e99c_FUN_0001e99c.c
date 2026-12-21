@@ -30,7 +30,7 @@ uint FUN_0001e99c(void)
   }
   if (DAT_ffffb0d6 != 0) {
     if (DAT_ffffb0f6 < 0x1d5) {
-      uVar3 = rx8_add_u16_saturate((int)(short)DAT_ffffb0f6,1);
+      uVar3 = saturating_add16((int)(short)DAT_ffffb0f6,1);
       DAT_ffffb0f6 = (short)uVar3;
       DAT_ffffb0f8 = sVar1;
       DAT_ffffb0ff = cVar2;

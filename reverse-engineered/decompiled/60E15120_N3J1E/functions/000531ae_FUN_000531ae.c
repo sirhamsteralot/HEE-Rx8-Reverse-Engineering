@@ -14,7 +14,7 @@ uint FUN_000531ae(void)
   uVar3 = ref_readValue_float_DEFAULTVAL_ADDRESS(0,&fuel_level_e2ram_cell_ffff867c);
   DAT_ffffd150 = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_252_0006b580);
   DAT_ffffd154 = (float)lookup_2d_descriptor_scaled(uVar3,&tbl_table_2d_253_0006b594);
-  uVar2 = rx8_add_u16_saturate((int)DAT_ffffcfa8,1);
+  uVar2 = saturating_add16((int)DAT_ffffcfa8,1);
   if ((DAT_ffffd1c5 != '\x01') && (DAT_ffffcf78 != '\x01')) {
     if (DAT_ffffcfc6 != 1) {
       return (uint)DAT_ffffcfc6;

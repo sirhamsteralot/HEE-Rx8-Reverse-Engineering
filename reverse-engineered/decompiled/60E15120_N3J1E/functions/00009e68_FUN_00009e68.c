@@ -15,7 +15,7 @@ void recovery_finalize_set_pf3_halt(void)
   shutdown_ram_swap_semaphore_mark();
   FUN_00009f0c(0);
   ref_setSR_PARAM(&local_4,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff74e,8,1);
+  gpio_bit_set_clear_16(0xfffff74e,8,1);
   FUN_00002064(local_4);
   interrupt_priorities_zero_all();
   FUN_00003ad8(0);

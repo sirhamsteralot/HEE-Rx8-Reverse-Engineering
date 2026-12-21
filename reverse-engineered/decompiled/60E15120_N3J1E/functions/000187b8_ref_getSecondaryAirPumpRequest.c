@@ -42,7 +42,7 @@ undefined4 secondary_air_solenoid_control(void)
   cStack_8 = candidate_secondary_air_diag_override(uVar1);
   secondary_air_request_final_ffffa960 = cStack_8;
   ref_setSR_PARAM(&local_c,0xe0);
-  ref_setRegister_REG_BIT_VAL(0xfffff754,0x100,cStack_8 == '\x01');
+  gpio_bit_set_clear_16(0xfffff754,0x100,cStack_8 == '\x01');
   uVar1 = FUN_00002064(local_c);
   return uVar1;
 }

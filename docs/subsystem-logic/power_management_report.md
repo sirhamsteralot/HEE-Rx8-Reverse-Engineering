@@ -461,8 +461,8 @@ recovery_finalize_set_pf3_halt():        # 0x9e68
   block-write helpers that pulse the heartbeat (0xb99c ← 0x235c8 ← 0x23740;
   0xd2f6 ← 0x46e08 ← 0x38a18) belong to the E2RAM/flash subsystems; PF3
   (0x9e68/0x9ea2) and the starter-relay output (terminal 5A) belong to the
-  starting/cranking subsystem; the SCI0 input expander is covered by the
-  ignition report. No new ROADMAP items needed — those subsystems are covered.
+  starting/cranking subsystem; the SCI0 input expander is covered by
+  [`input_expander_report.md`](input_expander_report.md). No new ROADMAP items needed — those subsystems are covered.
 - No hardware execution was performed; nothing here flashes a vehicle.
 
 ### 4.7 Related reports

@@ -26,7 +26,7 @@ uint ref_debounceCruiseControlACCELRES(void)
     DAT_ffffbfb9 = 0;
   }
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)DAT_ffffbfc2,1);
+    uVar1 = saturating_add16((int)DAT_ffffbfc2,1);
     DAT_ffffbfc2 = (short)uVar1;
   }
   else {

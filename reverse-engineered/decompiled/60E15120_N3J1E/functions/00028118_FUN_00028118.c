@@ -11,7 +11,7 @@ void misfire_sector_counter(void)
 {
   if (engine_stopped_latch_ffffa41c == '\0') {
     if (DAT_ffffba5c < 0x8000) {
-      DAT_ffffba5c = rx8_add_u16_saturate((int)(short)DAT_ffffba5c,1);
+      DAT_ffffba5c = saturating_add16((int)(short)DAT_ffffba5c,1);
     }
     else {
       DAT_ffffba5c = 0x8000;

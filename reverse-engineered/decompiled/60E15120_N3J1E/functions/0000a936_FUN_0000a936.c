@@ -27,7 +27,7 @@ undefined2 * apv_pwm_service(void)
        puVar1 == (undefined2 *)((int)&vector_Poweron_Reset + 1))) {
       DAT_ffffa1c8 = 0;
       ref_setSR_PARAM(&uStack_2c,0xe0);
-      ref_setRegister_REG_BIT_VAL(0xfffff75e,0x20,1);
+      gpio_bit_set_clear_16(0xfffff75e,0x20,1);
       puVar1 = (undefined2 *)FUN_00002064(uStack_2c);
     }
     if ((apv_pwm_reverse_latched_ffffa1c2 <= DAT_ffffa1be) &&
@@ -35,7 +35,7 @@ undefined2 * apv_pwm_service(void)
        puVar1 == (undefined2 *)((int)&vector_Poweron_Reset + 1))) {
       DAT_ffffa1c9 = 0;
       ref_setSR_PARAM(&local_30,0xe0);
-      ref_setRegister_REG_BIT_VAL(0xfffff75e,0x100,0);
+      gpio_bit_set_clear_16(0xfffff75e,0x100,0);
       puVar1 = (undefined2 *)FUN_00002064(local_30);
     }
   }
@@ -45,14 +45,14 @@ undefined2 * apv_pwm_service(void)
     apv_pwm_reverse_latched_ffffa1c2 = apv_pwm_reverse_ticks_ffffa1c6;
     if (apv_pwm_forward_ticks_ffffa1c4 != 0) {
       ref_setSR_PARAM(auStack_24,0xe0);
-      ref_setRegister_REG_BIT_VAL(0xfffff75e,0x20,0);
+      gpio_bit_set_clear_16(0xfffff75e,0x20,0);
       FUN_00002064(auStack_24[0]);
       DAT_ffffa1c8 = 1;
     }
     puVar1 = &apv_pwm_reverse_latched_ffffa1c2;
     if (apv_pwm_reverse_latched_ffffa1c2 != 0) {
       ref_setSR_PARAM(&uStack_28,0xe0);
-      ref_setRegister_REG_BIT_VAL(0xfffff75e,0x100,1);
+      gpio_bit_set_clear_16(0xfffff75e,0x100,1);
       puVar1 = (undefined2 *)FUN_00002064(uStack_28);
       DAT_ffffa1c9 = 1;
     }

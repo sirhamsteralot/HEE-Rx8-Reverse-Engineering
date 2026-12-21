@@ -54,7 +54,7 @@ undefined4 ch7d_pwm_duty_control_loop(void)
     DAT_ffffb368 = 0;
   }
   else {
-    DAT_ffffb368 = rx8_add_u16_saturate((int)DAT_ffffb368,1);
+    DAT_ffffb368 = saturating_add16((int)DAT_ffffb368,1);
   }
   fVar1 = 0.0;
   uVar2 = rx8_decode_u16_affine(0x43000000,0,(int)DAT_ffffb368);
@@ -79,7 +79,7 @@ undefined4 ch7d_pwm_duty_control_loop(void)
     uVar2 = 1;
   }
   else {
-    uVar2 = rx8_add_u16_saturate((int)(short)DAT_ffffb384,1);
+    uVar2 = saturating_add16((int)(short)DAT_ffffb384,1);
     DAT_ffffb384 = (ushort)uVar2;
   }
   DAT_ffffb36c = snapshot_DAT_ffffaa78;

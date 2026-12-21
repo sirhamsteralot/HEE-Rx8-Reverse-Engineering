@@ -8,7 +8,7 @@ undefined1 * FUN_00053164(void)
 {
   ushort uVar1;
   
-  uVar1 = rx8_add_u16_saturate(0x4e,0x10);
+  uVar1 = saturating_add16(0x4e,0x10);
   if (DAT_ffffd144 == '\x02') {
     if (uVar1 <= DAT_ffffcfaa) {
       DAT_ffffd148 = 0;

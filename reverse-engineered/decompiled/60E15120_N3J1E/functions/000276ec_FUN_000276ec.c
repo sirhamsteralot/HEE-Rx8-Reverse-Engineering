@@ -29,13 +29,13 @@ e2ram_learned_table_cell_learn(undefined4 param_1,undefined4 param_2,undefined4 
     uVar4 = (uint)e2ram_learned_table_cell_index_ffffb6c4;
     if ((&e2ram_learned_table_live_counter_ffffb8f4)[(uint)uVar2 * 0x44 + uVar5] == 0) {
       psVar6 = &e2ram_learned_table_live_counter_ffffb8f4 + (uint)uVar2 * 0x44 + uVar5;
-      puVar1 = (undefined2 *)rx8_add_u16_saturate((int)*psVar6,1,param_3,param_4,psVar6);
+      puVar1 = (undefined2 *)saturating_add16((int)*psVar6,1,param_3,param_4,psVar6);
       *psVar6 = (short)puVar1;
       (&e2ram_learned_table_live_value_ffffb6cc)[(uint)uVar2 * 0x44 + uVar4] = e2ram_learned_correction_value_ffffba2c;
     }
     else {
       psVar6 = &e2ram_learned_table_live_counter_ffffb8f4 + (uint)uVar2 * 0x44 + uVar5;
-      sVar3 = rx8_add_u16_saturate((int)*psVar6,1,param_3,param_4,psVar6);
+      sVar3 = saturating_add16((int)*psVar6,1,param_3,param_4,psVar6);
       *psVar6 = sVar3;
       fVar7 = rx8_first_order_filter
                         (e2ram_learned_correction_value_ffffba2c,(float)(&e2ram_learned_table_live_value_ffffb6cc)[(uint)uVar2 * 0x44 + uVar4],0.031,1e-05

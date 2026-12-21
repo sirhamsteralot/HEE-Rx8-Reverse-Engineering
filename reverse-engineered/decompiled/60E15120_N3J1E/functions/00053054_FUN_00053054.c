@@ -23,7 +23,7 @@ undefined1 * FUN_00053054(void)
   snapshot_DAT_ffffcfa8 = DAT_ffffcfa8;
   fVar7 = DAT_ffffcfe0 - DAT_ffffd14c;
   snapshot_DAT_ffffcfe0 = DAT_ffffcfe0;
-  uVar5 = rx8_add_u16_saturate((int)(short)DAT_ffffcfa8,1);
+  uVar5 = saturating_add16((int)(short)DAT_ffffcfa8,1);
   puVar6 = (undefined1 *)(uint)DAT_ffffcfc6;
   if ((snapshot_DAT_ffffcfaa < uVar5) && (DAT_ffffcfc6 == 1)) {
     DAT_ffffd140 = 0.0;

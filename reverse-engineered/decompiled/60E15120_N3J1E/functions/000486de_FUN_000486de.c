@@ -11,13 +11,13 @@ undefined2 * FUN_000486de(void)
   
   cVar1 = engine_running_flag_ffffaa68;
   if (engine_running_flag_ffffaa68 == '\x01') {
-    puVar2 = (undefined2 *)rx8_add_u16_saturate((int)DAT_ffffccb4,1);
+    puVar2 = (undefined2 *)saturating_add16((int)DAT_ffffccb4,1);
     DAT_ffffccb4 = (short)puVar2;
     DAT_ffffccb6 = 0;
   }
   else {
     DAT_ffffccb4 = 0;
-    puVar2 = (undefined2 *)rx8_add_u16_saturate((int)(short)DAT_ffffccb6,1);
+    puVar2 = (undefined2 *)saturating_add16((int)(short)DAT_ffffccb6,1);
     DAT_ffffccb6 = (ushort)puVar2;
   }
   if ((cVar1 == '\0') && (puVar2 = &DAT_0007c6b8, 5 < DAT_ffffccb6)) {

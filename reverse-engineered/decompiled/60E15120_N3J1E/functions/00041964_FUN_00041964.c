@@ -51,7 +51,7 @@ uint FUN_00041964(void)
     DAT_ffffc954 = 0;
   }
   else {
-    uVar3 = rx8_add_u16_saturate((int)(short)DAT_ffffc954,1);
+    uVar3 = saturating_add16((int)(short)DAT_ffffc954,1);
     DAT_ffffc954 = (ushort)uVar3;
   }
   return uVar3;

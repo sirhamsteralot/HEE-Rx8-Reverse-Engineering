@@ -26,11 +26,11 @@ void vfad_solenoid_control(void)
   vfad_command_ffffc1c4 = candidate_vfad_diag_override(iVar1);
   if (vfad_command_ffffc1c4 == '\x01') {
     ref_setSR_PARAM(auStack_18,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x400,1);
+    gpio_bit_set_clear_16(0xfffff754,0x400,1);
   }
   else {
     ref_setSR_PARAM(&local_1c,0xe0);
-    ref_setRegister_REG_BIT_VAL(0xfffff754,0x400,0);
+    gpio_bit_set_clear_16(0xfffff754,0x400,0);
     auStack_18[0] = local_1c;
   }
   FUN_00002064(auStack_18[0]);

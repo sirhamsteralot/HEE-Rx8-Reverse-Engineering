@@ -148,7 +148,7 @@ LAB_00048c3a:
   DAT_ffffccbb = 0;
   uVar3 = (uint)bVar5;
   if ((uVar3 == 1) && (uVar3 = (uint)DAT_ffffccba, uVar3 == 1)) {
-    uVar3 = rx8_add_u16_saturate((int)(short)DAT_ffffccea,1);
+    uVar3 = saturating_add16((int)(short)DAT_ffffccea,1);
     DAT_ffffccea = (ushort)uVar3;
   }
   else {

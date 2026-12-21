@@ -10,7 +10,7 @@ uint ref_getEngineOffTimer(void)
   
   uVar1 = (uint)engine_stopped_latch_ffffa41c;
   if (uVar1 == 1) {
-    uVar1 = rx8_add_u16_saturate((int)DAT_ffffbf6e,1);
+    uVar1 = saturating_add16((int)DAT_ffffbf6e,1);
     DAT_ffffbf6e = (short)uVar1;
   }
   else {
