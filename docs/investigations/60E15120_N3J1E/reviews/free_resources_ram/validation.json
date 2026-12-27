@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-27",
+  "scope": "free-resources RAM / static-allocation correction (free_resources_report.md, live_tuning_feasibility_report.md, flash-memory-layout.md, ROADMAP.md group F)",
+  "reference_rom": "60E15120_N3J1E",
+  "reference_rom_sha256": "a7cd953c2a87af12ee2814a95c958dc23959d352ef9c5e7f82b8ab8952f264f1",
+  "rom_unchanged": true,
+  "binaries_touched": false,
+  "checks": {
+    "static_reverify_log": {
+      "script": "utilities/scripts/rx8-pcm-pipeline/verify_free_resources_ram.py",
+      "log": "docs/investigations/60E15120_N3J1E/reviews/free_resources_ram/static_reverify_log.txt",
+      "result": "ALL PASS",
+      "raw_word_checks": 70,
+      "sha256_checks": 3,
+      "corpus_roms_censused": 11,
+      "n3j1e_distinct_ram_cells_via_pciliterals": 4546,
+      "regeneration_test": "tests/test_free_resources_ram.py::test_static_reverify_log_is_regenerable"
+    },
+    "emulator_write_tracking": {
+      "script": "utilities/scripts/rx8-pcm-pipeline/ram_write_tracking_selftest_aware.py",
+      "log": "docs/investigations/60E15120_N3J1E/reviews/free_resources_ram/emulator_write_tracking.txt",
+      "profiles": ["60E15120_N3J1E", "60E0G500_N3ZHEC"],
+      "cycles_per_profile": 2000000,
+      "touched_bytes_all": 27904,
+      "touched_bytes_selftest": 27900,
+      "touched_bytes_normal": 303,
+      "selftest_written_coverage_low": "0xffff6000..0xffff7fff (8192 B)",
+      "selftest_written_coverage_volatile": "0xffff9300..0xffffdffb (19708 B)",
+      "normal_writes_inside_pool_0xffff7690_0xffff7fff": 0,
+      "original_method_never_written_window": "0xffff8000..0xffff92ff (4864 B) reproduced",
+      "method_test": "tests/test_free_resources_ram.py::test_emulator_selftest_classification"
+    }
+  },
+  "findings": [
+    "old §10 static-free islands 0xffff8109..0xffff8547 / 0xffff893b..0xffff8d4b / 0xffff87bf..0xffff88ff are live pointer-indexed arrays (N3J1E bases 0xffff8108 cell=base+8*i+0x220*bank i<68 bank<2, and 0xffff8908 21 entries x 0x34; N3ZHEC direct cells 0xffff810c/8114/811c/8124/812c/8130, 0xffff8962, and 11 cells 0xffff87c0..0xffff87e2)",
+    "idle-boot write tracking measured the boot RAM self-test: 27900 of 27904 touched bytes are self-test writes (save/march/restore of 0xffff6000..0xffff7fff + march#1/DMAC0 zero-fill of 0xffff9300..0xffffdffb); only 303 bytes written by everything else in 2M cycles",
+    "candidate shadow pool 0xffff7690..0xffff7fff (2416 B): zero fixed static references corpus-wide except two 0xffff7fff bound/mask literals, zero post-self-test emulator writes; caveats: boot-self-test-written then restored, 0xffff768c below it is dual-purpose (errno writes 0x44e/0x44d/0x44c + app-entry SP value via 0x4c7c), one signed-indexed site 0x34ac has theoretical reach to 0xffff772c, runtime drive-cycle usage unmeasured",
+    "RTOS contexts are 8 B x 19 = 0xffff7408..0xffff749f (task table 0x4990 stride 16, count word 0x493c = 0x13), not a 644 B TCB block",
+    "service-table patch must insert before the 0xff sentinel and relocate it (dispatcher 0x68dac stops at first 0xff service byte, pool 0x68ec4); replacing the sentinel at 0x5ec90 in place continues the scan into pool data at 0x5ec9c"
+  ],
+  "artifacts_corrected": [
+    "docs/investigations/60E15120_N3J1E/labeling/free_resources_report.md",
+    "docs/investigations/60E15120_N3J1E/labeling/live_tuning_feasibility_report.md",
+    "docs/architecture/flash-memory-layout.md",
+    "ROADMAP.md"
+  ],
+  "tests": "tests/test_free_resources_ram.py (3 passed)"
+}

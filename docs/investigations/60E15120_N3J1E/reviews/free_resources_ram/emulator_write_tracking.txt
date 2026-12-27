@@ -1,0 +1,58 @@
+# self-test-aware RAM write tracking log
+# produced by utilities/scripts/rx8-pcm-pipeline/ram_write_tracking_selftest_aware.py
+# cycles per profile: 2000000; self-test PC ranges: 0x0d518..0x0d673, 0x04c70..0x04c83
+# classification: a RAM write is "self-test" when the issuing pc is inside
+# those ranges; everything else (os_init, task init, idle loop, interrupts)
+# is "normal". Interrupts firing mid-self-test with an outside pc would be
+# misclassified as normal (none observed at boot).
+
+== profile 60E15120_N3J1E (2000000 cycles) ==
+stop: cycle limit 2000000 reached; final pc = 0x00003dac
+touched bytes: all=27904 normal=303 self-test=27900 of 32768
+
+-- never-written runs >= 32 B, ALL writes counted (original method)
+   0xffff8000..0xffff92ff (4864 B)
+-- never-written runs >= 32 B, EXCLUDING boot self-test writes (new method)
+   0xffff6000..0xffff73e7 (5096 B), 0xffff74a2..0xffff75f7 (342 B), 0xffff768c..0xffffa16b (10976 B), 0xffffa16d..0xffffdf47 (15835 B), 0xffffdfb8..0xffffdfe3 (44 B)
+   (interpretation: these runs are NOT free space - the task-stack region
+   0xffff6000..0xffff7407 and the DMAC-zeroed volatile region only appear
+   unwritten because the emulator scheduler does not fire autonomously;
+   see the review README for the region-by-region reading)
+-- self-test WRITTEN coverage, 0xffff6000..0xffff8000 (save/march/restore)
+   0xffff6000..0xffff7fff (8192 B)
+-- self-test WRITTEN coverage, 0xffff9300..0xffffe000 (march #1 + DMAC0 zero-fill)
+   0xffff9300..0xffffdffb (19708 B)
+-- normal (post-self-test) WRITTEN coverage, whole RAM
+   0xffff73e8..0xffff7408 (33 B), 0xffff740a..0xffff740b (2 B), 0xffff7410..0xffff7410 (1 B), 0xffff7412..0xffff7413 (2 B), 0xffff7418..0xffff7418 (1 B), 0xffff741a..0xffff741b (2 B), 0xffff7420..0xffff7420 (1 B), 0xffff7422..0xffff7423 (2 B), 0xffff7428..0xffff7428 (1 B), 0xffff742a..0xffff742b (2 B), 0xffff7430..0xffff7430 (1 B), 0xffff7432..0xffff7433 (2 B), 0xffff7438..0xffff7438 (1 B), 0xffff743a..0xffff743b (2 B), 0xffff7440..0xffff7440 (1 B), 0xffff7442..0xffff7443 (2 B), 0xffff7448..0xffff7448 (1 B), 0xffff744a..0xffff744b (2 B), 0xffff7450..0xffff7450 (1 B), 0xffff7452..0xffff7453 (2 B), 0xffff7458..0xffff7458 (1 B), 0xffff745a..0xffff745b (2 B), 0xffff7460..0xffff7460 (1 B), 0xffff7462..0xffff7463 (2 B), 0xffff7468..0xffff7468 (1 B), 0xffff746a..0xffff746b (2 B), 0xffff7470..0xffff7470 (1 B), 0xffff7472..0xffff7473 (2 B), 0xffff7478..0xffff7478 (1 B), 0xffff747a..0xffff747b (2 B), 0xffff7480..0xffff7480 (1 B), 0xffff7482..0xffff7483 (2 B), 0xffff7488..0xffff7488 (1 B), 0xffff748a..0xffff748b (2 B), 0xffff7490..0xffff7490 (1 B), 0xffff7492..0xffff7493 (2 B), 0xffff7498..0xffff7498 (1 B), 0xffff749a..0xffff749b (2 B), 0xffff74a0..0xffff74a1 (2 B), 0xffff75f8..0xffff75f9 (2 B), 0xffff7616..0xffff761b (6 B), 0xffff761e..0xffff761f (2 B), 0xffff7622..0xffff7623 (2 B), 0xffff7626..0xffff7629 (4 B), 0xffff7638..0xffff7639 (2 B), 0xffff763c..0xffff7653 (24 B), 0xffff7658..0xffff7665 (14 B), 0xffff7668..0xffff767b (20 B), 0xffff7680..0xffff768b (12 B), 0xffffa16c..0xffffa16c (1 B), 0xffffdf48..0xffffdf49 (2 B), 0xffffdf4c..0xffffdf9f (84 B), 0xffffdfa8..0xffffdfa8 (1 B), 0xffffdfb0..0xffffdfb7 (8 B), 0xffffdfe4..0xffffdfff (28 B)
+-- normal (post-self-test) writes inside pool 0xffff7690..0xffff7fff: 0
+-- of those, inside the 0x34ac indexed-site static reach (..0xffff772c): 0
+-- DMAC transfers (cycle, ch, sar, dar, count): [(104751, 0, 4294939392, 4294939392, 4927)]
+   (emulator DMAC model copies count BYTES; hardware 32-bit mode with
+   CHCR 0x1f0128 copies count LONGWORDS - emulator fidelity gap, the
+   march #1 CPU writes cover the full volatile region in emulation anyway)
+
+== profile 60E0G500_N3ZHEC (2000000 cycles) ==
+stop: cycle limit 2000000 reached; final pc = 0x00003dac
+touched bytes: all=27904 normal=303 self-test=27900 of 32768
+
+-- never-written runs >= 32 B, ALL writes counted (original method)
+   0xffff8000..0xffff92ff (4864 B)
+-- never-written runs >= 32 B, EXCLUDING boot self-test writes (new method)
+   0xffff6000..0xffff73e7 (5096 B), 0xffff74a2..0xffff75f7 (342 B), 0xffff768c..0xffffa16b (10976 B), 0xffffa16d..0xffffdf47 (15835 B), 0xffffdfb8..0xffffdfe3 (44 B)
+   (interpretation: these runs are NOT free space - the task-stack region
+   0xffff6000..0xffff7407 and the DMAC-zeroed volatile region only appear
+   unwritten because the emulator scheduler does not fire autonomously;
+   see the review README for the region-by-region reading)
+-- self-test WRITTEN coverage, 0xffff6000..0xffff8000 (save/march/restore)
+   0xffff6000..0xffff7fff (8192 B)
+-- self-test WRITTEN coverage, 0xffff9300..0xffffe000 (march #1 + DMAC0 zero-fill)
+   0xffff9300..0xffffdffb (19708 B)
+-- normal (post-self-test) WRITTEN coverage, whole RAM
+   0xffff73e8..0xffff7408 (33 B), 0xffff740a..0xffff740b (2 B), 0xffff7410..0xffff7410 (1 B), 0xffff7412..0xffff7413 (2 B), 0xffff7418..0xffff7418 (1 B), 0xffff741a..0xffff741b (2 B), 0xffff7420..0xffff7420 (1 B), 0xffff7422..0xffff7423 (2 B), 0xffff7428..0xffff7428 (1 B), 0xffff742a..0xffff742b (2 B), 0xffff7430..0xffff7430 (1 B), 0xffff7432..0xffff7433 (2 B), 0xffff7438..0xffff7438 (1 B), 0xffff743a..0xffff743b (2 B), 0xffff7440..0xffff7440 (1 B), 0xffff7442..0xffff7443 (2 B), 0xffff7448..0xffff7448 (1 B), 0xffff744a..0xffff744b (2 B), 0xffff7450..0xffff7450 (1 B), 0xffff7452..0xffff7453 (2 B), 0xffff7458..0xffff7458 (1 B), 0xffff745a..0xffff745b (2 B), 0xffff7460..0xffff7460 (1 B), 0xffff7462..0xffff7463 (2 B), 0xffff7468..0xffff7468 (1 B), 0xffff746a..0xffff746b (2 B), 0xffff7470..0xffff7470 (1 B), 0xffff7472..0xffff7473 (2 B), 0xffff7478..0xffff7478 (1 B), 0xffff747a..0xffff747b (2 B), 0xffff7480..0xffff7480 (1 B), 0xffff7482..0xffff7483 (2 B), 0xffff7488..0xffff7488 (1 B), 0xffff748a..0xffff748b (2 B), 0xffff7490..0xffff7490 (1 B), 0xffff7492..0xffff7493 (2 B), 0xffff7498..0xffff7498 (1 B), 0xffff749a..0xffff749b (2 B), 0xffff74a0..0xffff74a1 (2 B), 0xffff75f8..0xffff75f9 (2 B), 0xffff7616..0xffff761b (6 B), 0xffff761e..0xffff761f (2 B), 0xffff7622..0xffff7623 (2 B), 0xffff7626..0xffff7629 (4 B), 0xffff7638..0xffff7639 (2 B), 0xffff763c..0xffff7653 (24 B), 0xffff7658..0xffff7665 (14 B), 0xffff7668..0xffff767b (20 B), 0xffff7680..0xffff768b (12 B), 0xffffa16c..0xffffa16c (1 B), 0xffffdf48..0xffffdf49 (2 B), 0xffffdf4c..0xffffdf9f (84 B), 0xffffdfa8..0xffffdfa8 (1 B), 0xffffdfb0..0xffffdfb7 (8 B), 0xffffdfe4..0xffffdfff (28 B)
+-- normal (post-self-test) writes inside pool 0xffff7690..0xffff7fff: 0
+-- of those, inside the 0x34ac indexed-site static reach (..0xffff772c): 0
+-- DMAC transfers (cycle, ch, sar, dar, count): [(104751, 0, 4294939392, 4294939392, 4927)]
+   (emulator DMAC model copies count BYTES; hardware 32-bit mode with
+   CHCR 0x1f0128 copies count LONGWORDS - emulator fidelity gap, the
+   march #1 CPU writes cover the full volatile region in emulation anyway)
+
