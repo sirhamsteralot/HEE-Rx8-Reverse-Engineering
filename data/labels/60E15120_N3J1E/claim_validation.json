@@ -135,7 +135,8 @@
       "labeling/free_resources_report.md": {
         "reg_pairs": 0,
         "call_claims": 0,
-        "pool_claims": 0
+        "pool_claims": 0,
+        "word_assigns": 1
       },
       "labeling/live_tuning_feasibility_report.md": {
         "reg_pairs": 0,
@@ -291,6 +292,11 @@
         "word_assigns": 20
       },
       "reviews/emissions_monitor_framework/README.md": {
+        "reg_pairs": 0,
+        "call_claims": 0,
+        "pool_claims": 0
+      },
+      "reviews/free_resources_ram/README.md": {
         "reg_pairs": 0,
         "call_claims": 0,
         "pool_claims": 0

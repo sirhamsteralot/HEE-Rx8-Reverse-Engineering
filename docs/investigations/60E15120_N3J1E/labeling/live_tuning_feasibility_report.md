@@ -8,7 +8,11 @@ back the numbers: ROM-byte scans (free flash), emulator boots of the real ROM
 (`utilities/scripts/emu/`, 2M cycles to the idle loop 0x3dac, RAM-write
 tracking — free RAM at idle), and a static allocation analysis of the
 disassembly (every code-reachable RAM reference — see
-[free_resources_report.md](free_resources_report.md) §10).
+[free_resources_report.md](free_resources_report.md) §10). **Both RAM methods
+are corrected** (boot self-test dominance of the write tracking; the §10
+"static-free islands" are live pointer-indexed arrays) — evidence:
+[reviews/free_resources_ram](../reviews/free_resources_ram/README.md); the
+corrected figures are quoted below.
 
 **Related reports:** [uds_mode22_dispatch_report.md](../uds_mode22_dispatch_report.md)
 (service/PID tables, checksum D3, seed/key D4, SBL flash path),
@@ -38,8 +42,11 @@ is fully reversed and the ROM has measured free space.
   the DLC (PCM terminals 4S CAN_L / 4V CAN_H), so a J2534 pass-through cable is
   the PC link on a real car.
 - **Tier 1 — fast block logging patch: feasible, small.** A code cave (measured
-  free flash, §3) adds a custom service (replace the 0xff terminator record at
-  0x5ec90 in a patched image) that streams a hot-RAM block as multi-frame ISO-TP,
+  free flash, §3) adds a custom service — inserted **before** the 0xff
+  terminator record at 0x5ec90 with the terminator relocated after it (the
+  dispatcher stops at the first 0xff service byte, so replacing the terminator
+  in place would let the scan run on into the pool data at 0x5ec9c) — that
+  streams a hot-RAM block as multi-frame ISO-TP,
   or the tool simply uses 0x23 block reads. This is exactly the "fast RAM
   logging" patch already planned as ROADMAP F item 1.
 - **Tier 2 — live tuning (writes while the engine runs): no stock write path,
@@ -55,15 +62,22 @@ is fully reversed and the ROM has measured free space.
   (0x3dc70/0x3dcd0) under the critical-section pair 0x3920/0x3934, aimed at a
   **RAM shadow of selected calibration tables** (descriptor `data_ptr` repointed
   to RAM, buffer initialized from flash at boot by a cave hook in the init
-  chain — the same cave pattern the existing patchers use). RAM budget is the
-  binding constraint: a 2M-cycle emulator boot never writes
-  **0xffff8000–0xffff92ff (4,864 B)**, and the static allocation analysis removes
-  the 308 B of that window the code can still reference (EEPROM mirror
-  0xffff8000–0xffff80ff, DTC master `dtc_master_table_21` 0xffff87b0, …), leaving **3,852 B
-  static-free, largest contiguous run 1,087 B (0xffff8109–0xffff8547)** — enough
-  to shadow one hot 3D table or several smaller tables/scalars, not the whole
-  80 KiB cal region. Corpus-wide cross-check: the same window and per-ROM
-  free-flash budgets 899 B–21,956 B on all 11 ROMs, in
+  chain — the same cave pattern the existing patchers use, running after the
+  boot RAM self-test). RAM budget is the binding constraint, and its figures
+  are corrected ([free_resources_report.md](free_resources_report.md) §10,
+  evidence [reviews/free_resources_ram](../reviews/free_resources_ram/README.md)):
+  the keep-alive window 0xffff8000–0xffff92ff that a 2M-cycle boot never writes
+  (4,864 B) is **not** free — its large runs are live pointer-indexed arrays
+  (bases 0xffff8108 and 0xffff8908) — and the write-tracking measurement itself
+  is dominated by the boot self-test (27,900 of 27,904 touched bytes). The
+  candidate shadow region is **0xffff7690–0xffff7fff (2,416 B)** below the
+  window: zero fixed static references corpus-wide and zero post-self-test
+  emulator writes, but written-and-restored at every boot, dual-purpose cell
+  0xffff768c below it, one signed-indexed site with theoretical reach into its
+  lower edge, and runtime drive-cycle usage unmeasured — enough to shadow one
+  hot 3D table or several smaller tables/scalars once runtime-verified, not the
+  whole 80 KiB cal region. Corpus-wide cross-check: per-ROM free-flash budgets
+  899 B–21,956 B on all 11 ROMs, in
   [free_resources_report.md](free_resources_report.md).
 - **Checksum is not a blocker.** The app CVN is a runtime-computed dual-u16
   additive sum over 0x2000–0x7ffff (skipping hole 0x7fb00–0x7fb7f), stored to
@@ -91,8 +105,11 @@ RomRaider Logger already does), and with the known Mazda seed/key it can even
 dump any memory address. What it *cannot* do today is accept changes while
 running — the firmware has no "write memory" diagnostic command, and its
 calibration tables live in flash, which the CPU cannot write at runtime. The
-study shows there is enough spare flash (~2.2 KiB of code caves) and spare RAM
-(~1 KiB contiguous once code-referenced cells are excluded) to add both: a
+study shows there is enough spare flash (~2.2 KiB of code caves) and a candidate
+spare-RAM region (0xffff7690–0xffff7fff, 2,416 B, unreferenced statically and
+untouched post-boot in the emulator, but runtime-unverified and written by the
+boot self-test at every power-on — the old "~1 KiB contiguous in the
+keep-alive window" figure was wrong: that window is live arrays) to add both: a
 small patch that (1) copies the handful of tables you actually tune into RAM at
 startup, (2) points the firmware's table lookups at those RAM copies, and (3)
 adds a "write these bytes to that RAM area" diagnostic command with a strict
@@ -118,16 +135,20 @@ at 20–50 Hz plus occasional table writes.
 #        23 01 06 <addr32> <size8> -> 63 <data...>         (0x5b750, range-checked)
 # PC tool: J2534 passthrough on the car; emulator obd_port.py TCP for dev/validation
 #
-# ---- Tier 1: fast logging patch (ROADMAP F item 1) ----
-# patched ROM: service table record {0xff terminator @0x5ec90} -> cave handler in free run
+# ---- Tier 1: fast logging patch ----
+# patched ROM: new service record inserted BEFORE the 0xff terminator @0x5ec90
+#   (terminator relocated after it; the dispatcher stops at the first 0xff
+#   service byte, pool 0x68ec4) -> cave handler in free run
 #   cave: on request, pack hot-RAM block (e.g. 0xffffa000-0xffffdfff subset) and emit
 #         multi-frame ISO-TP on 0x7e8 via the stock TX path (0x4e00c / 0x67e1c)
 #   (or unpatched: repeated 23 block reads of the same RAM range)
 #
 # ---- Tier 2: live tuning patch ----
 # patched ROM pieces (all fit in measured caves, §3):
-#   a) boot hook: repoint one pool word in the init chain (patcher cave pattern) ->
-#      cave copies selected flash tables -> RAM shadow (largest free runs §3),
+#   a) boot hook: repoint one pool word in the init chain (patcher cave pattern,
+#      running AFTER the boot RAM self-test 0xd518..0xd673) ->
+#      cave copies selected flash tables -> RAM shadow (candidate pool
+#      0xffff7690..0xffff7fff, §3 + free_resources_report.md §10),
 #      and rewrites those tables' descriptor data_ptr (flash, >HBBII / >HHIIIB)
 #      to point at the RAM shadow. lookup_2d/3d_descriptor_scaled (0x2068/0x20dc)
 #      follow the pointer at call time -> engine now reads the RAM copy.
@@ -155,7 +176,7 @@ at 20–50 Hz plus occasional table writes.
 
 | What | Address | Detail |
 |---|---|---|
-| UDS service dispatch table | 0x5eb40 | 29 × 12 B `{svc<<24, handler, session-mask}`, terminator 0xff → nop stub 0x6689a at 0x5ec90 — the natural insertion point for a patched write service |
+| UDS service dispatch table | 0x5eb40 | 29 × 12 B `{svc<<24, handler, session-mask}`, terminator 0xff → nop stub 0x6689a at 0x5ec90 — a patched service must be inserted **before** the terminator with the terminator relocated after it (the dispatcher at 0x68dac stops at the first 0xff service byte, pool 0x68ec4; replacing the terminator in place lets the scan run on into the pool data at 0x5ec9c) |
 | Mode 22 PID table | 0x5f10c | 99 × 12 B records; most mask 0xfffc (default session) — stock live logging |
 | Service 0x23 (read memory) | 0x5b750 | sub 01 06, requires 0x27 unlock (NRC 0x33) + address range check — stock arbitrary read |
 | Write helpers (firmware's own) | 0x3dc70 / 0x3dcd0 / 0x3dd16 | `ref_updateMemoryAtAddress_8bit/float`, `ref_validateAddressCopy_8bit` — reuse in cave handler |
@@ -182,19 +203,23 @@ CVN-neutral. A boot-copy hook + write-service handler + dispatch record fits
 comfortably in the 928 B + 196 B runs.
 
 Free RAM (emulator measurement: 2M-cycle boot to idle 0x3dac with per-byte write
-tracking; "never written" after boot):
+tracking; "never written" after boot — **corrected**, see
+[free_resources_report.md](free_resources_report.md) §10 and
+[reviews/free_resources_ram](../reviews/free_resources_ram/README.md)):
 
 | Run | Length | Note |
 |---|---:|---|
-| 0xffff8000–0xffff92ff | 4,864 B | only never-written run ≥32 B in the 32 KiB RAM (idle boot) |
-| — excl. 8 labeled cells (0xffff8038/`inferred_ram_807c_ffff807c` 0xffff807c/`inferred_ram_8788_ffff8788` 0xffff8788/`dtc_master_table_21` 0xffff87b0/`dtc_master_current_index` 0xffff8900/`distance_mil_on_ffff90f4` 0xffff90f4/`inferred_ram_90fc_ffff90fc` 0xffff90fc/0xffff9150) | | idle-boot largest contiguous: 0xffff8901–0xffff90f3 (2,035 B), 0xffff807d–0xffff8787 (1,803 B) |
-| — excl. the further 308 B the static analysis shows are code-referenced | 3,852 B | static-free; largest contiguous: **0xffff8109–0xffff8547 (1,087 B)**, 0xffff893b–0xffff8d4b (1,041 B) — see [free_resources_report.md](free_resources_report.md) §10 |
+| 0xffff8000–0xffff92ff | 4,864 B | only never-written run ≥32 B in the 32 KiB RAM (idle boot, all writes counted) — but the boot is dominated by the RAM self-test (27,900 of 27,904 touched bytes are self-test writes, only 303 normal), so this measures self-test coverage, not runtime usage |
+| — excl. 8 labeled cells (0xffff8038/`inferred_ram_807c_ffff807c` 0xffff807c/`inferred_ram_8788_ffff8788` 0xffff8788/`dtc_master_table_21` 0xffff87b0/`dtc_master_current_index` 0xffff8900/`distance_mil_on_ffff90f4` 0xffff90f4/`inferred_ram_90fc_ffff90fc` 0xffff90fc/0xffff9150) | | idle-boot largest contiguous: 0xffff8901–0xffff90f3 (2,035 B), 0xffff807d–0xffff8787 (1,803 B) — **not free**: the window's large runs are live pointer-indexed arrays (bases 0xffff8108 / 0xffff8908; N3ZHEC also references 0xffff87c0..0xffff87e2 directly) — resource report §10 |
+| 0xffff7690–0xffff7fff | 2,416 B | **candidate shadow pool**: zero fixed static references corpus-wide (only two 0xffff7fff bound/mask literals per ROM), zero post-self-test emulator writes; caveats: written+restored at every boot by the self-test, dual-purpose cell 0xffff768c below it (errno writes + app-entry SP value), one signed-indexed site (0x34ac) with theoretical reach to 0xffff772c, runtime drive-cycle usage unmeasured |
 
-~1 KiB contiguous is statically free (0xffff8109–0xffff8547) — enough for one
-16×16 f32 3D table or a set of smaller 2D tables / scalars, i.e. live-tune
+The candidate pool 0xffff7690–0xffff7fff (2,416 B) fits one 16×16 f32 3D table
+(1,024 B) plus axes, or a set of smaller 2D tables / scalars, i.e. live-tune
 the hot tables (fuel, ignition, knock clamps, limiter), not the whole cal
-region. Re-measure under drive-cycle replay
-before committing to addresses (idle boot may under-use RAM — see §9).
+region — **once its runtime safety is verified on hardware** (the emulator
+cannot measure runtime usage; see §9). The keep-alive window must not be used.
+Re-measure under drive-cycle conditions on hardware before committing to
+addresses (see §9).
 
 CAN bandwidth (estimate, not measured on a real bus): typ. 500 kbit/s → an
 8-byte classic frame ≈ 130 µs → ~7.5k frames/s theoretical; one Mode 22
@@ -209,14 +234,25 @@ of Hz. Polling ~30 values at 20–50 Hz is comfortably within budget.
 None — this is a feasibility study; no labels changed. All cited labels already
 exist in `data/labels/60E15120_N3J1E/` (see the related reports in the header).
 
-## 5. Corrections made in this pass
+## 5. Corrections
 
-None to existing labels. One refinement to this report's own earlier figure:
-the idle-boot free-RAM window (4,864 B) was first quoted as ~2 KiB contiguous
-usable; the static allocation analysis
-([free_resources_report.md](free_resources_report.md) §10) showed 308 B of it
-are still code-referenced, so the usable figure is 3,852 B, largest contiguous
-1,087 B. §1/§3/§10 quote the corrected numbers.
+None to existing labels. Corrections to this report's own RAM figures, each
+proven in [reviews/free_resources_ram](../reviews/free_resources_ram/README.md)
+and [free_resources_report.md](free_resources_report.md) §10:
+
+- The idle-boot free-RAM window (4,864 B) was first quoted as ~2 KiB contiguous
+  usable, then as 3,852 B static-free (largest contiguous 1,087 B) after
+  removing 308 B of code-referenced cells. Both are wrong: the window's large
+  runs are live pointer-indexed arrays (bases 0xffff8108 / 0xffff8908), so no
+  large contiguous static-free run exists inside it.
+- The write-tracking measurement is dominated by the boot RAM self-test
+  (27,900 of 27,904 touched bytes are self-test writes; 303 normal), so
+  "never written at idle" figures measure self-test coverage, not runtime usage.
+- The candidate shadow region is 0xffff7690–0xffff7fff (2,416 B) with the
+  caveats listed in §3/§9; the service-record insertion mechanics (insert
+  before the 0xff terminator, relocate it) are corrected in §1/§2/§3.
+
+§1/§1a/§2/§3/§9/§10 quote the corrected numbers.
 
 ## 6. Files
 
@@ -234,10 +270,21 @@ are still code-referenced, so the usable figure is 3,852 B, largest contiguous
   RAM bytes; largest free runs computed excluding the labeled cells listed.
   Re-measured corpus-wide (all 11 ROMs, free-flash scan + per-ROM boot) in
   [free_resources_report.md](free_resources_report.md) §7 — every figure quoted
-  above for 60E15120_N3J1E matches that scan exactly. The static allocation
-  analysis of the disassembly (resource report §10) was re-run deterministically
-  from the committed `firmware_disassembly.asm` and produced the 308 B
-  code-referenced correction quoted above.
+  above for 60E15120_N3J1E matches that scan exactly. **Correction:** a
+  PC-attributed re-run
+  (`utilities/scripts/rx8-pcm-pipeline/ram_write_tracking_selftest_aware.py`,
+  profiles 60E15120_N3J1E + 60E0G500_N3ZHEC, identical results) shows 27,900 of
+  the 27,904 touched bytes are boot self-test writes and only 303 are normal
+  (post-self-test) writes, with zero normal writes inside the candidate pool
+  0xffff7690–0xffff7fff; log
+  [reviews/free_resources_ram/emulator_write_tracking.txt](../reviews/free_resources_ram/emulator_write_tracking.txt).
+  The static allocation analysis of the disassembly (resource report §10) was
+  re-run deterministically from the committed `firmware_disassembly.asm`
+  (4,546 point refs reproduced exactly) and its stride-indexed-array blind spot
+  is proven and documented in resource report §10; static evidence log
+  [reviews/free_resources_ram/static_reverify_log.txt](../reviews/free_resources_ram/static_reverify_log.txt)
+  (`utilities/scripts/rx8-pcm-pipeline/verify_free_resources_ram.py`, ALL PASS,
+  regeneration test `tests/test_free_resources_ram.py`).
 - Stock-read-path claims rest on executed tests, not just statics:
   `tests/test_phase1_dynamic.py::test_mode22_dispatch_full_sweep` (all 99 PIDs
   through the ROM's own 0x5774c), `test_uds_service_router_routes` (15 services
@@ -299,10 +346,16 @@ requires TSV-alias rows in this table.)
 
 ## 9. Limits
 
-- **Free-RAM figure is an idle-boot lower bound of usage.** The 2M-cycle boot
-  parks in idle 0x3dac; under a real drive cycle more RAM may be touched. Before
-  picking shadow addresses, re-run the write-tracking measurement with
-  `hee_replay_load`/`hee_replay_step` over `data/logs/rx8-666p/*.csv`.
+- **Free-RAM figures are boot-coverage figures, not runtime usage.** The
+  2M-cycle boot parks in idle 0x3dac, but 27,900 of its 27,904 touched bytes
+  are boot self-test writes and only 303 are written by everything else — the
+  emulator scheduler does not fire autonomously, so runtime RAM usage is not
+  exercised at all. Before picking shadow addresses, measure runtime usage on
+  hardware under a drive cycle (replay-based measurement
+  (`hee_replay_load`/`hee_replay_step` over `data/logs/rx8-666p/*.csv`) does
+  not lift this limit while the scheduler gap stands); the candidate pool
+  0xffff7690–0xffff7fff additionally carries the §3 caveats (boot-self-test
+  writes, dual-purpose 0xffff768c, the 0x34ac indexed-site reach).
 - **Free-flash runs are per-ROM.** The runs in §3 are for 60E15120_N3J1E;
   corpus-wide budgets are 899 B–21,956 B app free
   ([free_resources_report.md](free_resources_report.md) §3); the patchers
@@ -330,19 +383,23 @@ requires TSV-alias rows in this table.)
 [free_resources_report.md](free_resources_report.md) measured all 11 unique
 ROMs; the effect on this study's verdict:
 
-- **Verdict unchanged, confidence up: feasible on every ROM in the corpus, not
-  just the reference ROM.** The Tier-2 design's binding constraint is RAM, and
-  the idle-boot free-RAM window is *identical* on all 11 ROMs (never-written
-  0xffff8000–0xffff92ff 4,864 B). The static allocation analysis
-  ([free_resources_report.md](free_resources_report.md) §10) then removes the
-  308 B of that window that code can still reference (EEPROM mirror at
-  0xffff8000–0xffff80ff, DTC master `dtc_master_table_21` 0xffff87b0, …), leaving **3,852 B
-  static-free, largest contiguous 1,087 B (0xffff8109–0xffff8547) + 1,041 B
-  (0xffff893b–0xffff8d4b)** — the shadow budget is ~1 KiB contiguous per run:
-  one 16×16 f32 table, or several smaller hot tables/scalars, and it ports to
-  every ROM (each has 137–180 latent literals in the same window). Stacks are
-  not a conflict: worst-case static chain ≈10.3 KB from reset SP 0xffffdfa0
-  bottoms out ≈`inferred_ram_b584_ffffb584` 0xffffb584, above the window.
+- **Verdict restated: Tier 2 remains plausible on every ROM, but its RAM budget
+  is now a candidate region pending on-hardware runtime verification, not a
+  proven budget.** The Tier-2 design's binding constraint is RAM. The idle-boot
+  free-RAM window is *identical* on all 11 ROMs (never-written
+  0xffff8000–0xffff92ff 4,864 B), but that window is **not usable**: its large
+  runs are live pointer-indexed arrays (bases 0xffff8108 / 0xffff8908; N3ZHEC
+  also references 0xffff87c0..0xffff87e2 directly) — resource report §10. The
+  candidate shadow region is **0xffff7690–0xffff7fff (2,416 B)** below the
+  window: zero fixed static references corpus-wide (each ROM still has 137–180
+  latent literals in the keep-alive window) and zero post-self-test emulator
+  writes, porting to every ROM at static level — but written+restored at every
+  boot, with the §3 caveats, and runtime drive-cycle usage unmeasured (the
+  emulator cannot measure it, §9). Stacks are not a conflict for the pool:
+  worst-case static chain ≈10.3 KB from reset SP 0xffffdfa0 bottoms out
+  ≈`inferred_ram_b584_ffffb584` 0xffffb584, above both the window and the pool
+  (the app entry also installs SP = 0xffff768c below the pool during early
+  init, growing down).
 - **Flash cave budget is per-ROM (899 B–21,956 B app) but never a blocker for
   the patch size needed.** The Tier-1/Tier-2 patch (boot-copy hook + write
   service handler + one dispatch record) needs a few hundred bytes of code. The
@@ -365,8 +422,9 @@ ROMs; the effect on this study's verdict:
   family-A set), then propagate per ROM using the resource scan's cave table +
   the existing cross-ROM label pipeline; expect no redesign, only per-ROM cave
   and checksum-hole verification.
-- Remaining caveat, unchanged: all free-RAM numbers are idle-boot measurements;
-  re-measure under drive-cycle replay before fixing shadow addresses.
+- Remaining caveat, strengthened: all free-RAM numbers are boot-coverage
+  measurements (self-test-dominated); runtime usage must be measured on
+  hardware under a drive cycle before fixing shadow addresses (§9).
 
 ## 11. Related subsystems / next steps
 

@@ -277,10 +277,15 @@ flash before any read), not the test path.
 - **F item 3 (study done, implementation open)** — live-tuning feasibility:
   stock ROM already supports live logging (Mode 22 PIDs + UDS 0x23 after 0x27
   unlock); live *writes* need a patch (no 0x2E; app 0x34/0x36/0x37 are stubs) —
-  RAM-shadow of hot cal tables (idle-free window 0xffff8000–0xffff92ff 4,864 B on
-  all 11 ROMs; 3,852 B static-free after removing code-referenced cells, largest
-  contiguous 1,087 B at 0xffff8109–0xffff8547) + write service in a code cave
-  (per-ROM app free flash 899 B–21,956 B; 196 B cave 0x7fb8c–0x7fc4f on all ROMs)
+  RAM-shadow of hot cal tables (candidate pool 0xffff7690–0xffff7fff, 2,416 B,
+  same on all 11 ROMs at static level; the earlier keep-alive-window budget was
+  withdrawn — that window's large runs are live pointer-indexed arrays and the
+  idle-boot write tracking is boot-self-test-dominated, see
+  [free_resources_report.md](docs/investigations/60E15120_N3J1E/labeling/free_resources_report.md)
+  §10; runtime verification on hardware still open) + write service in a code
+  cave (inserted before the 0xff service-table terminator, which must be
+  relocated; per-ROM app free flash 899 B–21,956 B; 196 B cave 0x7fb8c–0x7fc4f
+  on all ROMs)
   + PC tool over CAN/ISO-TP (J2534 on car, emulator TCP port in dev).
   See [live_tuning_feasibility_report.md](docs/investigations/60E15120_N3J1E/labeling/live_tuning_feasibility_report.md)
   + [free_resources_report.md](docs/investigations/60E15120_N3J1E/labeling/free_resources_report.md).
