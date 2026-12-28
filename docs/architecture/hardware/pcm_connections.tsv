@@ -6,14 +6,14 @@ Coolant level switch	4T	B1-11 A	10	as drawn	Documented harness connection
 Clutch pedal position switch	4F	B1-12	10	MT only	Documented harness connection
 Brake switch	4P	F3-07	10	as drawn	Documented harness connection
 Accelerator pedal sensor	4X;5AE;5C;4Y;5AB;5F	B1-14 A;B;C;D;E;F respectively	12	as drawn	Documented harness connections; individual signal roles not assigned
-Variable fresh air duct solenoid	5Z	B1-15	12	high power only	Documented harness connection	5Z=– ³
+Variable fresh air duct solenoid	5Z	B1-15	12	high power only	Documented harness connection	5Z=O ³
 MAF assembly	5U;5N;5K;4U	B1-16 B;C;D;E respectively	12	as drawn	Documented harness connections; assembly signal roles not assigned
 Barometric pressure sensor	4K;5S;4U	B1-17 B;A;C respectively	12	as drawn	Documented reference;signal;ground connections
 Throttle body	1B;1C;2F;1M;1Q;1J	B1-19 A;B;C;D;E;F respectively	14	as drawn	Documented harness connections; individual sensor roles not assigned
 Knock sensor	1F;1T;1G	B1-20 signal pair;shield	14	as drawn	Documented harness connections
 SSV solenoid (FSM: "SSV control")	1L	B1-21	14	as drawn	Documented harness connection; candidate firmware GPIO separate FSM pinout PDF cross-check (mazda-rx-8-pcm-pinout-series-1.pdf): terminal function confirmed; chip-pin->terminal routing still unresolved (board)	1L=L/Y
 Purge solenoid valve (FSM: "Purge solenoid valve control")	2P	B1-22	14	as drawn	Documented harness connection FSM pinout PDF cross-check (mazda-rx-8-pcm-pinout-series-1.pdf): terminal function confirmed; chip-pin->terminal routing still unresolved (board)	2P=R/Y *
-AIR solenoid valve (FSM: "AIR control")	1O	B1-23	14	as drawn	Documented harness connection FSM pinout PDF cross-check (mazda-rx-8-pcm-pinout-series-1.pdf): terminal function confirmed; chip-pin->terminal routing still unresolved (board)	1O=G
+AIR solenoid valve (FSM: "AIR control")	1O	B1-23	14	as drawn	Documented harness connection FSM pinout PDF cross-check (mazda-rx-8-pcm-pinout-series-1.pdf): terminal function confirmed; chip-pin->terminal routing still unresolved (board)	1O=R/L
 Metering oil pump windings	2W;2V;2AB;2Y	B1-24	14	as drawn	Documented four control wires; firmware phase ordering unresolved
 VDI solenoid (FSM: "VDI control")	1W	B1-25	14	as drawn	Documented harness connection; candidate firmware GPIO separate FSM pinout PDF cross-check (mazda-rx-8-pcm-pinout-series-1.pdf): terminal function confirmed; chip-pin->terminal routing still unresolved (board)	1W=L/B
 Eccentric shaft position sensor	2U;2X	B1-27	14	as drawn	Documented harness connection

@@ -241,6 +241,54 @@ Mazda colour codes: **B** Black · **W** White · **R** Red · **G** Green · **
 5. **Applicability.** Series 1 RX-8 (13B-MSP RENESIS). Option- and transmission-dependent circuits are marked with the footnotes above; wire colours can vary with market, build date and harness revision. **Confirm against the actual car's harness before cutting, splicing, or wiring an aftermarket/standalone ECU.**
 6. **Scope.** Pin functions and connections are from the FSM terminal table; colours are from the *RX-8 Electrical* wiring book. This document contains no electrical values — reference voltages and waveforms are in the FSM *PCM INSPECTION* terminal voltage table.
 
+## PDF Cross-Check Review (2026-12-28)
+
+A systematic visual re-read of `13Electrical.pdf` pages 10, 12, 14, 16, 18 was performed against this document, `pcm_connections.tsv`, and `firmware_annotations.tsv`.
+
+### Internal inconsistencies found and fixed
+
+These were cases where the three derived files disagreed with each other (not PDF vs doc disputes). All fixed to match the values below:
+
+| Pin | Field | Was (wrong) | Now (correct) | Files fixed |
+| --- | --- | --- | --- | --- |
+| 1O | AIR solenoid colour | `G` | `R/L` | pcm_connections.tsv, firmware_annotations.tsv (0x187b8) |
+| 1S | APV Vref colour | `B/W *` | `R/W` | firmware_annotations.tsv (0xaac4) |
+| 3G | APV motor (+) colour | `R/W` | `G/B` | firmware_annotations.tsv (0xaa90) |
+| 5Z | VFAD colour | `–` / `not legible` | `O` | pcm_connections.tsv, firmware_annotations.tsv (0x3493c) |
+
+### PDF re-read: confirmed entries
+
+The following were re-read from the PDF and **agree** with this document:
+
+- **Ignition coils** (p10): 2AA=G, 2AD=W, 2Z=Y/G, 2AC=L/O; shared B/W feed + B ground
+- **Fuel injectors** (p16): 2M=LG/R, 2J=LG/B, 2G=G/R, 2D=L/B, 3A=L/B, 3D=W/G; shared W/L feed
+- **Solenoids** (p14): 1L=L/Y (SSV), 2P=R/Y (purge), 1O=R/L (AIR), 1W=L/B (VDI)
+- **Sensors/switches**: 2K=G/W (ECT), 2E=LG (oil pressure), 2R=R/W (oil level), 2O=L/R (neutral), 2U=Y/B + 2X=Y/R (eccentric shaft), 4T=V/W (coolant level), 4F=V (clutch), 4P=R/G (brake)
+- **APP sensor** (p12): 4X=R/Y, 4Y=G/R, 5C=R/W, 5F=W/R, 5AB=LG/B, 5AE=GY
+- **Throttle body** (p14): 1B=R/B, 1C=R, 1J=G/R, 1M=B/L, 1Q=G, 2F=G/Y
+- **Knock sensor** (p14): 1F=Y/B, 1T=Y/R, 1G=B (shield) — confirmed on detailed re-read
+
+### Entries flagged for human verification against the physical PDF
+
+The copy-protected PDF's dense wiring diagrams produced **inconsistent reads across multiple analysis passes** for the entries below. The values in this document are retained as-is (they may well be correct) but should be verified by a human against the original PDF at high zoom, or against the actual harness:
+
+| Pin | Component | Doc value | PDF re-read showed | Notes |
+| --- | --- | --- | --- | --- |
+| 2B, 2C | Front HO2S signal | V, P | Inconsistent: B/L+V+L/O+P at connector; R/G+B+W/R in harness | Connector view and harness trace gave different colours across passes |
+| 1S | APV Vref | R/W | W/R (mirrored) | Mirrored pair — same wire read in reverse order; verify on harness |
+| 3J | APV motor (−) | L/R | L or G/Y (inconsistent) | Multiple passes gave different results |
+| 5S | BARO signal | B/R | B/G | Single conflicting read; doc value from circuit diagram |
+| 4U | Sensor ground | B/G | B/W or B/G (inconsistent) | Shared ground pin; multiple sensors involved |
+| 5K | IAT sensor | R/B | S/B | Single conflicting read |
+| 2Y | Metering oil pump | R/G | L/G | Connector view consistently showed L/G; harness trace inconsistent |
+| 2AB | Metering oil pump | B/L | R/G or B/L (inconsistent) | Passes disagreed on which pin gets which colour |
+| 5Z | VFAD solenoid | O | G or D(F) | Doc value from circuit diagram (two agreeing reads); connector view hard to read |
+| 3A | Injector front primary 2 | L/B | L/G then L/B | Later detailed read confirmed L/B — doc value retained |
+
+### Recommendation
+
+The PDF is copy-protected and its wiring diagrams are dense raster images. Automated/visual re-reads are unreliable for fine colour-code discrimination at this resolution. **Entries in the flagged table above should be verified by a human against the original PDF at high zoom, or against the physical harness, before being relied upon for harness work.**
+
 ## Reference
 
 - **Harness symbols** in the wiring book: **(F)** = Front harness, **(E)** = Engine harness, **(R)** = Rear harness.
