@@ -268,29 +268,43 @@ roomiest cal-area free runs    roomiest overall (22 KiB free) tightest (0.9–1.
 
 The emulator boots of all 11 ROMs produce the **same** idle RAM write pattern
 (27,904 of 32,768 bytes touched after 2M cycles;
-[free-resources report §3](../investigations/60E15120_N3J1E/labeling/free_resources_report.md)):
+[free-resources report §3](../investigations/60E15120_N3J1E/labeling/free_resources_report.md))
+— **corrected** ([free-resources report §10](../investigations/60E15120_N3J1E/labeling/free_resources_report.md),
+evidence [reviews/free_resources_ram](../investigations/60E15120_N3J1E/reviews/free_resources_ram/README.md)):
+27,900 of the touched bytes are boot self-test writes (save/march/restore of
+0xffff6000..0xffff7fff + march/DMAC zero-fill of 0xffff9300..0xffffdffb), only
+303 bytes are written by everything else, and the keep-alive window's large
+runs are live pointer-indexed arrays (bases 0xffff8108 / 0xffff8908), not free
+space:
 
 ```
 0xffff6000 ┌──────────────────────────────────────────────┐
-           │ working RAM (globals, engine state;           │
-           │  densest bins 0xffffa000–0xffffdxxx)          │
-0xffff7408 │ task context blocks 0xffff7408–0xffff7498     │
-           │ (stacks end at 0xffff7498)                   │
-0xffff8000 │ E2 window 0xffff8000–0xffff80ff (93C56-sized;  │
-           │ 0x55aa/0xaa55 magic; checksummed cells; see   │
-           │ eeprom_content_map_report.md)                 │
-           │ ─ idle-free window 0xffff8000–0xffff92ff ──    │
-           │  4,864 B never written at idle (all 11 ROMs); │
-           │  3,852 B static-free, largest contiguous run  │
-           │  0xffff8109–0xffff8547 (1,087 B)              │
+           │ working RAM (globals, engine state;          │
+           │  densest bins 0xffffa000–0xffffdxxx)         │
+           │ task stacks (grow down from task bases)      │
+0xffff7408 │ task contexts 0xffff7408–0xffff749f (19 × 8 B)│
+           │ ready ring 0xffff74a0, ctrl block 0xffff7638 │
+0xffff768c │ dual-purpose cell (errno writes + app-entry  │
+           │  SP value) — guard band below the pool       │
+0xffff7690 │ candidate pool 0xffff7690–0xffff7fff (2,416 B;│
+           │  boot-self-test-written+restored; runtime    │
+           │  usage unmeasured — see free-resources §10)  │
+0xffff8000 │ E2 window 0xffff8000–0xffff80ff (93C56-sized;│
+           │  0x55aa/0xaa55 magic; checksummed cells; see │
+           │  eeprom_content_map_report.md)               │
+           │ ─ keep-alive window 0xffff8000–0xffff92ff ── │
+           │  4,864 B never written at idle (all 11 ROMs) │
+           │  but NOT free: arrays based 0xffff8108 /     │
+           │  0xffff8908) + DTC tables cover large runs   │
 0xffff9104 │ CVN checksum result (32-bit) + done flag     │
-           │  0xffff910c (written by 0x5a714)              │
+           │  0xffff910c (written by 0x5a714)             │
 0xffffdfff └──────────────────────────────────────────────┘
 0xffffe000 ┌──────────────────────────────────────────────┐
            │ SH7055 I/O registers (WDT 0xffffec10, DMAC   │
-           │ 0xffffecb0, ADC 0xfffff80c, GPIO …) — volatile│
+           │  0xffffecb0, ADC 0xfffff80c, GPIO …) — volatile│
 0xffffffff └──────────────────────────────────────────────┘
 ```
+
 
 ## 6. How the layout facts were computed (pseudocode)
 
